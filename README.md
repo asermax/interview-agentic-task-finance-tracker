@@ -7,8 +7,9 @@ embedded PGlite), TanStack Query, Tailwind/shadcn UI and Paraglide i18n.
 
 ## Getting started
 
-Requirements: Node.js 22+ and pnpm 10 (`corepack enable` will pick up the
-pinned version). Use `pnpm`, not `npm`.
+Requirements: Node.js 24 (pinned in `.nvmrc`, run `nvm use`) and pnpm 10
+(`corepack enable` will pick up the pinned version). Use `pnpm`, not `npm`.
+Under Node 26, `playwright install` hangs while unpacking the browser.
 
 ```bash
 pnpm install
