@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { assertSchemaUpToDate, runMigrations } from "#/db/migrate.server";
 
 const migrationsFolder = join(process.cwd(), "drizzle");
@@ -11,6 +11,13 @@ function freshDb() {
   const client = new PGlite();
   return drizzle(client);
 }
+
+// The first PGlite instance in a worker compiles the WASM module and runs initdb,
+// which takes several seconds when the whole suite runs in parallel. Pay that once
+// here, outside the per-test timeout.
+beforeAll(async () => {
+  await new PGlite().waitReady;
+}, 30_000);
 
 describe("startup migrations", () => {
   it("applies all migrations to an empty database and is idempotent", async () => {
