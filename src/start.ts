@@ -8,12 +8,10 @@ import { isForbiddenCrossSite, securityHeaders } from "#/lib/http-security";
 // server-only module loaded via dynamic import — start.ts itself is pulled
 // into the client bundle, and a static import of pino/Sentry would leak the
 // server bundle into it.
-const requestContextMiddleware = createMiddleware().server(
-  async ({ next, request }) => {
-    const { handleRequest } = await import("#/server/observability.server");
-    return handleRequest(request, next);
-  },
-);
+const requestContextMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const { handleRequest } = await import("#/server/observability.server");
+  return handleRequest(request, next);
+});
 
 // Reports errors thrown inside server-function handlers — these are
 // serialized into RPC responses by TanStack before the request middleware
@@ -30,7 +28,6 @@ const errorCaptureFunctionMiddleware = createMiddleware({
   }
 });
 
-
 // Arms the hourly compliance sweep (GDPR deletion grace period, AI raw
 // response retention) on the first request — there is no external cron.
 // Dynamic import for the same client-bundle reason as above; no-op after
@@ -40,7 +37,6 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next }) => {
   ensureMaintenanceLoop();
   return next();
 });
-
 
 // Rejects state-changing requests that are provably cross-site (CSRF).
 // sameSite=lax session cookies are the primary defense; this backstops them
@@ -54,16 +50,14 @@ const csrfMiddleware = createMiddleware().server(({ next, request }) => {
 
 // Adds standard security headers (CSP, nosniff, frame denial, referrer
 // policy, HSTS in prod) to every response.
-const securityHeadersMiddleware = createMiddleware().server(
-  async ({ next }) => {
-    const result = await next();
-    const headers = securityHeaders(process.env.NODE_ENV === "production");
-    for (const [name, value] of Object.entries(headers)) {
-      result.response.headers.set(name, value);
-    }
-    return result;
-  },
-);
+const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
+  const result = await next();
+  const headers = securityHeaders(process.env.NODE_ENV === "production");
+  for (const [name, value] of Object.entries(headers)) {
+    result.response.headers.set(name, value);
+  }
+  return result;
+});
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [

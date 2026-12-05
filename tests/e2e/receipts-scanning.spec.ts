@@ -2,18 +2,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "images", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "images", name);
 
 async function navigateToScanReceipt(page: Page) {
   // Navigate directly to the scan receipt page
   await page.goto("/receipts/scan");
   await expect(page).toHaveURL("/receipts/scan");
-  await expect(
-    page.getByRole("heading", { name: "Scan Receipt" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scan Receipt" })).toBeVisible();
 }
 
 test.describe("Receipt Scanning", () => {
@@ -111,9 +107,7 @@ test.describe("Receipt Scanning", () => {
     // Navigate directly and verify URL and heading
     await page.goto("/receipts/scan");
     await expect(page).toHaveURL("/receipts/scan");
-    await expect(
-      page.getByRole("heading", { name: "Scan Receipt", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Scan Receipt", exact: true })).toBeVisible();
   });
 
   test("items table shows correct columns (no Qty/Unit Price)", async ({ page }) => {
@@ -330,8 +324,14 @@ test.describe("Receipt Scanning", () => {
     await page.waitForTimeout(500);
 
     // Should show either a match or "no match found" message
-    const hasNoMatch = await page.getByText("No matching transaction found").isVisible().catch(() => false);
-    const hasMatch = await page.getByText("Matching transaction found").isVisible().catch(() => false);
+    const hasNoMatch = await page
+      .getByText("No matching transaction found")
+      .isVisible()
+      .catch(() => false);
+    const hasMatch = await page
+      .getByText("Matching transaction found")
+      .isVisible()
+      .catch(() => false);
     expect(hasNoMatch || hasMatch).toBe(true);
   });
 
@@ -351,9 +351,7 @@ test.describe("Receipt Scanning", () => {
     await expect(page.getByText("No matching transaction found")).toBeVisible();
   });
 
-  test("save button is enabled when account is auto-selected", async ({
-    page,
-  }) => {
+  test("save button is enabled when account is auto-selected", async ({ page }) => {
     await navigateToScanReceipt(page);
 
     await page.getByTestId("file-input").setInputFiles(fixturePath("receipt-test.png"));

@@ -9,8 +9,7 @@ import { z } from "zod";
 // misconfigured production deployment fails to boot instead of silently
 // falling back to insecure defaults.
 
-export const DEV_SESSION_SECRET =
-  "dev-session-secret-change-in-production-min-32-chars";
+export const DEV_SESSION_SECRET = "dev-session-secret-change-in-production-min-32-chars";
 
 const envSchema = z.object({
   NODE_ENV: z.string().optional(),
@@ -162,9 +161,7 @@ export function validateEnv(raw: Record<string, string | undefined>): ValidatedE
   let aiProvider: "openrouter" | "llamacpp";
   if (parsed.AI_PROVIDER) {
     if (parsed.AI_PROVIDER !== "openrouter" && parsed.AI_PROVIDER !== "llamacpp") {
-      throw new Error(
-        `AI_PROVIDER must be "openrouter" or "llamacpp", got: ${parsed.AI_PROVIDER}`,
-      );
+      throw new Error(`AI_PROVIDER must be "openrouter" or "llamacpp", got: ${parsed.AI_PROVIDER}`);
     }
     aiProvider = parsed.AI_PROVIDER;
   } else {
@@ -216,9 +213,7 @@ export function validateEnv(raw: Record<string, string | undefined>): ValidatedE
 
   const logLevel = parsed.LOG_LEVEL || "info";
   if (!LOG_LEVELS.includes(logLevel as LogLevel)) {
-    throw new Error(
-      `LOG_LEVEL must be one of ${LOG_LEVELS.join(", ")}, got: ${logLevel}`,
-    );
+    throw new Error(`LOG_LEVEL must be one of ${LOG_LEVELS.join(", ")}, got: ${logLevel}`);
   }
 
   return {

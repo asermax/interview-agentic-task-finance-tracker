@@ -119,9 +119,7 @@ class S3StorageDriver implements StorageDriver {
     if (!safeKey) throw new Error(`[storage] invalid key: ${key}`);
     const { PutObjectCommand } = await import("@aws-sdk/client-s3");
     const client = await this.client();
-    await client.send(
-      new PutObjectCommand({ Bucket: this.bucket, Key: safeKey, Body: data }),
-    );
+    await client.send(new PutObjectCommand({ Bucket: this.bucket, Key: safeKey, Body: data }));
   }
 
   async get(key: string): Promise<Buffer | null> {
@@ -130,9 +128,7 @@ class S3StorageDriver implements StorageDriver {
     const { GetObjectCommand, NoSuchKey } = await import("@aws-sdk/client-s3");
     const client = await this.client();
     try {
-      const result = await client.send(
-        new GetObjectCommand({ Bucket: this.bucket, Key: safeKey }),
-      );
+      const result = await client.send(new GetObjectCommand({ Bucket: this.bucket, Key: safeKey }));
       if (!result.Body) return null;
       return Buffer.from(await result.Body.transformToByteArray());
     } catch (err) {
@@ -148,9 +144,7 @@ class S3StorageDriver implements StorageDriver {
     const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
     const client = await this.client();
     try {
-      await client.send(
-        new DeleteObjectCommand({ Bucket: this.bucket, Key: safeKey }),
-      );
+      await client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: safeKey }));
     } catch {
       // Best-effort: don't fail if deletion doesn't work
     }
@@ -158,6 +152,4 @@ class S3StorageDriver implements StorageDriver {
 }
 
 export const storage: StorageDriver =
-  process.env.STORAGE_DRIVER === "s3"
-    ? new S3StorageDriver()
-    : new LocalStorageDriver();
+  process.env.STORAGE_DRIVER === "s3" ? new S3StorageDriver() : new LocalStorageDriver();

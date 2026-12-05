@@ -9,9 +9,7 @@ test.describe("Auth Flow", () => {
   test("shows login page when users exist", async ({ page, unauthUser: _ }) => {
     await page.goto("/");
     await expect(page).toHaveURL("/login");
-    await expect(
-      page.getByRole("heading", { name: "Sign in" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   });
 
   test("login with valid credentials succeeds", async ({ page, unauthUser }) => {
@@ -21,9 +19,7 @@ test.describe("Auth Flow", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL("/dashboard");
-    await expect(
-      page.getByRole("heading", { name: "Dashboard" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   });
 
   test("login with email succeeds", async ({ page, unauthUser }) => {
@@ -35,19 +31,14 @@ test.describe("Auth Flow", () => {
     await expect(page).toHaveURL("/dashboard");
   });
 
-  test("login with invalid credentials shows error", async ({
-    page,
-    unauthUser,
-  }) => {
+  test("login with invalid credentials shows error", async ({ page, unauthUser }) => {
     await page.goto("/login");
 
     await page.getByLabel("Email or username").fill(unauthUser.username);
     await page.getByLabel("Password").fill("wrongpassword");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Invalid credentials",
-    );
+    await expect(page.getByRole("alert")).toContainText("Invalid credentials");
     await expect(page).toHaveURL("/login");
   });
 
@@ -58,15 +49,10 @@ test.describe("Auth Flow", () => {
     await page.getByLabel("Password").fill("anypassword");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await expect(page.getByRole("alert")).toContainText(
-      "Invalid credentials",
-    );
+    await expect(page.getByRole("alert")).toContainText("Invalid credentials");
   });
 
-  test("repeated login failures lock the account", async ({
-    page,
-    unauthUser,
-  }) => {
+  test("repeated login failures lock the account", async ({ page, unauthUser }) => {
     await page.goto("/login");
     await page.getByLabel("Email or username").fill(unauthUser.username);
 
@@ -84,10 +70,7 @@ test.describe("Auth Flow", () => {
     await expect(page).toHaveURL("/login");
   });
 
-  test("dashboard shows header with username and sign out", async ({
-    page,
-    unauthUser,
-  }) => {
+  test("dashboard shows header with username and sign out", async ({ page, unauthUser }) => {
     await page.goto("/login");
     await page.getByLabel("Email or username").fill(unauthUser.username);
     await page.getByLabel("Password").fill(unauthUser.password);
@@ -95,9 +78,7 @@ test.describe("Auth Flow", () => {
     await expect(page).toHaveURL("/dashboard");
 
     await expect(page.getByText(unauthUser.username)).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Sign out" }).nth(1),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign out" }).nth(1)).toBeVisible();
   });
 
   test("logout redirects to login", async ({ page, unauthUser }) => {

@@ -76,16 +76,10 @@ describe("money", () => {
     // The float implementation hashed `${date}|${amount.toFixed(2)}|${desc}`.
     // These golden values were computed with the float-era formula; if they
     // change, previously imported rows stop deduplicating against re-imports.
-    expect(rowHash("2025-01-15T00:00:00", 1999, "COFFEE")).toBe(
-      "92bc35b48378e885",
-    );
-    expect(rowHash("2025-01-15T00:00:00", -123450, "BIEDRONKA 123")).toBe(
-      "ec22105f1a6c54a2",
-    );
+    expect(rowHash("2025-01-15T00:00:00", 1999, "COFFEE")).toBe("92bc35b48378e885");
+    expect(rowHash("2025-01-15T00:00:00", -123450, "BIEDRONKA 123")).toBe("ec22105f1a6c54a2");
     // Differs when any component differs
-    expect(rowHash("2025-01-15T00:00:00", 2000, "COFFEE")).not.toBe(
-      "92bc35b48378e885",
-    );
+    expect(rowHash("2025-01-15T00:00:00", 2000, "COFFEE")).not.toBe("92bc35b48378e885");
   });
 
   it("normalizeAmountMinor delegates to the shared parser", () => {
@@ -96,24 +90,18 @@ describe("money", () => {
   it("grep gate: no float money columns or float formatting in app code", () => {
     const schema = readFileSync("src/db/schema.ts", "utf8");
     // Money columns must never be declared as real (IEEE float).
-    expect(schema).not.toMatch(
-      /real\(\s*"(amount|unit_price|total_price|total)/,
-    );
+    expect(schema).not.toMatch(/real\(\s*"(amount|unit_price|total_price|total)/);
 
     // No route may format or parse money with float APIs; all money
     // formatting goes through src/lib/money.ts.
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-        entry.isDirectory()
-          ? walk(join(dir, entry.name))
-          : [join(dir, entry.name)],
+        entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
       );
     for (const file of walk("src/routes")) {
       if (!/\.(ts|tsx)$/.test(file)) continue;
       const content = readFileSync(file, "utf8");
-      expect
-        .soft(content, `${file} must not use toFixed on money`)
-        .not.toMatch(/\.toFixed\(/);
+      expect.soft(content, `${file} must not use toFixed on money`).not.toMatch(/\.toFixed\(/);
       expect
         .soft(content, `${file} must not parse money with parseFloat`)
         .not.toMatch(/parseFloat\(/);

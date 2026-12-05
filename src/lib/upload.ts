@@ -111,14 +111,8 @@ function stripPngMetadata(bytes: Uint8Array): Uint8Array {
   const out: Uint8Array[] = [bytes.subarray(0, 8)]; // signature
   let i = 8;
   while (i + 12 <= bytes.length) {
-    const dataLen =
-      (bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3];
-    const type = String.fromCharCode(
-      bytes[i + 4],
-      bytes[i + 5],
-      bytes[i + 6],
-      bytes[i + 7],
-    );
+    const dataLen = (bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3];
+    const type = String.fromCharCode(bytes[i + 4], bytes[i + 5], bytes[i + 6], bytes[i + 7]);
     const chunkEnd = i + 12 + dataLen; // len + type + data + crc
     if (dataLen < 0 || chunkEnd > bytes.length) break;
     if (!STRIP.has(type)) {
@@ -142,17 +136,9 @@ function stripWebpMetadata(bytes: Uint8Array): Uint8Array {
   let i = 12;
   let kept = 4; // "WEBP" fourcc counts toward the RIFF size
   while (i + 8 <= bytes.length) {
-    const fourcc = String.fromCharCode(
-      bytes[i],
-      bytes[i + 1],
-      bytes[i + 2],
-      bytes[i + 3],
-    );
+    const fourcc = String.fromCharCode(bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]);
     const dataLen =
-      bytes[i + 4] |
-      (bytes[i + 5] << 8) |
-      (bytes[i + 6] << 16) |
-      (bytes[i + 7] << 24);
+      bytes[i + 4] | (bytes[i + 5] << 8) | (bytes[i + 6] << 16) | (bytes[i + 7] << 24);
     const padded = dataLen + (dataLen % 2); // chunks are 2-byte aligned
     const chunkEnd = Math.min(i + 8 + padded, bytes.length);
     if (fourcc !== "EXIF" && fourcc !== "XMP ") {
@@ -199,9 +185,7 @@ export function stripImageMetadata(bytes: Uint8Array, ext: ImageExt): Uint8Array
   }
 }
 
-export type ImageValidation =
-  | { ok: true; ext: ImageExt }
-  | { ok: false; error: string };
+export type ImageValidation = { ok: true; ext: ImageExt } | { ok: false; error: string };
 
 /**
  * Validates a decoded receipt image upload: enforces the size cap and the

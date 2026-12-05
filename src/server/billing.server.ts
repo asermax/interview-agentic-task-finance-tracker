@@ -56,10 +56,7 @@ export async function getSubscription(
 
 /** Effective plan for a user: pro only while the mirrored Stripe status is
  * entitled. No subscription row means free. */
-export async function getEffectivePlan(
-  userId: string,
-  db: Db = defaultDb,
-): Promise<Plan> {
+export async function getEffectivePlan(userId: string, db: Db = defaultDb): Promise<Plan> {
   const sub = await getSubscription(userId, db);
   if (sub && sub.plan === "pro" && ENTITLED_STATUSES.has(sub.status)) {
     return "pro";
@@ -67,10 +64,7 @@ export async function getEffectivePlan(
   return "free";
 }
 
-export async function getEntitlements(
-  userId: string,
-  db: Db = defaultDb,
-): Promise<Entitlements> {
+export async function getEntitlements(userId: string, db: Db = defaultDb): Promise<Entitlements> {
   return entitlementsForPlan(await getEffectivePlan(userId, db));
 }
 
@@ -133,11 +127,7 @@ export interface StripeEvent {
   };
 }
 
-export type StripeEventOutcome =
-  | "processed"
-  | "duplicate"
-  | "ignored"
-  | "unmatched";
+export type StripeEventOutcome = "processed" | "duplicate" | "ignored" | "unmatched";
 
 /**
  * Apply one verified Stripe event to the subscriptions mirror. Idempotent:
@@ -200,9 +190,7 @@ export async function processStripeEvent(
       // Older API versions carry current_period_end on the subscription,
       // newer ones on the subscription item.
       const periodEnd =
-        object.current_period_end ??
-        object.items?.data?.[0]?.current_period_end ??
-        null;
+        object.current_period_end ?? object.items?.data?.[0]?.current_period_end ?? null;
       await db
         .insert(schema.subscriptions)
         .values({

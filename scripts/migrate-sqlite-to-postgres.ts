@@ -43,9 +43,8 @@ type Row = Record<string, unknown>;
 
 function tableExists(table: string): boolean {
   return (
-    sqlite
-      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
-      .get(table) !== undefined
+    sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) !==
+    undefined
   );
 }
 
@@ -77,9 +76,7 @@ function toMinor(row: Row, minorCol: string, floatCol: string): number | null {
 }
 
 async function countRows(table: string): Promise<number> {
-  const result = await db.execute(
-    sql`SELECT count(*)::int AS c FROM ${sql.identifier(table)}`,
-  );
+  const result = await db.execute(sql`SELECT count(*)::int AS c FROM ${sql.identifier(table)}`);
   return (result.rows[0] as { c: number }).c;
 }
 
@@ -192,7 +189,9 @@ for (const r of tableExists("receipts") ? all("receipts") : []) {
       ? txnOwner.get(String(r.transaction_id))
       : undefined;
   if (!userId) {
-    console.warn(`[migrate] receipts: skipping unowned receipt ${r.id} (no user_id, no linked transaction)`);
+    console.warn(
+      `[migrate] receipts: skipping unowned receipt ${r.id} (no user_id, no linked transaction)`,
+    );
     continue;
   }
 

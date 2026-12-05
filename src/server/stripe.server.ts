@@ -41,9 +41,7 @@ export function verifyStripeSignature(
   if (!Number.isFinite(timestamp) || candidates.length === 0) return false;
   if (Math.abs(nowSeconds - timestamp) > toleranceSeconds) return false;
 
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${rawBody}`)
-    .digest();
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest();
   return candidates.some((candidate) => {
     const buf = Buffer.from(candidate, "hex");
     return buf.length === expected.length && timingSafeEqual(buf, expected);
@@ -57,16 +55,12 @@ export function signStripePayload(
   secret: string,
   timestampSeconds: number,
 ): string {
-  const mac = createHmac("sha256", secret)
-    .update(`${timestampSeconds}.${rawBody}`)
-    .digest("hex");
+  const mac = createHmac("sha256", secret).update(`${timestampSeconds}.${rawBody}`).digest("hex");
   return `t=${timestampSeconds},v1=${mac}`;
 }
 
 /** Flatten nested params into Stripe's form encoding (a[b][0][c]=v). */
-export function encodeStripeParams(
-  params: Record<string, unknown>,
-): URLSearchParams {
+export function encodeStripeParams(params: Record<string, unknown>): URLSearchParams {
   const out = new URLSearchParams();
   const walk = (prefix: string, value: unknown) => {
     if (value === undefined || value === null) return;
@@ -143,9 +137,9 @@ export async function createStripePortalSession(
   customerId: string,
   returnUrl: string,
 ): Promise<{ url: string }> {
-  const session = await stripeRequest<{ url: string }>(
-    "/billing_portal/sessions",
-    { customer: customerId, return_url: returnUrl },
-  );
+  const session = await stripeRequest<{ url: string }>("/billing_portal/sessions", {
+    customer: customerId,
+    return_url: returnUrl,
+  });
   return { url: session.url };
 }

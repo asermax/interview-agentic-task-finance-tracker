@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { decimalToMinor } from "#/lib/money";
-import {
-  recordAiUsage,
-  type AiUsageKind,
-} from "#/server/ai-usage.server";
+import { recordAiUsage, type AiUsageKind } from "#/server/ai-usage.server";
 import { env } from "#/server/env";
 import { getLogger } from "#/server/logger";
 
@@ -52,9 +49,7 @@ export interface ReceiptExtraction {
 
 // Converts the model's decimal prices to integer minor units with explicit
 // rounding — the single float→minor crossing for receipt scanning.
-function toMinorUnits(
-  raw: z.infer<typeof RawReceiptExtractionSchema>,
-): ReceiptExtraction {
+function toMinorUnits(raw: z.infer<typeof RawReceiptExtractionSchema>): ReceiptExtraction {
   return {
     store_name: raw.store_name,
     date: raw.date,
@@ -90,8 +85,7 @@ function getAIConfig(): AIConfig | null {
   const provider = env.ai.provider;
   const apiKey = env.ai.apiKey;
   const baseURL = env.ai.baseURL || "https://openrouter.ai/api/v1";
-  const model =
-    env.ai.model || (provider === "llamacpp" ? "local" : "openai/gpt-5-mini");
+  const model = env.ai.model || (provider === "llamacpp" ? "local" : "openai/gpt-5-mini");
 
   // The hosted backend is unusable without a key; llama.cpp needs none.
   if (provider === "openrouter" && !apiKey) {
@@ -111,17 +105,13 @@ function getAIConfig(): AIConfig | null {
  * the readiness endpoint as a non-gating check — an unreachable backend
  * degrades receipt scanning, it must not take the instance out of rotation.
  */
-export async function checkAIBackendHealth(): Promise<
-  "ok" | "error" | "unconfigured"
-> {
+export async function checkAIBackendHealth(): Promise<"ok" | "error" | "unconfigured"> {
   if (env.ai.fake) return "ok";
   const config = getAIConfig();
   if (!config) return "unconfigured";
   try {
     const response = await fetch(`${config.baseURL}/models`, {
-      headers: config.apiKey
-        ? { Authorization: `Bearer ${config.apiKey}` }
-        : undefined,
+      headers: config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : undefined,
       signal: AbortSignal.timeout(3000),
     });
     return response.ok ? "ok" : "error";
@@ -166,9 +156,7 @@ async function callAI<T extends z.ZodType>(
   overrides: {
     max_tokens?: number;
   } = {},
-): Promise<
-  { success: true; data: z.infer<T> } | { success: false; error: Error }
-> {
+): Promise<{ success: true; data: z.infer<T> } | { success: false; error: Error }> {
   let inputTokens = 0;
   let outputTokens = 0;
   let costMicrousd = 0;
@@ -229,9 +217,7 @@ async function callAI<T extends z.ZodType>(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(config.apiKey
-            ? { Authorization: `Bearer ${config.apiKey}` }
-            : {}),
+          ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
         },
         body: JSON.stringify(body),
       });
@@ -345,15 +331,12 @@ export async function categorizeDescription(
   categories: Array<{ id: string; name: string }>,
   meta: AICallMeta,
 ): Promise<
-  | { success: true; category_name: string; pattern?: string }
-  | { success: false; error: Error }
+  { success: true; category_name: string; pattern?: string } | { success: false; error: Error }
 > {
   if (env.ai.fake) {
     await recordFakeUsage(meta);
     const suggested = getFakeSuggestion(description);
-    const match = categories.find(
-      (c) => c.name.toLowerCase() === suggested.category.toLowerCase(),
-    );
+    const match = categories.find((c) => c.name.toLowerCase() === suggested.category.toLowerCase());
     if (match) {
       return {
         success: true,
@@ -409,18 +392,14 @@ Choose the best category and extract a matching pattern.`;
     // Try partial match as fallback
     const partial = categories.find(
       (c) =>
-        c.name
-          .toLowerCase()
-          .includes(result.data.category_name.toLowerCase()) ||
+        c.name.toLowerCase().includes(result.data.category_name.toLowerCase()) ||
         result.data.category_name.toLowerCase().includes(c.name.toLowerCase()),
     );
 
     if (!partial) {
       return {
         success: false,
-        error: new Error(
-          `AI suggested unknown category: "${result.data.category_name}"`,
-        ),
+        error: new Error(`AI suggested unknown category: "${result.data.category_name}"`),
       };
     }
 
@@ -445,9 +424,7 @@ export async function extractReceiptItems(
   categories: Array<{ id: string; name: string; parent_id: string | null }>,
   meta: AICallMeta,
   imageExt: string = "png",
-): Promise<
-  { success: true; data: ReceiptExtraction } | { success: false; error: Error }
-> {
+): Promise<{ success: true; data: ReceiptExtraction } | { success: false; error: Error }> {
   // Build category hierarchy for the prompt
   const topCategories = categories.filter((c) => c.parent_id === null);
   const subCategories = categories.filter((c) => c.parent_id !== null);
@@ -484,8 +461,7 @@ export async function extractReceiptItems(
         date: new Date().toISOString().split("T")[0],
         items: fakeItems,
         total_minor: 3699,
-        suggested_parent_category:
-          categoryStructure[0]?.name || "Uncategorized",
+        suggested_parent_category: categoryStructure[0]?.name || "Uncategorized",
       },
     };
   }
@@ -554,9 +530,7 @@ Only output JSON.`;
   // Normalize suggested parent category to an exact match from the list
   let finalParent = extracted.suggested_parent_category;
   if (finalParent) {
-    const match = categories.find(
-      (c) => c.name.toLowerCase() === finalParent.toLowerCase(),
-    );
+    const match = categories.find((c) => c.name.toLowerCase() === finalParent.toLowerCase());
     if (match) {
       finalParent = match.name;
     } else {
@@ -584,12 +558,8 @@ Only output JSON.`;
       } else {
         const partialMatch = categories.find(
           (c) =>
-            c.name
-              .toLowerCase()
-              .includes(item.suggested_category.toLowerCase()) ||
-            item.suggested_category
-              .toLowerCase()
-              .includes(c.name.toLowerCase()),
+            c.name.toLowerCase().includes(item.suggested_category.toLowerCase()) ||
+            item.suggested_category.toLowerCase().includes(c.name.toLowerCase()),
         );
         if (partialMatch) {
           item.suggested_category = partialMatch.name;

@@ -5,14 +5,19 @@ import { db, schema } from "#/db";
 import { ownedEntityExists } from "#/server/ownership.server";
 import { requireUserId } from "#/server/session";
 
-
 // --- Schemas ---
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?$/;
 
 const filterSchema = z.object({
-  dateFrom: z.string().regex(dateRegex, "Invalid date format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)").optional(),
-  dateTo: z.string().regex(dateRegex, "Invalid date format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)").optional(),
+  dateFrom: z
+    .string()
+    .regex(dateRegex, "Invalid date format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)")
+    .optional(),
+  dateTo: z
+    .string()
+    .regex(dateRegex, "Invalid date format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)")
+    .optional(),
   accountId: z.string().optional(),
   categoryId: z.string().optional(),
   // Integer minor units (grosze/cents)
@@ -49,7 +54,10 @@ const createTransactionSchema = z.object({
 const updateTransactionSchema = z.object({
   id: z.string(),
   accountId: z.string().min(1, "Account is required").optional(),
-  date: z.string().regex(dateRegex, "Date must be in YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss format").optional(),
+  date: z
+    .string()
+    .regex(dateRegex, "Date must be in YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss format")
+    .optional(),
   // Integer minor units (grosze/cents)
   amountMinor: z
     .number()
@@ -111,38 +119,28 @@ export const getTransactions = createServerFn({ method: "POST" })
 
     // Account filter
     if (filter.accountId) {
-      conditions.push(
-        eq(schema.transactions.account_id, filter.accountId),
-      );
+      conditions.push(eq(schema.transactions.account_id, filter.accountId));
     }
 
     // Category filter — sentinel "__uncategorized__" selects rows with NULL category.
     if (filter.categoryId === "__uncategorized__") {
       conditions.push(isNull(schema.transactions.category_id));
     } else if (filter.categoryId) {
-      conditions.push(
-        eq(schema.transactions.category_id, filter.categoryId),
-      );
+      conditions.push(eq(schema.transactions.category_id, filter.categoryId));
     }
 
     // Amount range filter (compare against absolute value since expenses are negative)
     if (filter.amountMinMinor !== undefined) {
-      conditions.push(
-        sql`ABS(${schema.transactions.amount_minor}) >= ${filter.amountMinMinor}`,
-      );
+      conditions.push(sql`ABS(${schema.transactions.amount_minor}) >= ${filter.amountMinMinor}`);
     }
     if (filter.amountMaxMinor !== undefined) {
-      conditions.push(
-        sql`ABS(${schema.transactions.amount_minor}) <= ${filter.amountMaxMinor}`,
-      );
+      conditions.push(sql`ABS(${schema.transactions.amount_minor}) <= ${filter.amountMaxMinor}`);
     }
 
     // Text search on description — ILIKE keeps the case-insensitive
     // behavior SQLite's LIKE had by default.
     if (filter.search) {
-      conditions.push(
-        ilike(schema.transactions.description, "%" + filter.search + "%"),
-      );
+      conditions.push(ilike(schema.transactions.description, "%" + filter.search + "%"));
     }
 
     // Receipt filter
@@ -172,18 +170,9 @@ export const getTransactions = createServerFn({ method: "POST" })
         has_receipt: schema.receipts.id,
       })
       .from(schema.transactions)
-      .leftJoin(
-        schema.accounts,
-        eq(schema.transactions.account_id, schema.accounts.id),
-      )
-      .leftJoin(
-        schema.categories,
-        eq(schema.transactions.category_id, schema.categories.id),
-      )
-      .leftJoin(
-        schema.receipts,
-        eq(schema.transactions.id, schema.receipts.transaction_id),
-      )
+      .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+      .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+      .leftJoin(schema.receipts, eq(schema.transactions.id, schema.receipts.transaction_id))
       .where(whereClause)
       .orderBy(
         (sort.direction === "asc" ? asc : desc)(sortColumn(sort.field)),
@@ -197,18 +186,9 @@ export const getTransactions = createServerFn({ method: "POST" })
     const countResult = await db
       .select({ count: count() })
       .from(schema.transactions)
-      .leftJoin(
-        schema.accounts,
-        eq(schema.transactions.account_id, schema.accounts.id),
-      )
-      .leftJoin(
-        schema.categories,
-        eq(schema.transactions.category_id, schema.categories.id),
-      )
-      .leftJoin(
-        schema.receipts,
-        eq(schema.transactions.id, schema.receipts.transaction_id),
-      )
+      .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+      .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+      .leftJoin(schema.receipts, eq(schema.transactions.id, schema.receipts.transaction_id))
       .where(whereClause);
 
     const totalCount = countResult[0]?.count ?? 0;
@@ -245,24 +225,10 @@ export const getTransactionById = createServerFn({ method: "GET" })
         has_receipt: schema.receipts.id,
       })
       .from(schema.transactions)
-      .leftJoin(
-        schema.accounts,
-        eq(schema.transactions.account_id, schema.accounts.id),
-      )
-      .leftJoin(
-        schema.categories,
-        eq(schema.transactions.category_id, schema.categories.id),
-      )
-      .leftJoin(
-        schema.receipts,
-        eq(schema.transactions.id, schema.receipts.transaction_id),
-      )
-      .where(
-        and(
-          eq(schema.transactions.id, data.id),
-          eq(schema.transactions.user_id, userId),
-        ),
-      )
+      .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+      .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+      .leftJoin(schema.receipts, eq(schema.transactions.id, schema.receipts.transaction_id))
+      .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)))
       .limit(1);
 
     if (transaction.length === 0) {
@@ -283,10 +249,7 @@ export const createTransaction = createServerFn({ method: "POST" })
     }
 
     // Validate category exists and belongs to user (if provided)
-    if (
-      data.categoryId &&
-      !(await ownedEntityExists("category", userId, data.categoryId))
-    ) {
+    if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId))) {
       return { error: "Category does not exist" };
     }
 
@@ -326,18 +289,12 @@ export const updateTransaction = createServerFn({ method: "POST" })
     }
 
     // Validate account exists and belongs to user (if changing)
-    if (
-      data.accountId &&
-      !(await ownedEntityExists("account", userId, data.accountId))
-    ) {
+    if (data.accountId && !(await ownedEntityExists("account", userId, data.accountId))) {
       return { error: "Account does not exist" };
     }
 
     // Validate category exists and belongs to user (if changing to a non-null value)
-    if (
-      data.categoryId &&
-      !(await ownedEntityExists("category", userId, data.categoryId))
-    ) {
+    if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId))) {
       return { error: "Category does not exist" };
     }
 
@@ -372,12 +329,7 @@ export const updateTransaction = createServerFn({ method: "POST" })
     await db
       .update(schema.transactions)
       .set(updateData)
-      .where(
-        and(
-          eq(schema.transactions.id, data.id),
-          eq(schema.transactions.user_id, userId),
-        ),
-      );
+      .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)));
 
     return { success: true };
   });
@@ -399,23 +351,14 @@ export const deleteTransaction = createServerFn({ method: "POST" })
       .where(eq(schema.receipts.transaction_id, data.id));
 
     for (const r of associatedReceipts) {
-      await db
-        .delete(schema.receipt_items)
-        .where(eq(schema.receipt_items.receipt_id, r.id));
+      await db.delete(schema.receipt_items).where(eq(schema.receipt_items.receipt_id, r.id));
     }
 
-    await db
-      .delete(schema.receipts)
-      .where(eq(schema.receipts.transaction_id, data.id));
+    await db.delete(schema.receipts).where(eq(schema.receipts.transaction_id, data.id));
 
     await db
       .delete(schema.transactions)
-      .where(
-        and(
-          eq(schema.transactions.id, data.id),
-          eq(schema.transactions.user_id, userId),
-        ),
-      );
+      .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)));
 
     return { success: true };
   });

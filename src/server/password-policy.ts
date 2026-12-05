@@ -46,10 +46,7 @@ export const MIN_PASSWORD_LENGTH = 8;
  * Length is assumed to be checked by the input schema but is re-verified
  * here so the policy is self-contained.
  */
-export function checkPasswordPolicy(
-  password: string,
-  username?: string,
-): string | null {
+export function checkPasswordPolicy(password: string, username?: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
   }

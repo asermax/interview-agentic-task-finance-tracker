@@ -30,12 +30,7 @@ export async function createAuthToken(
 
   await db
     .delete(schema.auth_tokens)
-    .where(
-      and(
-        eq(schema.auth_tokens.user_id, userId),
-        eq(schema.auth_tokens.type, type),
-      ),
-    );
+    .where(and(eq(schema.auth_tokens.user_id, userId), eq(schema.auth_tokens.type, type)));
 
   await db.insert(schema.auth_tokens).values({
     id: crypto.randomUUID(),

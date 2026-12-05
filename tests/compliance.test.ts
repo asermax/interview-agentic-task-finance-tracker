@@ -135,9 +135,7 @@ describe("compliance: data export", () => {
     expect(strFromU8(files["categories.csv"])).toContain('"Groceries"');
     expect(strFromU8(files["categorization_rules.csv"])).toContain('"grocery"');
 
-    expect(Array.from(files[`receipts/${userId}-rcpt.jpg`])).toEqual([
-      0xff, 0xd8, 0xff, 0x42,
-    ]);
+    expect(Array.from(files[`receipts/${userId}-rcpt.jpg`])).toEqual([0xff, 0xd8, 0xff, 0x42]);
   });
 });
 
@@ -155,9 +153,15 @@ describe("compliance: account hard delete", () => {
       db.select().from(schema.categories).where(eq(schema.categories.user_id, userId)),
       db.select().from(schema.transactions).where(eq(schema.transactions.user_id, userId)),
       db.select().from(schema.import_batches).where(eq(schema.import_batches.user_id, userId)),
-      db.select().from(schema.categorization_rules).where(eq(schema.categorization_rules.user_id, userId)),
+      db
+        .select()
+        .from(schema.categorization_rules)
+        .where(eq(schema.categorization_rules.user_id, userId)),
       db.select().from(schema.receipts).where(eq(schema.receipts.user_id, userId)),
-      db.select().from(schema.receipt_items).where(eq(schema.receipt_items.receipt_id, `${userId}-rcpt`)),
+      db
+        .select()
+        .from(schema.receipt_items)
+        .where(eq(schema.receipt_items.receipt_id, `${userId}-rcpt`)),
       db.select().from(schema.ai_usage).where(eq(schema.ai_usage.user_id, userId)),
       db.select().from(schema.subscriptions).where(eq(schema.subscriptions.user_id, userId)),
     ]);
@@ -203,9 +207,7 @@ describe("compliance: retention and grace-period sweep", () => {
       .set({ deletion_requested_at: new Date(Date.now() - 1 * DAY_MS) })
       .where(eq(schema.users.id, userId));
     expect(await sweepExpiredDeletions()).toBe(0);
-    expect(
-      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
-    ).toHaveLength(1);
+    expect(await db.select().from(schema.users).where(eq(schema.users.id, userId))).toHaveLength(1);
 
     // Past the 14-day grace window: gone.
     await db
@@ -213,8 +215,6 @@ describe("compliance: retention and grace-period sweep", () => {
       .set({ deletion_requested_at: new Date(Date.now() - 15 * DAY_MS) })
       .where(eq(schema.users.id, userId));
     expect(await sweepExpiredDeletions()).toBe(1);
-    expect(
-      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
-    ).toHaveLength(0);
+    expect(await db.select().from(schema.users).where(eq(schema.users.id, userId))).toHaveLength(0);
   });
 });

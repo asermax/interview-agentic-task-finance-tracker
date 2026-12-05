@@ -47,8 +47,7 @@ const test = base.extend<{
         document.head.appendChild(style);
       };
       if (document.head) apply();
-      else
-        document.addEventListener("DOMContentLoaded", apply, { once: true });
+      else document.addEventListener("DOMContentLoaded", apply, { once: true });
     }, ANIMATIONS_OFF_CSS);
 
     // Wait for the network to go idle after navigations so hydration has
@@ -75,9 +74,7 @@ const test = base.extend<{
     await use({ userId, username });
   },
   unauthUser: async ({ page }, use) => {
-    const res = await page.request.post(
-      "/test-create-user?seed=defaults&signIn=false",
-    );
+    const res = await page.request.post("/test-create-user?seed=defaults&signIn=false");
     if (!res.ok()) {
       throw new Error(
         `/test-create-user failed (${res.status()}). Is NODE_ENV=test on the server?`,

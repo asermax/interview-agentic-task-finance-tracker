@@ -1,6 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
 
-
 test.describe("Transaction List Page", () => {
   test.beforeEach(async ({ page, signedInUser: _signedInUser }) => {
     // The account-filter test creates 2 extra accounts (3 with the seeded
@@ -22,23 +21,15 @@ test.describe("Transaction List Page", () => {
       isIncome?: boolean;
     },
   ) {
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Add Transaction" })
-      .click();
+    await page.getByRole("banner").getByRole("button", { name: "Add Transaction" }).click();
 
-    const modal = page
-      .getByRole("dialog", { name: "New Transaction" });
+    const modal = page.getByRole("dialog", { name: "New Transaction" });
 
     // datetime-local input requires YYYY-MM-DDTHH:mm format
-    const datetimeLocal = opts.date.includes("T")
-      ? opts.date
-      : `${opts.date}T00:00`;
+    const datetimeLocal = opts.date.includes("T") ? opts.date : `${opts.date}T00:00`;
     await modal.getByLabel("Date").fill(datetimeLocal);
     await modal.getByLabel("Description").fill(opts.description);
-    await modal
-      .getByRole("spinbutton", { name: "Amount", exact: true })
-      .fill(opts.amount);
+    await modal.getByRole("spinbutton", { name: "Amount", exact: true }).fill(opts.amount);
     await modal.getByLabel("Account").selectOption(opts.account);
     if (opts.category) {
       await modal.getByLabel("Category").selectOption(opts.category);
@@ -66,20 +57,15 @@ test.describe("Transaction List Page", () => {
   }
 
   test("empty state displays when no transactions exist", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "No transactions yet" })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "No transactions yet" }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        "Add your first transaction to start tracking your finances.",
-        { exact: false },
-      ),
+      page.getByText("Add your first transaction to start tracking your finances.", {
+        exact: false,
+      }),
     ).toBeVisible();
   });
 
-  test("table displays transactions with correct columns", async ({
-    page,
-  }) => {
+  test("table displays transactions with correct columns", async ({ page }) => {
     await createAccount(page, "Main");
     await createCategory(page, "Groceries");
 
@@ -112,9 +98,7 @@ test.describe("Transaction List Page", () => {
     }
 
     const table = page.getByRole("table");
-    await expect(
-      table.getByText("Txn 2025-03-01", { exact: true }),
-    ).toBeVisible();
+    await expect(table.getByText("Txn 2025-03-01", { exact: true })).toBeVisible();
   });
 
   test("sorting by amount changes order", async ({ page }) => {
@@ -132,9 +116,7 @@ test.describe("Transaction List Page", () => {
     await page.getByRole("button", { name: "Amount" }).click();
 
     const table = page.getByRole("table");
-    await expect(
-      table.getByText("Amount 100.00", { exact: true }),
-    ).toBeVisible();
+    await expect(table.getByText("Amount 100.00", { exact: true })).toBeVisible();
   });
 
   test("filtering by account narrows the list", async ({ page }) => {
@@ -150,10 +132,7 @@ test.describe("Transaction List Page", () => {
       });
     }
 
-    await page
-      .locator("main")
-      .getByLabel("Account")
-      .selectOption("Account A (PLN)");
+    await page.locator("main").getByLabel("Account").selectOption("Account A (PLN)");
 
     const table = page.getByRole("table");
     await expect(table.getByText("Txn for Account A")).toBeVisible();
@@ -263,9 +242,7 @@ test.describe("Transaction List Page", () => {
 
     await expect(page.getByText("Showing 21–25 of 25")).toBeVisible();
     const table = page.getByRole("table");
-    await expect(
-      table.getByText("Transaction 1", { exact: true }),
-    ).toBeVisible();
+    await expect(table.getByText("Transaction 1", { exact: true })).toBeVisible();
   });
 
   test("pagination page size selector works", async ({ page }) => {
@@ -361,10 +338,7 @@ test.describe("Transaction List Page", () => {
     await expect(page.getByText("Transport Txn")).toBeVisible();
   });
 
-  test("mobile viewport shows card layout instead of table", async ({
-    page,
-    browserName,
-  }) => {
+  test("mobile viewport shows card layout instead of table", async ({ page, browserName }) => {
     if (browserName !== "chromium") return;
 
     // Set mobile viewport first

@@ -19,12 +19,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Select, SelectItem } from "#/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "#/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "#/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -35,7 +30,6 @@ import { formatMinor } from "#/lib/money";
 
 let currentAbortController: AbortController | null = null;
 
-
 const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
 const IMPORT_HISTORY_QUERY_KEY = ["import-history"] as const;
 
@@ -43,13 +37,7 @@ type PreviewResponse = Awaited<ReturnType<typeof previewImport>>;
 type PreviewResult = Exclude<PreviewResponse, { error: string }>;
 type ConfirmResult = ImportSummary;
 type ImportFormat = "generic" | "pko_bp";
-type Step =
-  | "upload"
-  | "mapping"
-  | "account"
-  | "preview"
-  | "categorizing"
-  | "summary";
+type Step = "upload" | "mapping" | "account" | "preview" | "categorizing" | "summary";
 
 interface Mapping {
   date: string;
@@ -163,19 +151,14 @@ function NewAccountModal({
             />
           </div>
           <div>
-            <Label
-              htmlFor="ia-currency"
-              className="mb-1"
-            >
+            <Label htmlFor="ia-currency" className="mb-1">
               {m.currency_label()}
             </Label>
             <input
               id="ia-currency"
               type="text"
               value={currency}
-              onChange={(e) =>
-                setCurrency(e.target.value.toUpperCase().slice(0, 3))
-              }
+              onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))}
               maxLength={3}
               className="h-9 w-20 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 font-mono"
               placeholder="PLN"
@@ -187,17 +170,10 @@ function NewAccountModal({
             </div>
           )}
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline"
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-            >
+            <Button variant="outline" type="button" onClick={onClose} disabled={submitting}>
               {m.cancel()}
             </Button>
-            <Button
-              type="submit"
-              disabled={submitting}
-            >
+            <Button type="submit" disabled={submitting}>
               {submitting ? m.creating_btn() : m.create_account_btn()}
             </Button>
           </div>
@@ -241,9 +217,7 @@ function ImportPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [dragActive, setDragActive] = useState(false);
-  const [formatOverride, setFormatOverride] = useState<
-    ImportFormat | undefined
-  >(undefined);
+  const [formatOverride, setFormatOverride] = useState<ImportFormat | undefined>(undefined);
   const [undoBatchId, setUndoBatchId] = useState<string | null>(null);
   const [undoSubmitting, setUndoSubmitting] = useState(false);
   const [currentRequestId, setCurrentRequestId] = useState<number | null>(null);
@@ -283,10 +257,7 @@ function ImportPage() {
     setCurrentRequestId(null);
   };
 
-  const applyPreview = (
-    result: PreviewResult,
-    opts?: { resetMapping?: boolean },
-  ) => {
+  const applyPreview = (result: PreviewResult, opts?: { resetMapping?: boolean }) => {
     setPreview(result);
     if (result.format === "generic" && (opts?.resetMapping || !mapping.date)) {
       setMapping({
@@ -333,10 +304,7 @@ function ImportPage() {
     if (file) void handleFile(file);
   };
 
-  const refreshPreview = async (
-    next: Mapping,
-    opts?: { accountId?: string },
-  ) => {
+  const refreshPreview = async (next: Mapping, opts?: { accountId?: string }) => {
     if (!fileData) return;
     const result = await previewImportFn({
       data: {
@@ -389,8 +357,7 @@ function ImportPage() {
   };
 
   const mappingComplete =
-    format === "pko_bp" ||
-    !!(mapping.date && mapping.amount && mapping.description);
+    format === "pko_bp" || !!(mapping.date && mapping.amount && mapping.description);
 
   const handleConfirm = async () => {
     if (!accountId) {
@@ -485,9 +452,7 @@ function ImportPage() {
     }
   };
 
-  const undoTarget = undoBatchId
-    ? (history.find((h) => h.id === undoBatchId) ?? null)
-    : null;
+  const undoTarget = undoBatchId ? (history.find((h) => h.id === undoBatchId) ?? null) : null;
 
   const handleUndoConfirm = async () => {
     if (!undoBatchId) return;
@@ -532,9 +497,7 @@ function ImportPage() {
               <span className={s === step ? "text-foreground font-medium" : ""}>
                 {s.charAt(0).toUpperCase() + s.slice(1)}
               </span>
-              {idx < visibleSteps.length - 1 && (
-                <span className="opacity-40">›</span>
-              )}
+              {idx < visibleSteps.length - 1 && <span className="opacity-40">›</span>}
             </li>
           ))}
         </ol>
@@ -562,9 +525,7 @@ function ImportPage() {
                 dragActive ? "border-primary bg-accent/40" : "border-line/60"
               }`}
             >
-              <p className="text-sm text-muted-foreground mb-3">
-                {m.drag_drop_csv()}
-              </p>
+              <p className="text-sm text-muted-foreground mb-3">{m.drag_drop_csv()}</p>
               <label className="inline-flex h-9 px-4 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer items-center gap-2">
                 <input
                   type="file"
@@ -577,10 +538,7 @@ function ImportPage() {
               </label>
             </div>
 
-            <ImportHistory
-              history={history}
-              onUndo={(id) => setUndoBatchId(id)}
-            />
+            <ImportHistory history={history} onUndo={(id) => setUndoBatchId(id)} />
           </section>
         )}
 
@@ -589,9 +547,7 @@ function ImportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">{filename}</p>
-                <p className="text-xs text-muted-foreground">
-                  {preview.totalRows} rows
-                </p>
+                <p className="text-xs text-muted-foreground">{preview.totalRows} rows</p>
               </div>
               <button
                 onClick={reset}
@@ -602,19 +558,14 @@ function ImportPage() {
             </div>
 
             {format === "pko_bp" && step !== "summary" && (
-              <FormatBanner
-                onUseGeneric={() => void switchToGenericMapping()}
-              />
+              <FormatBanner onUseGeneric={() => void switchToGenericMapping()} />
             )}
 
             {step === "mapping" && preview.format === "generic" && (
               <>
                 <h2 className="text-base font-semibold">{m.map_columns()}</h2>
                 {detectedFormat === "pko_bp" && (
-                  <p
-                    className="text-xs text-muted-foreground"
-                    data-testid="generic-fallback-hint"
-                  >
+                  <p className="text-xs text-muted-foreground" data-testid="generic-fallback-hint">
                     {m.falling_back_mapping()}
                   </p>
                 )}
@@ -648,10 +599,7 @@ function ImportPage() {
                   />
                 </div>
                 {!mappingComplete && (
-                  <p
-                    className="text-xs text-destructive"
-                    data-testid="mapping-required-error"
-                  >
+                  <p className="text-xs text-destructive" data-testid="mapping-required-error">
                     {m.columns_required()}
                   </p>
                 )}
@@ -670,9 +618,7 @@ function ImportPage() {
 
             {step === "account" && (
               <>
-                <h2 className="text-base font-semibold">
-                  {m.choose_account()}
-                </h2>
+                <h2 className="text-base font-semibold">{m.choose_account()}</h2>
                 <div className="space-y-3">
                   <Select
                     aria-label={m.account_filter()}
@@ -684,7 +630,6 @@ function ImportPage() {
                         setAccountId(e.target.value);
                       }
                     }}
-                   
                   >
                     <SelectItem value="">{m.select_account_placeholder()}</SelectItem>
                     {accounts.map((a) => (
@@ -696,10 +641,9 @@ function ImportPage() {
                   </Select>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <Button variant="outline"
-                    onClick={() =>
-                      setStep(format === "pko_bp" ? "upload" : "mapping")
-                    }
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(format === "pko_bp" ? "upload" : "mapping")}
                   >
                     {m.back_btn()}
                   </Button>
@@ -719,15 +663,10 @@ function ImportPage() {
                 <h2 className="text-base font-semibold">{m.preview_label()}</h2>
                 <PreviewTable rows={preview.resolved ?? []} />
                 <div className="flex justify-between gap-2">
-                  <Button variant="outline"
-                    onClick={() => setStep("account")}
-                  >
+                  <Button variant="outline" onClick={() => setStep("account")}>
                     {m.back_btn()}
                   </Button>
-                  <Button
-                    onClick={handleConfirm}
-                    disabled={!accountId || submitting}
-                  >
+                  <Button onClick={handleConfirm} disabled={!accountId || submitting}>
                     {submitting ? m.importing() : m.confirm_import()}
                   </Button>
                 </div>
@@ -736,19 +675,14 @@ function ImportPage() {
 
             {step === "categorizing" && (
               <>
-                <h2 className="text-base font-semibold">
-                  {m.categorizing_step()}
-                </h2>
+                <h2 className="text-base font-semibold">{m.categorizing_step()}</h2>
 
                 {/* Progress bar */}
                 <div className="w-full bg-muted rounded-full h-2 mt-2">
                   <div
                     className="bg-primary h-2 rounded-full transition-all duration-300"
                     style={{
-                      width:
-                        streamTotal > 0
-                          ? `${(streamCurrent / streamTotal) * 100}%`
-                          : "0%",
+                      width: streamTotal > 0 ? `${(streamCurrent / streamTotal) * 100}%` : "0%",
                     }}
                   />
                 </div>
@@ -843,126 +777,105 @@ function ImportPage() {
               </>
             )}
 
-            {step === "summary" &&
-              summary &&
-              summary.imported !== undefined && (
-                <>
-                  <h2 className="text-base font-semibold">
-                    {m.import_complete()}
-                  </h2>
-                  <p className="text-sm" data-testid="import-summary">
-                    <span className="font-medium">{summary.imported}</span> new
-                    transactions imported (
-                    <span
-                      className="font-medium"
-                      data-testid="summary-auto-categorized"
-                    >
-                      {summary.autoCategorized ?? 0}
-                    </span>{" "}
-                    matched by rules,
-                    <span
-                      className="font-medium"
-                      data-testid="summary-ai-categorized"
-                    >
-                      {summary.aiCategorized ?? 0}
-                    </span>{" "}
-                    matched by AI,
-                    <span
-                      className="font-medium"
-                      data-testid="summary-uncategorized"
-                    >
-                      {summary.uncategorized ?? 0}
-                    </span>{" "}
-                    uncategorized),{" "}
-                    <span className="font-medium">{summary.duplicates}</span>{" "}
-                    duplicates skipped,{" "}
-                    <span className="font-medium">{summary.errors}</span> errors
-                  </p>
+            {step === "summary" && summary && summary.imported !== undefined && (
+              <>
+                <h2 className="text-base font-semibold">{m.import_complete()}</h2>
+                <p className="text-sm" data-testid="import-summary">
+                  <span className="font-medium">{summary.imported}</span> new transactions imported
+                  (
+                  <span className="font-medium" data-testid="summary-auto-categorized">
+                    {summary.autoCategorized ?? 0}
+                  </span>{" "}
+                  matched by rules,
+                  <span className="font-medium" data-testid="summary-ai-categorized">
+                    {summary.aiCategorized ?? 0}
+                  </span>{" "}
+                  matched by AI,
+                  <span className="font-medium" data-testid="summary-uncategorized">
+                    {summary.uncategorized ?? 0}
+                  </span>{" "}
+                  uncategorized), <span className="font-medium">{summary.duplicates}</span>{" "}
+                  duplicates skipped, <span className="font-medium">{summary.errors}</span> errors
+                </p>
 
-                  {summary.duplicateRows.length > 0 && (
-                    <DuplicateList rows={summary.duplicateRows} />
-                  )}
+                {summary.duplicateRows.length > 0 && <DuplicateList rows={summary.duplicateRows} />}
 
-                  {summary.errorRows.length > 0 && (
-                    <ErrorList rows={summary.errorRows} />
-                  )}
+                {summary.errorRows.length > 0 && <ErrorList rows={summary.errorRows} />}
 
-                  {summary.newRules.length > 0 && (
-                    <details
-                      className="rounded-md border border-emerald-500/30 bg-emerald-500/5"
-                      data-testid="new-rules-summary"
-                      open
-                    >
-                      <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none">
-                        <span className="text-emerald-700 dark:text-emerald-300">
-                          {m.new_rules_added({ n: summary.newRules.length })}
-                        </span>
-                      </summary>
-                      <ul className="divide-y divide-emerald-500/15 border-t border-emerald-500/15">
-                        {summary.newRules.map((rule, i) => (
-                          <li
-                            key={i}
-                            className="flex gap-3 px-3 py-1.5 text-sm"
-                            data-testid="new-rule-summary-item"
+                {summary.newRules.length > 0 && (
+                  <details
+                    className="rounded-md border border-emerald-500/30 bg-emerald-500/5"
+                    data-testid="new-rules-summary"
+                    open
+                  >
+                    <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none">
+                      <span className="text-emerald-700 dark:text-emerald-300">
+                        {m.new_rules_added({ n: summary.newRules.length })}
+                      </span>
+                    </summary>
+                    <ul className="divide-y divide-emerald-500/15 border-t border-emerald-500/15">
+                      {summary.newRules.map((rule, i) => (
+                        <li
+                          key={i}
+                          className="flex gap-3 px-3 py-1.5 text-sm"
+                          data-testid="new-rule-summary-item"
+                        >
+                          <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
+                            {rule.pattern}
+                          </code>
+                          <span className="text-muted-foreground">→</span>
+                          <span>{rule.category_name}</span>
+                          <Badge
+                            variant="ghost"
+                            className="text-[10px] font-semibold px-1.5 bg-primary/10 text-primary"
                           >
-                            <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
-                              {rule.pattern}
-                            </code>
-                            <span className="text-muted-foreground">→</span>
-                            <span>{rule.category_name}</span>
-                            <Badge
-                              variant="ghost"
-                              className="text-[10px] font-semibold px-1.5 bg-primary/10 text-primary"
-                            >
-                              {m.ai_badge()}
-                            </Badge>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
+                            {m.ai_badge()}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
 
-                  {summary.mismatchedPatterns.length > 0 && (
-                    <details
-                      className="rounded-md border border-amber-500/30 bg-amber-500/5"
-                      data-testid="mismatched-patterns-summary"
-                    >
-                      <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none">
-                        <span className="text-amber-700 dark:text-amber-300">
-                          {m.ai_patterns_not_matched({
-                            n: summary.mismatchedPatterns.length,
-                          })}
-                        </span>
-                      </summary>
-                      <ul className="divide-y divide-amber-500/15 border-t border-amber-500/15">
-                        {summary.mismatchedPatterns.map((p, i) => (
-                          <li
-                            key={i}
-                            className="px-3 py-1.5 text-sm text-amber-700"
-                            data-testid="mismatched-pattern-summary-item"
-                          >
-                            "{p.pattern}" → "{p.description}"
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
+                {summary.mismatchedPatterns.length > 0 && (
+                  <details
+                    className="rounded-md border border-amber-500/30 bg-amber-500/5"
+                    data-testid="mismatched-patterns-summary"
+                  >
+                    <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none">
+                      <span className="text-amber-700 dark:text-amber-300">
+                        {m.ai_patterns_not_matched({
+                          n: summary.mismatchedPatterns.length,
+                        })}
+                      </span>
+                    </summary>
+                    <ul className="divide-y divide-amber-500/15 border-t border-amber-500/15">
+                      {summary.mismatchedPatterns.map((p, i) => (
+                        <li
+                          key={i}
+                          className="px-3 py-1.5 text-sm text-amber-700"
+                          data-testid="mismatched-pattern-summary-item"
+                        >
+                          "{p.pattern}" → "{p.description}"
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
 
-                  <div className="flex gap-2">
-                    <Button variant="outline"
-                      onClick={reset}
-                    >
-                      {m.import_another()}
-                    </Button>
-                    <Link
-                      to="/transactions"
-                      className="h-9 px-4 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center"
-                    >
-                      {m.view_transactions()}
-                    </Link>
-                  </div>
-                </>
-              )}
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={reset}>
+                    {m.import_another()}
+                  </Button>
+                  <Link
+                    to="/transactions"
+                    className="h-9 px-4 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center"
+                  >
+                    {m.view_transactions()}
+                  </Link>
+                </div>
+              </>
+            )}
           </section>
         )}
       </main>
@@ -1011,16 +924,10 @@ function DuplicateList({
             className="flex gap-3 px-3 py-1.5 text-sm"
             data-testid="duplicate-list-item"
           >
-            <span className="w-24 tabular-nums text-muted-foreground">
-              {r.date}
-            </span>
-            <span className="w-28 text-right font-mono">
-              {formatMinor(r.amountMinor)}
-            </span>
+            <span className="w-24 tabular-nums text-muted-foreground">{r.date}</span>
+            <span className="w-28 text-right font-mono">{formatMinor(r.amountMinor)}</span>
             <span className="flex-1 truncate">
-              {r.description || (
-                <span className="text-muted-foreground/60 italic">empty</span>
-              )}
+              {r.description || <span className="text-muted-foreground/60 italic">empty</span>}
             </span>
           </li>
         ))}
@@ -1047,9 +954,7 @@ function ErrorList({
       open
     >
       <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none">
-        <span className="text-destructive">
-          {m.import_errors({ n: rows.length })}
-        </span>
+        <span className="text-destructive">{m.import_errors({ n: rows.length })}</span>
       </summary>
       <ul className="divide-y divide-destructive/15 border-t border-destructive/15">
         {rows.map((r) => (
@@ -1115,12 +1020,7 @@ function MappingField({
         {label}
         {required && <span className="text-destructive"> *</span>}
       </span>
-      <Select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-       
-      >
+      <Select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
         <SelectItem value="">{m.none_option()}</SelectItem>
         {headers
           .filter((h, idx, arr) => h !== "" && arr.indexOf(h) === idx)
@@ -1146,9 +1046,7 @@ function PreviewTable({
   }[];
 }) {
   if (rows.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">{m.no_rows_preview()}</p>
-    );
+    return <p className="text-sm text-muted-foreground">{m.no_rows_preview()}</p>;
   }
   return (
     <div
@@ -1185,25 +1083,15 @@ function PreviewTable({
             <span role="cell" className="w-24 tabular-nums" data-field="date">
               {r.date ?? <span className="text-destructive">invalid</span>}
             </span>
-            <span
-              role="cell"
-              className="w-28 text-right font-mono"
-              data-field="amount"
-            >
+            <span role="cell" className="w-28 text-right font-mono" data-field="amount">
               {r.amountMinor === null ? (
                 <span className="text-destructive">invalid</span>
               ) : (
                 formatMinor(r.amountMinor)
               )}
             </span>
-            <span
-              role="cell"
-              className="flex-1 truncate"
-              data-field="description"
-            >
-              {r.description || (
-                <span className="text-muted-foreground/50 italic">empty</span>
-              )}
+            <span role="cell" className="flex-1 truncate" data-field="description">
+              {r.description || <span className="text-muted-foreground/50 italic">empty</span>}
             </span>
             <span role="cell" className="w-20 text-right" data-field="status">
               {r.duplicate ? (
@@ -1250,9 +1138,7 @@ function ImportHistory({
         className="island-shell rounded-xl p-4 text-sm text-muted-foreground"
         data-testid="import-history-empty"
       >
-        <h2 className="text-base font-semibold text-foreground mb-1">
-          {m.import_history()}
-        </h2>
+        <h2 className="text-base font-semibold text-foreground mb-1">{m.import_history()}</h2>
         <p>{m.no_imports_yet()}</p>
       </div>
     );
@@ -1294,11 +1180,7 @@ function ImportHistory({
               data-testid="import-history-row"
               data-batch-id={batch.id}
             >
-              <span
-                role="cell"
-                className="flex-1 truncate"
-                data-field="filename"
-              >
+              <span role="cell" className="flex-1 truncate" data-field="filename">
                 {batch.filename}
               </span>
               <span
@@ -1315,11 +1197,7 @@ function ImportHistory({
               >
                 {formatBatchDate(batch.created_at)}
               </span>
-              <span
-                role="cell"
-                className="w-20 text-right tabular-nums"
-                data-field="count"
-              >
+              <span role="cell" className="w-20 text-right tabular-nums" data-field="count">
                 {batch.transaction_count}
               </span>
               <span role="cell" className="w-20 text-right">
@@ -1358,15 +1236,14 @@ function UndoImportConfirm({
         <AlertDialogHeader>
           <AlertDialogTitle>{m.undo_import()}</AlertDialogTitle>
         </AlertDialogHeader>
-        <p className="text-sm text-muted-foreground mb-2">
-          {m.undo_delete_txns({ n: count })}
-        </p>
+        <p className="text-sm text-muted-foreground mb-2">{m.undo_delete_txns({ n: count })}</p>
         <p className="text-sm font-medium mb-1">{batch.filename}</p>
         <p className="text-xs text-muted-foreground mb-4">
           {m.undo_receipts_warning()} {m.undo_cannot_be_undone()}
         </p>
         <div className="flex justify-end gap-2">
-          <Button variant="outline"
+          <Button
+            variant="outline"
             onClick={onCancel}
             disabled={submitting}
             data-testid="undo-cancel"

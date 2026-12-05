@@ -36,17 +36,12 @@ async function requestDeletion(page: Page, password: string) {
 }
 
 test.describe("Data export", () => {
-  test("downloads a zip containing the user's data", async ({
-    page,
-    signedInUser,
-  }) => {
+  test("downloads a zip containing the user's data", async ({ page, signedInUser }) => {
     await page.goto("/settings");
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("link", { name: "Download my data" }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(
-      /^finance-tracker-export-\d{4}-\d{2}-\d{2}\.zip$/,
-    );
+    expect(download.suggestedFilename()).toMatch(/^finance-tracker-export-\d{4}-\d{2}-\d{2}\.zip$/);
 
     // Same endpoint through the request context so the bytes can be parsed.
     const res = await page.request.get("/api/export-data");
@@ -55,17 +50,12 @@ test.describe("Data export", () => {
     const files = unzipSync(new Uint8Array(await res.body()));
     const json = JSON.parse(strFromU8(files["export.json"]));
     expect(json.user.id).toBe(signedInUser.userId);
-    expect(
-      json.accounts.map((a: { name: string }) => a.name),
-    ).toContain("Main");
+    expect(json.accounts.map((a: { name: string }) => a.name)).toContain("Main");
     expect(files["transactions.csv"]).toBeDefined();
     expect(files["categories.csv"]).toBeDefined();
   });
 
-  test("rejects unauthenticated export requests", async ({
-    page,
-    unauthUser,
-  }) => {
+  test("rejects unauthenticated export requests", async ({ page, unauthUser }) => {
     void unauthUser; // user exists, but this context has no session cookie
     const res = await page.request.get("/api/export-data");
     expect(res.status()).toBe(401);
@@ -73,16 +63,11 @@ test.describe("Data export", () => {
 });
 
 test.describe("Account deletion", () => {
-  test("rejects deletion request with a wrong password", async ({
-    page,
-    signedInUser,
-  }) => {
+  test("rejects deletion request with a wrong password", async ({ page, signedInUser }) => {
     void signedInUser;
     await requestDeletion(page, "not-the-password");
     await expect(page.getByText("Incorrect password.")).toBeVisible();
-    await expect(
-      page.getByTestId("deletion-pending-banner"),
-    ).toBeHidden();
+    await expect(page.getByTestId("deletion-pending-banner")).toBeHidden();
   });
 
   test("requests deletion, emails the user, and can be canceled", async ({
@@ -102,17 +87,12 @@ test.describe("Account deletion", () => {
     await expect(page.getByTestId("deletion-pending-banner")).toBeVisible();
 
     await page.getByRole("button", { name: "Cancel deletion" }).click();
-    await expect(
-      page.getByText("Account deletion has been canceled."),
-    ).toBeVisible();
+    await expect(page.getByText("Account deletion has been canceled.")).toBeVisible();
     await expect(page.getByTestId("deletion-pending-banner")).toBeHidden();
     await pollEmails(page.request, email, "deletion canceled");
   });
 
-  test("hard-deletes the account once the grace period elapses", async ({
-    page,
-    signedInUser,
-  }) => {
+  test("hard-deletes the account once the grace period elapses", async ({ page, signedInUser }) => {
     await requestDeletion(page, "test-password");
     await expect(page.getByTestId("deletion-pending-banner")).toBeVisible();
 
@@ -130,9 +110,7 @@ test.describe("Account deletion", () => {
 
     // ...and the credentials no longer exist.
     await page.goto("/login");
-    await page
-      .getByLabel("Email or username")
-      .fill(`${signedInUser.username}@example.com`);
+    await page.getByLabel("Email or username").fill(`${signedInUser.username}@example.com`);
     await page.getByLabel("Password").fill("test-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByText("Invalid credentials")).toBeVisible();
@@ -140,24 +118,16 @@ test.describe("Account deletion", () => {
 });
 
 test.describe("Legal pages", () => {
-  test("privacy, terms, and security pages render without a session", async ({
-    page,
-  }) => {
+  test("privacy, terms, and security pages render without a session", async ({ page }) => {
     await page.goto("/privacy");
-    await expect(
-      page.getByRole("heading", { name: "Privacy Policy" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Privacy Policy" })).toBeVisible();
     await expect(page.getByText("Sub-processors")).toBeVisible();
 
     await page.goto("/terms");
-    await expect(
-      page.getByRole("heading", { name: "Terms of Service" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Terms of Service" })).toBeVisible();
 
     await page.goto("/security");
-    await expect(
-      page.getByRole("heading", { name: "Security" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Security" })).toBeVisible();
 
     const securityTxt = await page.request.get("/.well-known/security.txt");
     expect(securityTxt.status()).toBe(200);
@@ -166,14 +136,8 @@ test.describe("Legal pages", () => {
 
   test("signup page links to terms and privacy", async ({ page }) => {
     await page.goto("/setup");
-    await expect(
-      page.getByText("By creating an account you agree"),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Terms of Service" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Privacy Policy" }),
-    ).toBeVisible();
+    await expect(page.getByText("By creating an account you agree")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Terms of Service" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
   });
 });

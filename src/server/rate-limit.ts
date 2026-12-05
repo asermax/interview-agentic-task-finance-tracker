@@ -11,9 +11,7 @@ export interface RateLimitOptions {
   windowMs: number;
 }
 
-export type RateLimitResult =
-  | { allowed: true }
-  | { allowed: false; retryAfterSeconds: number };
+export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 const buckets = new Map<string, number[]>();
 
@@ -77,10 +75,7 @@ export function clearAuthFailures(key: string): void {
   failures.delete(key);
 }
 
-export function isLockedOut(
-  key: string,
-  now: number = Date.now(),
-): RateLimitResult {
+export function isLockedOut(key: string, now: number = Date.now()): RateLimitResult {
   const state = failures.get(key);
   if (!state || state.lockedUntil <= now) {
     return { allowed: true };

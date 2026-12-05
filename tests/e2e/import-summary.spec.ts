@@ -2,26 +2,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
   await page.getByRole("button", { name: "Add Account" }).click();
   await page.getByLabel("Account Name").fill(name);
   await page.getByRole("button", { name: "Create Account" }).click();
-  await expect(
-    page.getByRole("heading", { name: "New Account" }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { name: "New Account" })).toBeHidden();
 }
 
-async function importCsv(
-  page: Page,
-  fileName: string,
-  accountLabel: string,
-) {
+async function importCsv(page: Page, fileName: string, accountLabel: string) {
   await page.getByRole("link", { name: "Dashboard" }).click();
   await page.getByRole("link", { name: "Import" }).click();
 
@@ -39,16 +31,12 @@ async function importCsv(
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Account step — select account and proceed to preview
-  await page
-    .getByRole("combobox", { name: "Account" })
-    .selectOption({ label: accountLabel });
+  await page.getByRole("combobox", { name: "Account" }).selectOption({ label: accountLabel });
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Preview step — confirm the import
   await page.getByRole("button", { name: "Confirm Import" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Import complete" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Import complete" })).toBeVisible();
 }
 
 test.describe("Import summary details", () => {
@@ -66,9 +54,7 @@ test.describe("Import summary details", () => {
     await expect(page.getByRole("main").getByText(/3 duplicates/)).toBeVisible();
 
     // Duplicate list section is visible
-    await expect(
-      page.getByRole("main").getByText(/duplicate\(s\) skipped/),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByText(/duplicate\(s\) skipped/)).toBeVisible();
 
     // Each duplicate row's description appears in the list
     const items = page.getByRole("listitem");
@@ -84,37 +70,25 @@ test.describe("Import summary details", () => {
     // Summary shows 1 imported and 3 errors
     await expect(page.getByRole("main").getByText(/3 errors/)).toBeVisible();
 
-    const errorSection = page
-      .getByRole("main")
-      .getByText(/row\(s\) could not be imported/);
+    const errorSection = page.getByRole("main").getByText(/row\(s\) could not be imported/);
     await expect(errorSection).toBeVisible();
 
     // Each error type is present
     await expect(page.getByRole("main").getByText("invalid date")).toBeVisible();
-    await expect(
-      page.getByRole("main").getByText("invalid amount"),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("main").getByText("amount cannot be zero"),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByText("invalid amount")).toBeVisible();
+    await expect(page.getByRole("main").getByText("amount cannot be zero")).toBeVisible();
 
     // Each error item carries the original raw values for context.
     await expect(page.getByRole("main").getByText("not-a-date")).toBeVisible();
-    await expect(
-      page.getByRole("main").getByText("Bad amount row"),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByText("Bad amount row")).toBeVisible();
   });
 
-  test("no duplicate or error sections when counts are zero", async ({
-    page,
-  }) => {
+  test("no duplicate or error sections when counts are zero", async ({ page }) => {
     await createAccount(page, "Main");
     await importCsv(page, "generic-3rows.csv", "Main (PLN)");
 
     await expect(page.getByRole("main").getByText(/0 duplicates/)).toBeVisible();
-    await expect(
-      page.getByRole("main").getByText(/duplicate\(s\) skipped/),
-    ).not.toBeVisible();
+    await expect(page.getByRole("main").getByText(/duplicate\(s\) skipped/)).not.toBeVisible();
     await expect(
       page.getByRole("main").getByText(/row\(s\) could not be imported/),
     ).not.toBeVisible();

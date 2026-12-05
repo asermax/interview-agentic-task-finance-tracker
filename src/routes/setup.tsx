@@ -8,7 +8,6 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 
-
 export const Route = createFileRoute("/setup")({
   beforeLoad: async ({ context }) => {
     if (context.user) {
@@ -34,11 +33,7 @@ function SetupPage() {
     const username = formData.get("username");
     const email = formData.get("email");
     const password = formData.get("password");
-    if (
-      typeof username !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string"
-    ) {
+    if (typeof username !== "string" || typeof email !== "string" || typeof password !== "string") {
       setLoading(false);
       return;
     }
@@ -59,19 +54,12 @@ function SetupPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="island-shell rounded-xl p-8">
-          <h1 className="text-2xl font-bold display-title mb-2">
-            {m.setup_page_title()}
-          </h1>
-          <p className="text-muted-foreground mb-6">
-            {m.enter_credentials()}
-          </p>
+          <h1 className="text-2xl font-bold display-title mb-2">{m.setup_page_title()}</h1>
+          <p className="text-muted-foreground mb-6">{m.enter_credentials()}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label
-                htmlFor="username"
-                className="mb-1"
-              >
+              <Label htmlFor="username" className="mb-1">
                 {m.username_label()}
               </Label>
               <Input
@@ -100,10 +88,7 @@ function SetupPage() {
             </div>
 
             <div>
-              <Label
-                htmlFor="password"
-                className="mb-1"
-              >
+              <Label htmlFor="password" className="mb-1">
                 {m.password_label()}
               </Label>
               <Input
@@ -123,21 +108,12 @@ function SetupPage() {
               </div>
             )}
 
-            <Button className="w-full"
-              type="submit"
-              disabled={loading || !hydrated}
-            >
-              {!hydrated
-                ? m.loading()
-                : loading
-                  ? m.creating_account()
-                  : m.create_account()}
+            <Button className="w-full" type="submit" disabled={loading || !hydrated}>
+              {!hydrated ? m.loading() : loading ? m.creating_account() : m.create_account()}
             </Button>
           </form>
 
-          <p className="mt-4 text-xs text-muted-foreground text-center">
-            {m.setup_legal_agree()}
-          </p>
+          <p className="mt-4 text-xs text-muted-foreground text-center">{m.setup_legal_agree()}</p>
           <nav className="mt-2 flex justify-center gap-4 text-xs text-muted-foreground">
             <Link to="/terms" className="hover:text-foreground">
               {m.legal_terms()}

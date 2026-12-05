@@ -6,7 +6,6 @@ import type { PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate as migrateNodePg } from "drizzle-orm/node-postgres/migrator";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 
-
 // Any Postgres-dialect Drizzle database, regardless of driver.
 // oxlint-disable-next-line no-explicit-any
 export type AnyPgDatabase = NodePgDatabase<any> | PgliteDatabase<any>;
@@ -22,9 +21,7 @@ export async function assertSchemaUpToDate(
   const journal = JSON.parse(
     readFileSync(join(migrationsFolder, "meta", "_journal.json"), "utf8"),
   ) as { entries: unknown[] };
-  const result = await db.execute(
-    sql`SELECT count(*)::int AS c FROM drizzle.__drizzle_migrations`,
-  );
+  const result = await db.execute(sql`SELECT count(*)::int AS c FROM drizzle.__drizzle_migrations`);
   const applied = (result.rows[0] as { c: number }).c;
   if (applied < journal.entries.length) {
     throw new Error(

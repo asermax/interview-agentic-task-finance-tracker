@@ -7,7 +7,6 @@ import { matchRule, type RuleRow } from "#/server/imports.functions";
 import { categorizeDescription, isAIVisible } from "#/server/ai";
 import { checkSpendCap } from "#/server/ai-usage.server";
 
-
 const transactionCountsSchema = z.object({
   mode: z.enum(["only_uncategorized", "overwrite_all"]),
 });
@@ -30,11 +29,9 @@ export const getTransactionCounts = createServerFn({ method: "POST" })
     return { count: Number(countResult[0].count) };
   });
 
-export const getAiStatus = createServerFn({ method: "GET" }).handler(
-  async () => {
-    return { visible: isAIVisible() };
-  },
-);
+export const getAiStatus = createServerFn({ method: "GET" }).handler(async () => {
+  return { visible: isAIVisible() };
+});
 
 const matchTypeSchema = z.enum(["substring", "exact"]);
 
@@ -73,45 +70,35 @@ const reorderSchema = z.object({
   ids: z.array(z.string().min(1)).min(1),
 });
 
-export const getCategorizationRules = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const userId = await requireUserId();
-    const rows = await db
-      .select({
-        id: schema.categorization_rules.id,
-        pattern: schema.categorization_rules.pattern,
-        match_type: schema.categorization_rules.match_type,
-        category_id: schema.categorization_rules.category_id,
-        priority: schema.categorization_rules.priority,
-        created_at: schema.categorization_rules.created_at,
-        source: schema.categorization_rules.source,
-        category_name: schema.categories.name,
-        category_color: schema.categories.color,
-      })
-      .from(schema.categorization_rules)
-      .leftJoin(
-        schema.categories,
-        eq(schema.categorization_rules.category_id, schema.categories.id),
-      )
-      .where(eq(schema.categorization_rules.user_id, userId))
-      .orderBy(
-        asc(schema.categorization_rules.priority),
-        asc(schema.categorization_rules.created_at),
-      );
-    return rows;
-  },
-);
+export const getCategorizationRules = createServerFn({ method: "GET" }).handler(async () => {
+  const userId = await requireUserId();
+  const rows = await db
+    .select({
+      id: schema.categorization_rules.id,
+      pattern: schema.categorization_rules.pattern,
+      match_type: schema.categorization_rules.match_type,
+      category_id: schema.categorization_rules.category_id,
+      priority: schema.categorization_rules.priority,
+      created_at: schema.categorization_rules.created_at,
+      source: schema.categorization_rules.source,
+      category_name: schema.categories.name,
+      category_color: schema.categories.color,
+    })
+    .from(schema.categorization_rules)
+    .leftJoin(schema.categories, eq(schema.categorization_rules.category_id, schema.categories.id))
+    .where(eq(schema.categorization_rules.user_id, userId))
+    .orderBy(
+      asc(schema.categorization_rules.priority),
+      asc(schema.categorization_rules.created_at),
+    );
+  return rows;
+});
 
 async function ensureCategoryOwned(userId: string, categoryId: string) {
   const found = await db
     .select({ id: schema.categories.id })
     .from(schema.categories)
-    .where(
-      and(
-        eq(schema.categories.id, categoryId),
-        eq(schema.categories.user_id, userId),
-      ),
-    )
+    .where(and(eq(schema.categories.id, categoryId), eq(schema.categories.user_id, userId)))
     .limit(1);
   return found.length > 0;
 }
@@ -284,12 +271,7 @@ export const applyRuleToExisting = createServerFn({ method: "POST" })
       await db
         .update(schema.transactions)
         .set({ category_id: rule.category_id })
-        .where(
-          and(
-            eq(schema.transactions.id, t.id),
-            eq(schema.transactions.user_id, userId),
-          ),
-        );
+        .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)));
       updated++;
     }
     return { success: true, updated };
@@ -325,7 +307,6 @@ export const reorderCategorizationRules = createServerFn({ method: "POST" })
     }
     return { success: true };
   });
-
 
 const reCategorizeSchema = z.object({
   mode: z.enum(["only_uncategorized", "overwrite_all"]),
@@ -404,12 +385,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
       await db
         .update(schema.transactions)
         .set({ category_id: categoryId })
-        .where(
-          and(
-            eq(schema.transactions.id, txnId),
-            eq(schema.transactions.user_id, userId),
-          ),
-        );
+        .where(and(eq(schema.transactions.id, txnId), eq(schema.transactions.user_id, userId)));
     };
 
     for (const t of candidates) {
@@ -423,12 +399,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
           await db
             .update(schema.transactions)
             .set({ category_id: matched.category_id })
-            .where(
-              and(
-                eq(schema.transactions.id, t.id),
-                eq(schema.transactions.user_id, userId),
-              ),
-            );
+            .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)));
           updated++;
         }
         continue;

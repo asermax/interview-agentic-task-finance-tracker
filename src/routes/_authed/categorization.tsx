@@ -9,12 +9,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Select, SelectItem } from "#/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "#/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "#/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -34,7 +29,6 @@ import {
   getAiStatus,
 } from "#/server/categorization.functions";
 import { getCategories } from "#/server/categories.functions";
-
 
 const RULES_QUERY_KEY = ["categorization-rules"] as const;
 const CATEGORIES_QUERY_KEY = ["categories"] as const;
@@ -101,7 +95,9 @@ function CategorizationPage() {
   const [pendingImpact, setPendingImpact] = useState<PendingImpact | null>(null);
   const [deletingRule, setDeletingRule] = useState<Rule | null>(null);
   const [showRecategorize, setShowRecategorize] = useState(false);
-  const [recatMode, setRecatMode] = useState<"only_uncategorized" | "overwrite_all">("only_uncategorized");
+  const [recatMode, setRecatMode] = useState<"only_uncategorized" | "overwrite_all">(
+    "only_uncategorized",
+  );
   const [useAi, setUseAi] = useState(false);
   const [recatLoading, setRecatLoading] = useState(false);
   const [recatResult, setRecatResult] = useState<RecatResult | null>(null);
@@ -123,7 +119,7 @@ function CategorizationPage() {
   });
 
   const editingRule = useMemo(
-    () => (editingRuleId ? rules.find((r) => r.id === editingRuleId) ?? null : null),
+    () => (editingRuleId ? (rules.find((r) => r.id === editingRuleId) ?? null) : null),
     [editingRuleId, rules],
   );
 
@@ -268,12 +264,11 @@ function CategorizationPage() {
         <div className="page-wrap py-4 flex items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold display-title">{m.categorization_rules()}</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {m.match_description()}
-            </p>
+            <p className="text-sm text-muted-foreground mt-0.5">{m.match_description()}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline"
+            <Button
+              variant="outline"
               onClick={() => {
                 setShowRecategorize(true);
                 setRecatResult(null);
@@ -297,11 +292,7 @@ function CategorizationPage() {
                 stroke="currentColor"
                 strokeWidth={2}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 4v16m8-8H4"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               {m.add_rule()}
             </Button>
@@ -318,77 +309,107 @@ function CategorizationPage() {
             {m.no_rules_yet()}
           </div>
         ) : (
-          <div className="island-shell rounded-xl overflow-hidden" role="table" aria-label="Categorization rules">
-              <div role="row" className="flex items-center gap-3 px-3 py-2 bg-muted/40 text-xs font-semibold text-muted-foreground uppercase">
-                <span role="columnheader" className="w-12 text-center">{m.order_column()}</span>
-                <span role="columnheader" className="w-24">{m.match_column()}</span>
-                <span role="columnheader" className="flex-1">{m.pattern_column()}</span>
-                <span role="columnheader" className="w-40">{m.category_column()}</span>
-                <span role="columnheader" className="w-32 text-right">{m.actions_column()}</span>
-              </div>
-              <div className="divide-y divide-line/30">
-                {rules.map((rule, idx) => (
-                  <div
-                    key={rule.id}
-                    role="row"
-                    className="flex items-center gap-3 px-3 py-2 text-sm"
-                    data-testid="rule-row"
-                    data-rule-id={rule.id}
-                  >
-                    <span role="cell" className="w-12 flex items-center gap-0.5 justify-center">
-                      <button
-                        onClick={() => moveRule(idx, -1)}
-                        disabled={idx === 0}
-                        aria-label={m.move_up({ pattern: rule.pattern })}
-                        className="size-6 rounded-md text-xs hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed"
-                        data-testid="rule-move-up"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        onClick={() => moveRule(idx, 1)}
-                        disabled={idx === rules.length - 1}
-                        aria-label={m.move_down({ pattern: rule.pattern })}
-                        className="size-6 rounded-md text-xs hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed"
-                        data-testid="rule-move-down"
-                      >
-                        ↓
-                      </button>
-                    </span>
-                    <span role="cell" className="w-24 flex items-center gap-2" data-field="match-type">
-                      <span className="text-xs uppercase text-muted-foreground">{rule.match_type}</span>
-                      {rule.source === "ai" && (
-                        <Badge variant="ghost" className="bg-purple-500/15 text-purple-700 dark:text-purple-300 px-1.5 text-[10px] font-semibold uppercase tracking-wide">
-                          {m.ai_badge()}
-                        </Badge>
-                      )}
-                    </span>
-                    <span role="cell" className="flex-1 truncate font-mono text-xs" data-field="pattern">
-                      {rule.pattern}
-                    </span>
-                    <span role="cell" className="w-40 truncate" data-field="category">
-                      <CategoryBadge name={rule.category_name} color={rule.category_color} />
-                    </span>
-                    <span role="cell" className="w-32 text-right flex justify-end gap-1">
-                      <button
-                        onClick={() => setEditingRuleId(rule.id)}
-                        className="h-7 px-2 rounded-md text-xs font-medium border border-input bg-background hover:bg-accent transition-colors"
-                        data-testid="edit-rule"
-                      >
-                        {m.edit()}
-                      </button>
-                      <button
-                        onClick={() => setDeletingRule(rule)}
-                        className="h-7 px-2 rounded-md text-xs font-medium border border-input bg-background hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors"
-                        data-testid="delete-rule"
-                      >
-                        {m.delete()}
-                      </button>
-                    </span>
-                  </div>
-                ))}
-              </div>
+          <div
+            className="island-shell rounded-xl overflow-hidden"
+            role="table"
+            aria-label="Categorization rules"
+          >
+            <div
+              role="row"
+              className="flex items-center gap-3 px-3 py-2 bg-muted/40 text-xs font-semibold text-muted-foreground uppercase"
+            >
+              <span role="columnheader" className="w-12 text-center">
+                {m.order_column()}
+              </span>
+              <span role="columnheader" className="w-24">
+                {m.match_column()}
+              </span>
+              <span role="columnheader" className="flex-1">
+                {m.pattern_column()}
+              </span>
+              <span role="columnheader" className="w-40">
+                {m.category_column()}
+              </span>
+              <span role="columnheader" className="w-32 text-right">
+                {m.actions_column()}
+              </span>
             </div>
+            <div className="divide-y divide-line/30">
+              {rules.map((rule, idx) => (
+                <div
+                  key={rule.id}
+                  role="row"
+                  className="flex items-center gap-3 px-3 py-2 text-sm"
+                  data-testid="rule-row"
+                  data-rule-id={rule.id}
+                >
+                  <span role="cell" className="w-12 flex items-center gap-0.5 justify-center">
+                    <button
+                      onClick={() => moveRule(idx, -1)}
+                      disabled={idx === 0}
+                      aria-label={m.move_up({ pattern: rule.pattern })}
+                      className="size-6 rounded-md text-xs hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed"
+                      data-testid="rule-move-up"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      onClick={() => moveRule(idx, 1)}
+                      disabled={idx === rules.length - 1}
+                      aria-label={m.move_down({ pattern: rule.pattern })}
+                      className="size-6 rounded-md text-xs hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed"
+                      data-testid="rule-move-down"
+                    >
+                      ↓
+                    </button>
+                  </span>
+                  <span
+                    role="cell"
+                    className="w-24 flex items-center gap-2"
+                    data-field="match-type"
+                  >
+                    <span className="text-xs uppercase text-muted-foreground">
+                      {rule.match_type}
+                    </span>
+                    {rule.source === "ai" && (
+                      <Badge
+                        variant="ghost"
+                        className="bg-purple-500/15 text-purple-700 dark:text-purple-300 px-1.5 text-[10px] font-semibold uppercase tracking-wide"
+                      >
+                        {m.ai_badge()}
+                      </Badge>
+                    )}
+                  </span>
+                  <span
+                    role="cell"
+                    className="flex-1 truncate font-mono text-xs"
+                    data-field="pattern"
+                  >
+                    {rule.pattern}
+                  </span>
+                  <span role="cell" className="w-40 truncate" data-field="category">
+                    <CategoryBadge name={rule.category_name} color={rule.category_color} />
+                  </span>
+                  <span role="cell" className="w-32 text-right flex justify-end gap-1">
+                    <button
+                      onClick={() => setEditingRuleId(rule.id)}
+                      className="h-7 px-2 rounded-md text-xs font-medium border border-input bg-background hover:bg-accent transition-colors"
+                      data-testid="edit-rule"
+                    >
+                      {m.edit()}
+                    </button>
+                    <button
+                      onClick={() => setDeletingRule(rule)}
+                      className="h-7 px-2 rounded-md text-xs font-medium border border-input bg-background hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors"
+                      data-testid="delete-rule"
+                    >
+                      {m.delete()}
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </main>
 
@@ -528,10 +549,7 @@ function RuleFormModal({
               id="rule-match-type"
               aria-label="Match type"
               value={form.matchType}
-              onChange={(e) =>
-                setForm({ ...form, matchType: e.target.value as MatchType })
-              }
-             
+              onChange={(e) => setForm({ ...form, matchType: e.target.value as MatchType })}
             >
               <SelectItem value="substring">{m.substring_match()}</SelectItem>
               <SelectItem value="exact">{m.exact_match()}</SelectItem>
@@ -546,7 +564,6 @@ function RuleFormModal({
               aria-label="Category"
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-             
             >
               <SelectItem value="">{m.select_category_placeholder()}</SelectItem>
               {categories.map((c) => (
@@ -557,18 +574,15 @@ function RuleFormModal({
             </Select>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline"
+            <Button
+              variant="outline"
               onClick={onCancel}
               disabled={submitting}
               data-testid="rule-cancel"
             >
               {m.cancel()}
             </Button>
-            <Button
-              onClick={onSubmit}
-              disabled={!valid || submitting}
-              data-testid="rule-save"
-            >
+            <Button onClick={onSubmit} disabled={!valid || submitting} data-testid="rule-save">
               {submitting ? m.saving() : m.save()}
             </Button>
           </div>
@@ -602,22 +616,13 @@ function ImpactConfirm({
           })}
         </p>
         <div className="flex flex-col gap-2">
-          <Button variant="outline"
-            onClick={onOnlyUncat}
-            data-testid="impact-only-uncat"
-          >
+          <Button variant="outline" onClick={onOnlyUncat} data-testid="impact-only-uncat">
             {m.apply_only_uncategorized()}
           </Button>
-          <Button variant="destructive"
-            onClick={onOverwrite}
-            data-testid="impact-overwrite"
-          >
+          <Button variant="destructive" onClick={onOverwrite} data-testid="impact-overwrite">
             {m.overwrite_all()}
           </Button>
-          <Button variant="outline"
-            onClick={onCancel}
-            data-testid="impact-cancel"
-          >
+          <Button variant="outline" onClick={onCancel} data-testid="impact-cancel">
             {m.cancel()}
           </Button>
         </div>
@@ -645,16 +650,10 @@ function DeleteConfirm({
           {m.delete_rule_confirm({ pattern: rule.pattern })}
         </p>
         <div className="flex justify-end gap-2">
-          <Button variant="outline"
-            onClick={onCancel}
-            data-testid="delete-rule-cancel"
-          >
+          <Button variant="outline" onClick={onCancel} data-testid="delete-rule-cancel">
             {m.cancel()}
           </Button>
-          <Button variant="destructive"
-            onClick={onConfirm}
-            data-testid="delete-rule-confirm"
-          >
+          <Button variant="destructive" onClick={onConfirm} data-testid="delete-rule-confirm">
             {m.delete_btn()}
           </Button>
         </div>
@@ -694,9 +693,7 @@ function RecategorizeModal({
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
-              {m.recategorize_mode_label()}
-            </label>
+            <label className="block text-sm font-medium mb-2">{m.recategorize_mode_label()}</label>
             <div className="space-y-2">
               <Label className="cursor-pointer">
                 <input
@@ -744,24 +741,19 @@ function RecategorizeModal({
                 />
                 <span>{m.recategorize_ai_label()}</span>
               </Label>
-              <p className="text-xs text-muted-foreground mt-1 ml-6">
-                {m.recategorize_ai_desc()}
-              </p>
+              <p className="text-xs text-muted-foreground mt-1 ml-6">{m.recategorize_ai_desc()}</p>
             </div>
           )}
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline"
+            <Button
+              variant="outline"
               onClick={onClose}
               disabled={loading}
               data-testid="recategorize-cancel"
             >
               {m.cancel()}
             </Button>
-            <Button
-              onClick={onConfirm}
-              disabled={loading}
-              data-testid="recategorize-run"
-            >
+            <Button onClick={onConfirm} disabled={loading} data-testid="recategorize-run">
               {loading ? m.recategorize_running() : m.recategorize_btn_run()}
             </Button>
           </div>

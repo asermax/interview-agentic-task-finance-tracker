@@ -20,9 +20,7 @@ describe("startup migrations", () => {
     const result = await db.execute(
       sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`,
     );
-    const names = new Set(
-      (result.rows as Array<{ table_name: string }>).map((t) => t.table_name),
-    );
+    const names = new Set((result.rows as Array<{ table_name: string }>).map((t) => t.table_name));
     for (const table of ["users", "accounts", "transactions", "receipts"]) {
       expect(names.has(table), table).toBe(true);
     }
@@ -47,8 +45,6 @@ describe("startup migrations", () => {
       sql`DELETE FROM drizzle.__drizzle_migrations WHERE id = (SELECT max(id) FROM drizzle.__drizzle_migrations)`,
     );
 
-    await expect(assertSchemaUpToDate(db, migrationsFolder)).rejects.toThrow(
-      /Schema out of date/,
-    );
+    await expect(assertSchemaUpToDate(db, migrationsFolder)).rejects.toThrow(/Schema out of date/);
   });
 });

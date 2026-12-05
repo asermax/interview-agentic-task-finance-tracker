@@ -1,11 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db, schema } from "#/db";
 import { normalizeStorageKey } from "#/server/storage";
-import {
-  OWNED_TABLES,
-  ownedEntityExists,
-  type OwnedEntity,
-} from "#/server/ownership.server";
+import { OWNED_TABLES, ownedEntityExists, type OwnedEntity } from "#/server/ownership.server";
 
 // Two tenants; every entity type gets one row owned by user A. Cross-tenant
 // lookups must behave exactly like "not found".
@@ -70,20 +66,14 @@ describe("cross-tenant authorization", () => {
 
   it("owner sees their own row for every entity type", async () => {
     for (const entity of entities) {
-      expect
-        .soft(await ownedEntityExists(entity, userA, ids[entity]), entity)
-        .toBe(true);
+      expect.soft(await ownedEntityExists(entity, userA, ids[entity]), entity).toBe(true);
     }
   });
 
   it("another user's rows are indistinguishable from missing", async () => {
     for (const entity of entities) {
-      expect
-        .soft(await ownedEntityExists(entity, userB, ids[entity]), entity)
-        .toBe(false);
-      expect
-        .soft(await ownedEntityExists(entity, userB, "no-such-id"), entity)
-        .toBe(false);
+      expect.soft(await ownedEntityExists(entity, userB, ids[entity]), entity).toBe(false);
+      expect.soft(await ownedEntityExists(entity, userB, "no-such-id"), entity).toBe(false);
     }
   });
 });
@@ -96,11 +86,7 @@ describe("receipt image path traversal guard", () => {
     expect(normalizeStorageKey("receipts//img.png")).toBeNull();
 
     // Legacy pre-migration keys keep working: the "data/" prefix is stripped.
-    expect(normalizeStorageKey("data/receipts/user-1/img.png")).toBe(
-      "receipts/user-1/img.png",
-    );
-    expect(normalizeStorageKey("receipts/user-1/img.png")).toBe(
-      "receipts/user-1/img.png",
-    );
+    expect(normalizeStorageKey("data/receipts/user-1/img.png")).toBe("receipts/user-1/img.png");
+    expect(normalizeStorageKey("receipts/user-1/img.png")).toBe("receipts/user-1/img.png");
   });
 });

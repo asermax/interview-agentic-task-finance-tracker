@@ -1,16 +1,8 @@
-import {
-  HeadContent,
-  Scripts,
-  createRootRoute,
-  Outlet,
-  Link,
-} from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute, Outlet, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useState, useCallback, lazy, Suspense } from "react";
 
-const Sidebar = lazy(() =>
-  import("../components/sidebar").then((m) => ({ default: m.Sidebar })),
-);
+const Sidebar = lazy(() => import("../components/sidebar").then((m) => ({ default: m.Sidebar })));
 
 import { getLocale } from "#/paraglide/runtime";
 import { m } from "#/paraglide/messages";
@@ -23,7 +15,6 @@ import {
   logoutEverywhere,
   resendVerification,
 } from "#/server/auth.functions";
-
 
 export type SessionUser = {
   userId: string;
@@ -200,9 +191,7 @@ function RootDocument() {
                   </button>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-muted-foreground">
-                      {user.username}
-                    </span>
+                    <span className="text-sm text-muted-foreground">{user.username}</span>
                     <LogoutEverywhereButton />
                     <Link
                       to="/logout"

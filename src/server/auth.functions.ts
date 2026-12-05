@@ -1,8 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  getRequestHeader,
-  setResponseHeader,
-} from "@tanstack/react-start/server";
+import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
 import { redirect } from "@tanstack/react-router";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
@@ -26,15 +23,9 @@ import {
   isLockedOut,
   recordAuthFailure,
 } from "#/server/rate-limit";
-import {
-  resolveSessionUser,
-  rotateSession,
-  useAppSession,
-} from "#/server/session";
+import { resolveSessionUser, rotateSession, useAppSession } from "#/server/session";
 
-
-const DUMMY_HASH =
-  "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012";
+const DUMMY_HASH = "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012";
 
 // Login stays permissive (existing accounts may predate the policy);
 // registration enforces the password policy. The identifier is an email or
@@ -56,7 +47,6 @@ const registerSchema = z.object({
 });
 
 const tokenSchema = z.object({ token: z.string().min(1).max(256) });
-
 
 const AUTH_WINDOW_MS = 15 * 60_000;
 // Sliding windows: 10 attempts / 15 min per IP and per identifier. Relaxed
@@ -94,7 +84,6 @@ function verifyCaptcha(token: string | undefined): boolean {
   return false;
 }
 
-
 async function sendVerificationEmail(userId: string, email: string) {
   const token = await createAuthToken(userId, "verify_email", VERIFY_EMAIL_TTL_MS);
   await sendEmail({
@@ -111,20 +100,18 @@ export const hasUsers = createServerFn({ method: "GET" }).handler(async () => {
   return users.length > 0;
 });
 
-export const getSession = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const user = await resolveSessionUser();
-    if (!user) return null;
-    return {
-      userId: user.id,
-      username: user.username,
-      email: user.email,
-      // Legacy accounts without an email predate verification — nothing to
-      // verify, so they are not prompted.
-      emailVerified: user.email ? user.email_verified_at != null : true,
-    };
-  },
-);
+export const getSession = createServerFn({ method: "GET" }).handler(async () => {
+  const user = await resolveSessionUser();
+  if (!user) return null;
+  return {
+    userId: user.id,
+    username: user.username,
+    email: user.email,
+    // Legacy accounts without an email predate verification — nothing to
+    // verify, so they are not prompted.
+    emailVerified: user.email ? user.email_verified_at != null : true,
+  };
+});
 
 export const register = createServerFn({ method: "POST" })
   .inputValidator(registerSchema)
@@ -249,7 +236,6 @@ export const logout = createServerFn({ method: "POST" }).handler(async () => {
   throw redirect({ to: "/login" });
 });
 
-
 export const verifyEmail = createServerFn({ method: "POST" })
   .inputValidator(tokenSchema)
   .handler(async ({ data }) => {
@@ -264,23 +250,21 @@ export const verifyEmail = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-export const resendVerification = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const user = await resolveSessionUser();
-    if (!user) {
-      throw new Response("Unauthorized", { status: 401 });
-    }
-    if (!user.email || user.email_verified_at) {
-      return { success: true };
-    }
-    const limit = checkRateLimit(`verify-email:${user.id}`, EMAIL_SEND_LIMIT);
-    if (!limit.allowed) {
-      return throttled(limit.retryAfterSeconds);
-    }
-    await sendVerificationEmail(user.id, user.email);
+export const resendVerification = createServerFn({ method: "POST" }).handler(async () => {
+  const user = await resolveSessionUser();
+  if (!user) {
+    throw new Response("Unauthorized", { status: 401 });
+  }
+  if (!user.email || user.email_verified_at) {
     return { success: true };
-  },
-);
+  }
+  const limit = checkRateLimit(`verify-email:${user.id}`, EMAIL_SEND_LIMIT);
+  if (!limit.allowed) {
+    return throttled(limit.retryAfterSeconds);
+  }
+  await sendVerificationEmail(user.id, user.email);
+  return { success: true };
+});
 
 export const requestPasswordReset = createServerFn({ method: "POST" })
   .inputValidator(
@@ -293,10 +277,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
     if (!ipCheck.allowed) {
       return throttled(ipCheck.retryAfterSeconds);
     }
-    const emailCheck = checkRateLimit(
-      `pw-reset:${data.email}`,
-      EMAIL_SEND_LIMIT,
-    );
+    const emailCheck = checkRateLimit(`pw-reset:${data.email}`, EMAIL_SEND_LIMIT);
     if (!emailCheck.allowed) {
       return throttled(emailCheck.retryAfterSeconds);
     }
@@ -309,11 +290,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
 
     const user = users[0];
     if (user) {
-      const token = await createAuthToken(
-        user.id,
-        "password_reset",
-        PASSWORD_RESET_TTL_MS,
-      );
+      const token = await createAuthToken(user.id, "password_reset", PASSWORD_RESET_TTL_MS);
       // Fire-and-forget so response timing doesn't reveal whether the email
       // exists (a synchronous provider call would be measurably slower).
       void sendEmail({
@@ -322,9 +299,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
         text: m.email_reset_body({
           link: `${env.email.baseUrl}/reset-password?token=${token}`,
         }),
-      }).catch((error) =>
-        getLogger().error({ err: error }, "failed to send password reset email"),
-      );
+      }).catch((error) => getLogger().error({ err: error }, "failed to send password reset email"));
     }
 
     // Identical response whether or not the account exists — no enumeration.
@@ -405,21 +380,18 @@ export const resetPassword = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-
-export const logoutEverywhere = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const user = await resolveSessionUser();
-    if (!user) {
-      throw new Response("Unauthorized", { status: 401 });
-    }
-    // Invalidate every session cookie minted with the old version, then
-    // clear this device's cookie too.
-    await db
-      .update(schema.users)
-      .set({ session_version: user.session_version + 1 })
-      .where(eq(schema.users.id, user.id));
-    const session = await useAppSession();
-    await session.clear();
-    throw redirect({ to: "/login" });
-  },
-);
+export const logoutEverywhere = createServerFn({ method: "POST" }).handler(async () => {
+  const user = await resolveSessionUser();
+  if (!user) {
+    throw new Response("Unauthorized", { status: 401 });
+  }
+  // Invalidate every session cookie minted with the old version, then
+  // clear this device's cookie too.
+  await db
+    .update(schema.users)
+    .set({ session_version: user.session_version + 1 })
+    .where(eq(schema.users.id, user.id));
+  const session = await useAppSession();
+  await session.clear();
+  throw redirect({ to: "/login" });
+});

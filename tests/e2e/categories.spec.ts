@@ -1,6 +1,5 @@
 import { test, expect } from "./fixtures";
 
-
 test.describe("Categories CRUD", () => {
   test.beforeEach(async ({ page, signedInUser: _signedInUser }) => {
     await page.goto("/categories");
@@ -9,17 +8,13 @@ test.describe("Categories CRUD", () => {
 
   test("creates a new top-level category", async ({ page }) => {
     await page.getByRole("button", { name: "Add Category" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Create Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create Category" })).toBeVisible();
 
     await page.getByLabel("Name").fill("Test Category");
     await page.getByLabel("Color").fill("#ff5733");
     await page.getByRole("button", { name: "Create Category" }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Create Category" }),
-    ).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Create Category" })).toBeHidden();
     await expect(page.getByText("Test Category")).toBeVisible();
   });
 
@@ -35,17 +30,13 @@ test.describe("Categories CRUD", () => {
     await page.getByLabel("Parent Category").selectOption("Parent Category");
     await page.getByRole("button", { name: "Create Category" }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Create Category" }),
-    ).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Create Category" })).toBeHidden();
     await expect(page.getByText("Test Sub-Category")).toBeVisible();
   });
 
   test("shows validation error when name is empty", async ({ page }) => {
     await page.getByRole("button", { name: "Add Category" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Create Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create Category" })).toBeVisible();
 
     await page.locator("form").press("Enter");
 
@@ -79,9 +70,7 @@ test.describe("Categories CRUD", () => {
     await page.getByLabel("Name").fill("Move Me");
     await page.getByRole("button", { name: "Create Category" }).click();
 
-    const moveMeRow = page
-      .getByTestId("category-row")
-      .filter({ hasText: "Move Me" });
+    const moveMeRow = page.getByTestId("category-row").filter({ hasText: "Move Me" });
     await moveMeRow.getByTestId("edit-category").click();
     await page.getByLabel("Parent Category").selectOption("Target Parent");
     await page.getByRole("button", { name: "Save Changes" }).click();
@@ -97,9 +86,7 @@ test.describe("Categories CRUD", () => {
     const deleteMeRow = page.getByRole("row").filter({ hasText: "Delete Me" });
     await deleteMeRow.getByRole("button", { name: "Delete" }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Delete Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Delete Category" })).toBeVisible();
     await page
       .getByRole("alertdialog", { name: "Delete Category" })
       .getByRole("button", { name: "Delete" })
@@ -108,9 +95,7 @@ test.describe("Categories CRUD", () => {
     await expect(page.locator("main").getByText("Delete Me")).toBeHidden();
   });
 
-  test("reassigns transactions when deleting a category in use", async ({
-    page,
-  }) => {
+  test("reassigns transactions when deleting a category in use", async ({ page }) => {
     // Create source and target categories
     await page.getByRole("button", { name: "Add Category" }).click();
     await page.getByLabel("Name").fill("Old Category");
@@ -126,22 +111,14 @@ test.describe("Categories CRUD", () => {
     await page.getByRole("button", { name: "Create Account" }).click();
     await page.getByRole("link", { name: "Transactions" }).click();
     // Wait for the transactions page to load (either table or empty state)
-    await expect(
-      page.getByRole("table").or(page.getByText("No transactions yet")),
-    ).toBeVisible();
+    await expect(page.getByRole("table").or(page.getByText("No transactions yet"))).toBeVisible();
     // Give categories query time to fetch
     await page.waitForTimeout(500);
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Add Transaction" })
-      .click();
-    const modal = page
-      .getByRole("dialog", { name: "New Transaction" });
+    await page.getByRole("banner").getByRole("button", { name: "Add Transaction" }).click();
+    const modal = page.getByRole("dialog", { name: "New Transaction" });
     await modal.getByLabel("Date").fill("2025-01-15T00:00");
     await modal.getByLabel("Description").fill("Old txn");
-    await modal
-      .getByRole("spinbutton", { name: "Amount", exact: true })
-      .fill("50");
+    await modal.getByRole("spinbutton", { name: "Amount", exact: true }).fill("50");
     await modal.getByLabel("Account").selectOption("Wallet (PLN)");
     await modal.getByLabel("Category").selectOption("Old Category");
     // Verify the correct category was selected by checking the selected option text
@@ -160,28 +137,19 @@ test.describe("Categories CRUD", () => {
     // Wait for navigation to complete
     await expect(page).toHaveURL("/categories");
     // Wait for the categories to refetch (with staleTime: 0, this should trigger a refetch)
-    await expect(
-      page.getByRole("button", { name: "Add Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add Category" })).toBeVisible();
     // Wait for the transaction count to update
     await page.waitForSelector("text=1 transaction(s)", { timeout: 5000 });
     // The transaction count should update automatically via the query
     // Wait for the "1 transaction(s)" text to appear next to "Old Category"
-    const oldRow = page
-      .locator("main")
-      .getByText("Old Category", { exact: true })
-      .locator("..");
+    const oldRow = page.locator("main").getByText("Old Category", { exact: true }).locator("..");
     await expect(oldRow.getByText("1 transaction(s)")).toBeVisible();
 
     // Delete with reassignment
     await oldRow.getByTestId("delete-category").click();
-    await expect(
-      page.getByRole("heading", { name: "Delete Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Delete Category" })).toBeVisible();
     await expect(page.getByText(/1 transaction\(s\)\. Choose/)).toBeVisible();
-    await page
-      .getByLabel("Reassign transactions to")
-      .selectOption("New Category");
+    await page.getByLabel("Reassign transactions to").selectOption("New Category");
     await page
       .getByRole("alertdialog", { name: "Delete Category" })
       .getByRole("button", { name: "Delete" })
@@ -192,16 +160,11 @@ test.describe("Categories CRUD", () => {
     // Force a full page reload to ensure fresh data after mutation
     await page.reload();
     await expect(page).toHaveURL("/categories");
-    const newRow = page
-      .locator("main")
-      .getByText("New Category", { exact: true })
-      .locator("..");
+    const newRow = page.locator("main").getByText("New Category", { exact: true }).locator("..");
     await expect(newRow.getByText("1 transaction(s)")).toBeVisible();
   });
 
-  test("cascades delete to child categories when deleting parent", async ({
-    page,
-  }) => {
+  test("cascades delete to child categories when deleting parent", async ({ page }) => {
     await page.getByRole("button", { name: "Add Category" }).click();
     await page.getByLabel("Name").fill("Parent With Child");
     await page.getByRole("button", { name: "Create Category" }).click();
@@ -214,14 +177,10 @@ test.describe("Categories CRUD", () => {
     // Verify child appears indented under parent
     await expect(page.getByText("Child Category")).toBeVisible();
 
-    const parentRow = page
-      .getByTestId("category-row")
-      .filter({ hasText: "Parent With Child" });
+    const parentRow = page.getByTestId("category-row").filter({ hasText: "Parent With Child" });
     await parentRow.getByTestId("delete-category").click();
 
-    await expect(
-      page.getByRole("heading", { name: "Delete Category" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Delete Category" })).toBeVisible();
     // Should show warning about removing children
     await expect(page.getByText(/sub-category/)).toBeVisible();
     await page
@@ -230,9 +189,7 @@ test.describe("Categories CRUD", () => {
       .click();
 
     // Both parent and child should be gone
-    await expect(
-      page.locator("main").getByText("Parent With Child"),
-    ).toBeHidden();
+    await expect(page.locator("main").getByText("Parent With Child")).toBeHidden();
     await expect(page.getByText("Child Category")).toBeHidden();
   });
 });

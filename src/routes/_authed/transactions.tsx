@@ -37,7 +37,6 @@ import {
 import { getAccounts } from "#/server/accounts.functions";
 import { getCategories } from "#/server/categories.functions";
 
-
 const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;
 const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
 const CATEGORIES_QUERY_KEY = ["categories"] as const;
@@ -188,9 +187,7 @@ function TransactionCard({
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">
             {transaction.description || (
-              <span className="text-muted-foreground/50 italic">
-                {m.no_description()}
-              </span>
+              <span className="text-muted-foreground/50 italic">{m.no_description()}</span>
             )}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -199,7 +196,10 @@ function TransactionCard({
               <>
                 {" · "}
                 <span className="inline-flex items-center gap-1">
-                  <span className="size-1.5 rounded-full" style={{ backgroundColor: transaction.category_color ?? "#6b7280" }} />
+                  <span
+                    className="size-1.5 rounded-full"
+                    style={{ backgroundColor: transaction.category_color ?? "#6b7280" }}
+                  />
                   {transaction.category_name}
                 </span>
               </>
@@ -278,8 +278,7 @@ function FilterBar({
   const handleSort = (field: TransactionSort["field"]) => {
     onSortChange({
       field,
-      direction:
-        sort.field === field && sort.direction === "desc" ? "asc" : "desc",
+      direction: sort.field === field && sort.direction === "desc" ? "asc" : "desc",
     });
   };
 
@@ -294,10 +293,7 @@ function FilterBar({
       <div className="flex flex-wrap gap-2 items-end mb-2">
         {/* Date From */}
         <div>
-          <Label
-            htmlFor="filter-date-from"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-date-from" className="block text-xs text-muted-foreground mb-0.5">
             {m.from_label()}
           </Label>
           <Input
@@ -311,10 +307,7 @@ function FilterBar({
 
         {/* Date To */}
         <div>
-          <Label
-            htmlFor="filter-date-to"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-date-to" className="block text-xs text-muted-foreground mb-0.5">
             {m.to_label()}
           </Label>
           <Input
@@ -328,10 +321,7 @@ function FilterBar({
 
         {/* Account */}
         <div>
-          <Label
-            htmlFor="filter-account"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-account" className="block text-xs text-muted-foreground mb-0.5">
             {m.account_filter()}
           </Label>
           <Select
@@ -351,10 +341,7 @@ function FilterBar({
 
         {/* Category */}
         <div>
-          <Label
-            htmlFor="filter-category"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-category" className="block text-xs text-muted-foreground mb-0.5">
             {m.category_filter()}
           </Label>
           <Select
@@ -376,10 +363,7 @@ function FilterBar({
 
         {/* Amount Min */}
         <div>
-          <Label
-            htmlFor="filter-amount-min"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-amount-min" className="block text-xs text-muted-foreground mb-0.5">
             {m.min_amount_label()}
           </Label>
           <Input
@@ -396,10 +380,7 @@ function FilterBar({
 
         {/* Amount Max */}
         <div>
-          <Label
-            htmlFor="filter-amount-max"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-amount-max" className="block text-xs text-muted-foreground mb-0.5">
             {m.max_amount_label()}
           </Label>
           <Input
@@ -416,10 +397,7 @@ function FilterBar({
 
         {/* Search */}
         <div className="flex-1 min-w-[150px]">
-          <Label
-            htmlFor="filter-search"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-search" className="block text-xs text-muted-foreground mb-0.5">
             Search
           </Label>
           <Input
@@ -434,10 +412,7 @@ function FilterBar({
 
         {/* Receipt filter */}
         <div>
-          <Label
-            htmlFor="filter-receipt"
-            className="block text-xs text-muted-foreground mb-0.5"
-          >
+          <Label htmlFor="filter-receipt" className="block text-xs text-muted-foreground mb-0.5">
             Receipt
           </Label>
           <Select
@@ -460,9 +435,7 @@ function FilterBar({
 
         {/* Reset */}
         <div>
-          <Button variant="outline" size="sm" className="text-muted-foreground"
-            onClick={onReset}
-          >
+          <Button variant="outline" size="sm" className="text-muted-foreground" onClick={onReset}>
             {m.reset()}
           </Button>
         </div>
@@ -476,7 +449,8 @@ function FilterBar({
             sort.field === "date" ? "text-foreground font-medium" : ""
           }`}
         >
-          {m.sort_date()}{<SortIcon field="date" />}
+          {m.sort_date()}
+          {<SortIcon field="date" />}
         </button>
         <button
           onClick={() => handleSort("amount")}
@@ -484,7 +458,8 @@ function FilterBar({
             sort.field === "amount" ? "text-foreground font-medium" : ""
           }`}
         >
-          {m.sort_amount()}{<SortIcon field="amount" />}
+          {m.sort_amount()}
+          {<SortIcon field="amount" />}
         </button>
         <button
           onClick={() => handleSort("category")}
@@ -492,7 +467,8 @@ function FilterBar({
             sort.field === "category" ? "text-foreground font-medium" : ""
           }`}
         >
-          {m.sort_category()}{<SortIcon field="category" />}
+          {m.sort_category()}
+          {<SortIcon field="category" />}
         </button>
       </div>
     </div>
@@ -570,11 +546,7 @@ function Pagination({
             stroke="currentColor"
             strokeWidth={2}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
           </svg>
         </button>
         <button
@@ -590,11 +562,7 @@ function Pagination({
             stroke="currentColor"
             strokeWidth={2}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15 19l-7-7 7-7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
@@ -625,11 +593,7 @@ function Pagination({
             stroke="currentColor"
             strokeWidth={2}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 5l7 7-7 7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
         <button
@@ -645,11 +609,7 @@ function Pagination({
             stroke="currentColor"
             strokeWidth={2}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M13 5l7 7-7 7M5 5l7 7-7 7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
         </button>
       </div>
@@ -746,20 +706,12 @@ function TransactionForm({
   const [date, setDate] = useState(() =>
     editingTransaction ? editingTransaction.date : todayYmd(),
   );
-  const [description, setDescription] = useState(
-    () => editingTransaction?.description ?? "",
-  );
+  const [description, setDescription] = useState(() => editingTransaction?.description ?? "");
   const [amount, setAmount] = useState(() =>
-    editingTransaction
-      ? formatMinor(Math.abs(editingTransaction.amount_minor))
-      : "",
+    editingTransaction ? formatMinor(Math.abs(editingTransaction.amount_minor)) : "",
   );
-  const [isIncome, setIsIncome] = useState(
-    () => (editingTransaction?.amount_minor ?? 0) > 0,
-  );
-  const [accountId, setAccountId] = useState(
-    () => editingTransaction?.account_id ?? "",
-  );
+  const [isIncome, setIsIncome] = useState(() => (editingTransaction?.amount_minor ?? 0) > 0);
+  const [accountId, setAccountId] = useState(() => editingTransaction?.account_id ?? "");
   const [categoryId, setCategoryId] = useState<string | undefined>(
     () => editingTransaction?.category_id ?? undefined,
   );
@@ -789,10 +741,7 @@ function TransactionForm({
     return roots;
   }, [categories]);
 
-  function renderCategoryOptions(
-    cats: CategoryTreeNode[],
-    depth: number,
-  ): React.ReactNode[] {
+  function renderCategoryOptions(cats: CategoryTreeNode[], depth: number): React.ReactNode[] {
     return cats.flatMap((cat) => [
       <SelectItem key={cat.id} value={cat.id}>
         {"—".repeat(depth)} {cat.name}
@@ -800,7 +749,6 @@ function TransactionForm({
       ...renderCategoryOptions(cat.children, depth + 1),
     ]);
   }
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -833,9 +781,7 @@ function TransactionForm({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {editingTransaction ? "Edit Transaction" : "New Transaction"}
-          </DialogTitle>
+          <DialogTitle>{editingTransaction ? "Edit Transaction" : "New Transaction"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -945,12 +891,7 @@ function TransactionForm({
 
           {/* Actions */}
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={submitting}
-            >
+            <Button type="button" variant="outline" onClick={handleCancel} disabled={submitting}>
               {m.cancel()}
             </Button>
             <Button type="submit" disabled={submitting}>
@@ -991,25 +932,16 @@ function DeleteConfirm({
       <AlertDialogContent className="sm:max-w-sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
-          <AlertDialogDescription>
-            {m.delete_transaction_confirm()}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{m.delete_transaction_confirm()}</AlertDialogDescription>
         </AlertDialogHeader>
-        <p className="text-sm font-medium">
-          {transaction.description || m.no_description()}
-        </p>
+        <p className="text-sm font-medium">{transaction.description || m.no_description()}</p>
         <p className="text-sm font-mono">
           {transaction.amount_minor < 0 ? "−" : "+"}{" "}
           {formatMinor(Math.abs(transaction.amount_minor))}
         </p>
-        <p className="text-xs text-muted-foreground">
-          {m.delete_account_unsaved()}
-        </p>
+        <p className="text-xs text-muted-foreground">{m.delete_account_unsaved()}</p>
         {error && (
-          <div
-            className="text-destructive text-sm p-3 rounded-md bg-destructive/10"
-            role="alert"
-          >
+          <div className="text-destructive text-sm p-3 rounded-md bg-destructive/10" role="alert">
             {error}
           </div>
         )}
@@ -1071,8 +1003,7 @@ function TransactionsPage() {
       const amountMaxMinor = parseAmountToMinor(filters.amountMax);
       if (amountMaxMinor !== null) filterParams.amountMaxMinor = amountMaxMinor;
       if (filters.search) filterParams.search = filters.search;
-      if (filters.hasReceipt !== null)
-        filterParams.hasReceipt = filters.hasReceipt;
+      if (filters.hasReceipt !== null) filterParams.hasReceipt = filters.hasReceipt;
 
       return getTransactionsFn({
         data: {
@@ -1120,10 +1051,7 @@ function TransactionsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: {
-      id: string;
-      formData: TransactionFormData;
-    }) =>
+    mutationFn: (data: { id: string; formData: TransactionFormData }) =>
       updateTransactionFn({
         data: {
           id: data.id,
@@ -1155,8 +1083,7 @@ function TransactionsPage() {
 
   // Form state
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingTransaction, setEditingTransaction] =
-    useState<TransactionRow | null>(null);
+  const [editingTransaction, setEditingTransaction] = useState<TransactionRow | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Delete state
@@ -1225,9 +1152,7 @@ function TransactionsPage() {
   };
 
   // Get the transaction being deleted
-  const deletingTransaction = transactions.find(
-    (t) => t.id === deleteConfirmId,
-  );
+  const deletingTransaction = transactions.find((t) => t.id === deleteConfirmId);
 
   // Reset filters
   const handleReset = () => {
@@ -1247,9 +1172,7 @@ function TransactionsPage() {
               Track and manage your financial transactions.
             </p>
           </div>
-          <Button
-            onClick={handleAdd}
-          >
+          <Button onClick={handleAdd}>
             <svg
               className="size-4"
               fill="none"
@@ -1257,11 +1180,7 @@ function TransactionsPage() {
               stroke="currentColor"
               strokeWidth={2}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4v16m8-8H4"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             {m.add_transaction()}
           </Button>
@@ -1294,9 +1213,7 @@ function TransactionsPage() {
           <div className="flex items-center justify-center py-16">
             <div className="flex flex-col items-center gap-3">
               <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-muted-foreground">
-                {m.loading()}
-              </span>
+              <span className="text-sm text-muted-foreground">{m.loading()}</span>
             </div>
           </div>
         ) : transactions.length === 0 ? (
@@ -1318,9 +1235,7 @@ function TransactionsPage() {
             <p className="text-sm text-muted-foreground mb-4 max-w-sm">
               {m.add_first_transaction()}
             </p>
-            <Button
-              onClick={handleAdd}
-            >
+            <Button onClick={handleAdd}>
               <svg
                 className="size-4"
                 fill="none"
@@ -1328,11 +1243,7 @@ function TransactionsPage() {
                 stroke="currentColor"
                 strokeWidth={2}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 4v16m8-8H4"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               {m.add_transaction()}
             </Button>
@@ -1343,13 +1254,28 @@ function TransactionsPage() {
               /* Desktop Table */
               <div role="table" className="island-shell rounded-xl overflow-hidden">
                 {/* Table header */}
-                <div role="row" className="flex items-center gap-3 px-3 py-2 bg-muted/40 border-b border-line/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  <span role="columnheader" className="w-24">{m.date_column()}</span>
-                  <span role="columnheader" className="flex-1">{m.description_column()}</span>
-                  <span role="columnheader" className="w-28 text-right">{m.amount_column()}</span>
-                  <span role="columnheader" className="w-32">{m.category_column()}</span>
-                  <span role="columnheader" className="w-32">{m.account_column_txns()}</span>
-                  <span role="columnheader" className="w-20 text-right">Actions</span>
+                <div
+                  role="row"
+                  className="flex items-center gap-3 px-3 py-2 bg-muted/40 border-b border-line/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                >
+                  <span role="columnheader" className="w-24">
+                    {m.date_column()}
+                  </span>
+                  <span role="columnheader" className="flex-1">
+                    {m.description_column()}
+                  </span>
+                  <span role="columnheader" className="w-28 text-right">
+                    {m.amount_column()}
+                  </span>
+                  <span role="columnheader" className="w-32">
+                    {m.category_column()}
+                  </span>
+                  <span role="columnheader" className="w-32">
+                    {m.account_column_txns()}
+                  </span>
+                  <span role="columnheader" className="w-20 text-right">
+                    Actions
+                  </span>
                 </div>
 
                 {/* Rows */}
@@ -1385,9 +1311,7 @@ function TransactionsPage() {
               limit={pagination.limit}
               totalCount={totalCount}
               onPageChange={(page) => setPagination((p) => ({ ...p, page }))}
-              onLimitChange={(limit) =>
-                setPagination((p) => ({ ...p, page: 0, limit }))
-              }
+              onLimitChange={(limit) => setPagination((p) => ({ ...p, page: 0, limit }))}
             />
           </>
         )}

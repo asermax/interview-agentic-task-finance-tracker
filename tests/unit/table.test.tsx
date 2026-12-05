@@ -11,7 +11,6 @@ import {
   TableCaption,
 } from "../../src/components/ui/table";
 
-
 describe("Table component", () => {
   it("renders a table container div", () => {
     const { container } = render(<Table>Content</Table>);

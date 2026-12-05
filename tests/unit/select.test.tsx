@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import {
-  Select,
-  SelectGroup,
-  SelectItem,
-} from "../../src/components/ui/select";
-
+import { Select, SelectGroup, SelectItem } from "../../src/components/ui/select";
 
 describe("Select component", () => {
   it("exposes the combobox role", () => {

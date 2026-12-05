@@ -3,9 +3,7 @@ import { getSessionCookieConfig } from "#/server/session";
 
 describe("getSessionCookieConfig", () => {
   it("keeps cookies insecure for plain HTTP requests", () => {
-    expect(
-      getSessionCookieConfig("http://192.168.50.2:3000/dashboard"),
-    ).toMatchObject({
+    expect(getSessionCookieConfig("http://192.168.50.2:3000/dashboard")).toMatchObject({
       httpOnly: true,
       path: "/",
       sameSite: "lax",
@@ -15,10 +13,7 @@ describe("getSessionCookieConfig", () => {
 
   it("keeps cookies secure for proxied HTTPS requests", () => {
     expect(
-      getSessionCookieConfig(
-        "http://finance-tracker.internal/dashboard",
-        "https",
-      ),
+      getSessionCookieConfig("http://finance-tracker.internal/dashboard", "https"),
     ).toMatchObject({
       httpOnly: true,
       path: "/",

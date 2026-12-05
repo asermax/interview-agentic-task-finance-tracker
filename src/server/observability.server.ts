@@ -40,8 +40,7 @@ export async function handleRequest<T extends { response: Response }>(
   request: Request,
   next: () => T | PromiseLike<T>,
 ): Promise<T> {
-  const requestId =
-    request.headers.get("x-request-id") || crypto.randomUUID();
+  const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
   return runWithRequestContext({ requestId }, async () => {
     const start = performance.now();
     const path = new URL(request.url).pathname;

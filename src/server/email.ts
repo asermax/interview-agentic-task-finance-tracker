@@ -52,9 +52,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
       });
       if (!response.ok) {
         const body = await response.text().catch(() => "");
-        throw new Error(
-          `Resend API error ${response.status}: ${body.slice(0, 500)}`,
-        );
+        throw new Error(`Resend API error ${response.status}: ${body.slice(0, 500)}`);
       }
       return;
     }

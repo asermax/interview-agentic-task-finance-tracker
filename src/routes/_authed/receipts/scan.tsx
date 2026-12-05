@@ -11,11 +11,7 @@ import {
 import { getCategories } from "#/server/categories.functions";
 import { getAccounts } from "#/server/accounts.functions";
 import { m } from "#/paraglide/messages";
-import {
-  formatMinor,
-  minorToInputValue,
-  parseAmountToMinor,
-} from "#/lib/money";
+import { formatMinor, minorToInputValue, parseAmountToMinor } from "#/lib/money";
 import { Button } from "#/components/ui/button";
 import { Select, SelectItem } from "#/components/ui/select";
 import {
@@ -26,7 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
-
 
 const ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
 
@@ -41,9 +36,7 @@ const JPEG_QUALITY = 0.85;
  * re-encoding as JPEG. Returns the original file untouched when it is
  * already small enough or when decoding fails (server validation still runs).
  */
-async function downscaleImage(
-  file: File,
-): Promise<{ bytes: Uint8Array; filename: string }> {
+async function downscaleImage(file: File): Promise<{ bytes: Uint8Array; filename: string }> {
   const original = async () => ({
     bytes: new Uint8Array(await file.arrayBuffer()),
     filename: file.name,
@@ -79,11 +72,7 @@ async function downscaleImage(
 }
 
 /** Maps server-side gate codes to localized messages. */
-function scanErrorMessage(
-  error: string,
-  code: string | undefined,
-  scansLimit: number,
-): string {
+function scanErrorMessage(error: string, code: string | undefined, scansLimit: number): string {
   switch (code) {
     case "ai_quota_exceeded":
       return m.scan_quota_exceeded({ limit: scansLimit });
@@ -181,10 +170,12 @@ function ReceiptScanPage() {
   const [editedTotal, setEditedTotal] = useState(0);
 
   // Transaction matching state
-  const [transactionSuggestion, setTransactionSuggestion] =
-    useState<TransactionSuggestion | null>(null);
-  const [selectedExistingTransactionId, setSelectedExistingTransactionId] =
-    useState<string | null>(null);
+  const [transactionSuggestion, setTransactionSuggestion] = useState<TransactionSuggestion | null>(
+    null,
+  );
+  const [selectedExistingTransactionId, setSelectedExistingTransactionId] = useState<string | null>(
+    null,
+  );
   const [transactionLoading, setTransactionLoading] = useState(false);
 
   // Account selection
@@ -211,10 +202,7 @@ function ReceiptScanPage() {
   const accounts = accountsQuery.data ?? [];
 
   // Calculate items total (integer minor units)
-  const itemsTotal = items.reduce(
-    (sum, item) => sum + item.total_price_minor,
-    0,
-  );
+  const itemsTotal = items.reduce((sum, item) => sum + item.total_price_minor, 0);
   const delta = itemsTotal - editedTotal;
   const deltaExceedsThreshold = Math.abs(delta) > 50;
 
@@ -278,9 +266,7 @@ function ReceiptScanPage() {
           setItems(
             data.items.map((item) => {
               const catMatch = cats.find(
-                (c) =>
-                  c.name.toLowerCase() ===
-                  item.suggested_category.toLowerCase(),
+                (c) => c.name.toLowerCase() === item.suggested_category.toLowerCase(),
               );
               return {
                 ...item,
@@ -295,8 +281,7 @@ function ReceiptScanPage() {
           const parentMatch = cats.find(
             (c) =>
               c.parent_id === null &&
-              c.name.toLowerCase() ===
-                data.suggested_parent_category.toLowerCase(),
+              c.name.toLowerCase() === data.suggested_parent_category.toLowerCase(),
           );
           setEditedParentCategory(parentMatch ? parentMatch.id : "");
         } else {
@@ -304,9 +289,7 @@ function ReceiptScanPage() {
         }
       } catch (err) {
         const message =
-          err instanceof Error && err.message
-            ? err.message
-            : "Failed to process image";
+          err instanceof Error && err.message ? err.message : "Failed to process image";
         setError(message);
       } finally {
         setUploading(false);
@@ -335,11 +318,7 @@ function ReceiptScanPage() {
 
   // Update a single item field
   const updateItemField = useCallback(
-    (
-      index: number,
-      field: keyof ReceiptItem,
-      value: string | number | null,
-    ) => {
+    (index: number, field: keyof ReceiptItem, value: string | number | null) => {
       setItems((prev) => {
         const updated = [...prev];
         updated[index] = { ...updated[index], [field]: value };
@@ -425,8 +404,7 @@ function ReceiptScanPage() {
           date: editedDate,
           totalMinor: editedTotal,
           suggested_parent_category:
-            selectedParentCategory?.name ||
-            result.data.suggested_parent_category,
+            selectedParentCategory?.name || result.data.suggested_parent_category,
           items: items.map((item) => ({
             name: item.name,
             quantity: item.quantity,
@@ -451,10 +429,7 @@ function ReceiptScanPage() {
         setSavingError("Unknown error during save");
       }
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : "Failed to save receipt";
+      const message = err instanceof Error && err.message ? err.message : "Failed to save receipt";
       setSavingError(message);
     } finally {
       setSaving(false);
@@ -477,9 +452,7 @@ function ReceiptScanPage() {
 
   // Get sub-categories under the selected parent category
   const selectedParentCategory = editedParentCategory
-    ? (categories.find(
-        (c) => c.id === editedParentCategory,
-      ) as CategoryInfo | null)
+    ? (categories.find((c) => c.id === editedParentCategory) as CategoryInfo | null)
     : null;
 
   // Get sub-categories for the dropdown (children of selected parent)
@@ -494,9 +467,7 @@ function ReceiptScanPage() {
     <div className="min-h-screen">
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4">
-          <h1 className="text-xl font-bold display-title">
-            {m.scan_receipt_title()}
-          </h1>
+          <h1 className="text-xl font-bold display-title">{m.scan_receipt_title()}</h1>
         </div>
       </header>
 
@@ -515,9 +486,7 @@ function ReceiptScanPage() {
               dragActive ? "border-primary bg-accent/40" : "border-line/60"
             }`}
           >
-            <p className="text-sm text-muted-foreground mb-3">
-              {m.scan_drag_drop()}
-            </p>
+            <p className="text-sm text-muted-foreground mb-3">{m.scan_drag_drop()}</p>
             <label className="inline-flex h-9 px-4 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer items-center gap-2">
               <input
                 type="file"
@@ -528,14 +497,9 @@ function ReceiptScanPage() {
               />
               {m.scan_choose_file()}
             </label>
-            <p className="text-xs text-muted-foreground mt-3">
-              JPG, JPEG, PNG, WebP — max 20MB
-            </p>
+            <p className="text-xs text-muted-foreground mt-3">JPG, JPEG, PNG, WebP — max 20MB</p>
             {aiUsageQuery.data && (
-              <p
-                className="text-xs text-muted-foreground mt-1"
-                data-testid="scan-usage"
-              >
+              <p className="text-xs text-muted-foreground mt-1" data-testid="scan-usage">
                 {m.scan_usage_this_month({
                   used: aiUsageQuery.data.scansUsed,
                   limit: aiUsageQuery.data.scansLimit,
@@ -574,9 +538,7 @@ function ReceiptScanPage() {
                 className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin"
                 data-testid="loading-spinner"
               />
-              <span className="text-sm text-muted-foreground">
-                {m.scan_analyzing()}
-              </span>
+              <span className="text-sm text-muted-foreground">{m.scan_analyzing()}</span>
             </div>
           </div>
         )}
@@ -595,9 +557,7 @@ function ReceiptScanPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Image preview */}
               <div className="island-shell rounded-xl p-4">
-                <h2 className="text-base font-semibold mb-3">
-                  {m.scan_image_preview()}
-                </h2>
+                <h2 className="text-base font-semibold mb-3">{m.scan_image_preview()}</h2>
                 {previewUrls.length > 0 && (
                   <img
                     src={previewUrls[0]}
@@ -609,9 +569,7 @@ function ReceiptScanPage() {
 
               {/* Extracted data with editing */}
               <div className="island-shell rounded-xl p-4">
-                <h2 className="text-base font-semibold mb-4">
-                  {m.scan_extracted_data()}
-                </h2>
+                <h2 className="text-base font-semibold mb-4">{m.scan_extracted_data()}</h2>
 
                 {/* Store info */}
                 <div className="space-y-3 mb-6">
@@ -647,9 +605,7 @@ function ReceiptScanPage() {
                       type="number"
                       step="0.01"
                       value={minorToInputValue(editedTotal)}
-                      onChange={(e) =>
-                        setEditedTotal(parseAmountToMinor(e.target.value) ?? 0)
-                      }
+                      onChange={(e) => setEditedTotal(parseAmountToMinor(e.target.value) ?? 0)}
                       className="h-auto w-full mt-0.5 px-2 py-1 border-line/50 rounded shadow-none"
                       data-testid="receipt-total-input"
                     />{" "}
@@ -662,9 +618,7 @@ function ReceiptScanPage() {
                       </span>
                       <Select
                         value={editedParentCategory}
-                        onChange={(e) =>
-                          setEditedParentCategory(e.target.value)
-                        }
+                        onChange={(e) => setEditedParentCategory(e.target.value)}
                         className="h-auto w-full mt-0.5 px-2 py-1 border-line/50 rounded shadow-none"
                         data-testid="parent-category-select"
                       >
@@ -682,50 +636,31 @@ function ReceiptScanPage() {
                 {/* Items table */}
                 {items.length > 0 && (
                   <>
-                    <h3 className="text-sm font-semibold mb-2">
-                      {m.scan_items()}
-                    </h3>
+                    <h3 className="text-sm font-semibold mb-2">{m.scan_items()}</h3>
                     <div className="overflow-x-auto mb-4">
                       <Table className="w-full text-sm">
                         <TableHeader>
                           <TableRow className="border-b border-line/50">
-                            <TableHead
-                              className="text-left py-2 pr-2 text-xs text-muted-foreground font-medium"
-                             
-                            >
+                            <TableHead className="text-left py-2 pr-2 text-xs text-muted-foreground font-medium">
                               {m.scan_item_name()}
                             </TableHead>
-                            <TableHead
-                              className="text-right py-2 px-2 text-xs text-muted-foreground font-medium w-24"
-                             
-                            >
+                            <TableHead className="text-right py-2 px-2 text-xs text-muted-foreground font-medium w-24">
                               {m.scan_total_price()}
                             </TableHead>
-                            <TableHead
-                              className="text-left py-2 pl-2 text-xs text-muted-foreground font-medium"
-                             
-                            >
+                            <TableHead className="text-left py-2 pl-2 text-xs text-muted-foreground font-medium">
                               {m.scan_category()}
                             </TableHead>
-                            <TableHead
-                              className="text-center py-2 pl-2 text-xs text-muted-foreground font-medium w-10"
-                             
-                            ></TableHead>
+                            <TableHead className="text-center py-2 pl-2 text-xs text-muted-foreground font-medium w-10"></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {items.map((item, idx) => (
-                            <TableRow
-                              key={idx}
-                              className="border-b border-line/30 last:border-0"
-                            >
+                            <TableRow key={idx} className="border-b border-line/30 last:border-0">
                               <TableCell className="py-1 pr-2">
                                 <input
                                   type="text"
                                   value={item.name}
-                                  onChange={(e) =>
-                                    updateItemField(idx, "name", e.target.value)
-                                  }
+                                  onChange={(e) => updateItemField(idx, "name", e.target.value)}
                                   className="w-full px-1 py-0.5 text-sm border border-transparent hover:border-line/50 focus:border-primary rounded bg-transparent focus:outline-none"
                                   data-testid={`item-name-${idx}`}
                                 />
@@ -735,9 +670,7 @@ function ReceiptScanPage() {
                                   type="number"
                                   min="0"
                                   step="0.01"
-                                  value={minorToInputValue(
-                                    item.total_price_minor,
-                                  )}
+                                  value={minorToInputValue(item.total_price_minor)}
                                   onChange={(e) =>
                                     updateItemField(
                                       idx,
@@ -753,11 +686,7 @@ function ReceiptScanPage() {
                                 <Select
                                   value={item.category_id ?? ""}
                                   onChange={(e) =>
-                                    updateItemField(
-                                      idx,
-                                      "category_id",
-                                      e.target.value || null,
-                                    )
+                                    updateItemField(idx, "category_id", e.target.value || null)
                                   }
                                   className="w-full px-1 py-0.5 text-sm border border-transparent hover:border-line/50 focus:border-primary rounded bg-transparent focus:outline-none"
                                   data-testid={`item-category-${idx}`}
@@ -807,14 +736,11 @@ function ReceiptScanPage() {
                       data-testid="running-total-bar"
                     >
                       <span>
-                        {m.scan_items()} total: {formatCurrency(itemsTotal)} PLN
-                        vs {m.scan_receipt_total()}:{" "}
-                        {formatCurrency(editedTotal)} PLN
+                        {m.scan_items()} total: {formatCurrency(itemsTotal)} PLN vs{" "}
+                        {m.scan_receipt_total()}: {formatCurrency(editedTotal)} PLN
                       </span>
                       {deltaExceedsThreshold && (
-                        <span className="ml-2">
-                          (delta: {formatCurrency(delta)} PLN)
-                        </span>
+                        <span className="ml-2">(delta: {formatCurrency(delta)} PLN)</span>
                       )}
                     </div>
                   </>
@@ -824,9 +750,7 @@ function ReceiptScanPage() {
 
             {/* Transaction matching section */}
             <div className="island-shell rounded-xl p-4">
-              <h2 className="text-base font-semibold mb-3">
-                {m.scan_link_transaction()}
-              </h2>
+              <h2 className="text-base font-semibold mb-3">{m.scan_link_transaction()}</h2>
 
               <div className="space-y-3">
                 {/* Account selector */}
@@ -857,23 +781,16 @@ function ReceiptScanPage() {
                     </p>
                     <div className="text-sm space-y-1">
                       <p>
-                        <span className="text-muted-foreground">
-                          {m.scan_date()}:{" "}
-                        </span>
+                        <span className="text-muted-foreground">{m.scan_date()}: </span>
                         {transactionSuggestion.date}
                       </p>
                       <p>
-                        <span className="text-muted-foreground">
-                          {m.amount_label()}:{" "}
-                        </span>
-                        {formatCurrency(transactionSuggestion.amount_minor)}{" "}
-                        PLN
+                        <span className="text-muted-foreground">{m.amount_label()}: </span>
+                        {formatCurrency(transactionSuggestion.amount_minor)} PLN
                       </p>
                       {transactionSuggestion.description && (
                         <p>
-                          <span className="text-muted-foreground">
-                            {m.description_label()}:{" "}
-                          </span>
+                          <span className="text-muted-foreground">{m.description_label()}: </span>
                           {transactionSuggestion.description}
                         </p>
                       )}
@@ -881,17 +798,13 @@ function ReceiptScanPage() {
                   </div>
                 ) : (
                   transactionLoading && (
-                    <p className="text-sm text-muted-foreground">
-                      {m.scan_matching_loading()}
-                    </p>
+                    <p className="text-sm text-muted-foreground">{m.scan_matching_loading()}</p>
                   )
                 )}
 
                 {/* Create new transaction option */}
                 {!transactionSuggestion && !transactionLoading && (
-                  <p className="text-sm text-muted-foreground">
-                    {m.scan_matching_create_new()}
-                  </p>
+                  <p className="text-sm text-muted-foreground">{m.scan_matching_create_new()}</p>
                 )}
               </div>
             </div>

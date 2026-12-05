@@ -54,33 +54,23 @@ function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="island-shell rounded-xl p-8">
-          <h1 className="text-2xl font-bold display-title mb-2">
-            {m.reset_password_title()}
-          </h1>
+          <h1 className="text-2xl font-bold display-title mb-2">{m.reset_password_title()}</h1>
 
           {done ? (
             <>
               <p role="status" className="text-sm mb-6">
                 {m.reset_password_success()}
               </p>
-              <Link
-                to="/login"
-                className="text-sm text-primary underline-offset-4 hover:underline"
-              >
+              <Link to="/login" className="text-sm text-primary underline-offset-4 hover:underline">
                 {m.back_to_login()}
               </Link>
             </>
           ) : (
             <>
-              <p className="text-muted-foreground mb-6">
-                {m.reset_password_desc()}
-              </p>
+              <p className="text-muted-foreground mb-6">{m.reset_password_desc()}</p>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <Label
-                    htmlFor="password"
-                    className="mb-1"
-                  >
+                  <Label htmlFor="password" className="mb-1">
                     {m.new_password_label()}
                   </Label>
                   <Input
@@ -100,10 +90,7 @@ function ResetPasswordPage() {
                   </div>
                 )}
 
-                <Button className="w-full"
-                  type="submit"
-                  disabled={loading || !hydrated}
-                >
+                <Button className="w-full" type="submit" disabled={loading || !hydrated}>
                   {!hydrated
                     ? m.loading()
                     : loading

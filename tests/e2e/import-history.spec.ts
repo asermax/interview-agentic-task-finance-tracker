@@ -2,28 +2,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
   await page.getByRole("button", { name: "Add Account" }).click();
   await page.getByLabel("Account Name").fill(name);
   await page.getByRole("button", { name: "Create Account" }).click();
-  await expect(
-    page.getByRole("heading", { name: "New Account" }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { name: "New Account" })).toBeHidden();
 }
 
 async function importCsv(page: Page, fileName: string, accountLabel: string) {
   await page.goto("/import");
   await page.getByTestId("file-input").setInputFiles(fixturePath(fileName));
   await page.getByTestId("continue-to-account").click();
-  await page
-    .getByRole("combobox", { name: "Account" })
-    .selectOption({ label: accountLabel });
+  await page.getByRole("combobox", { name: "Account" }).selectOption({ label: accountLabel });
   await page.getByTestId("continue-to-preview").click();
   await page.getByRole("button", { name: "Confirm Import" }).click();
   await expect(page.getByTestId("import-summary")).toBeVisible();
@@ -55,16 +49,12 @@ test.describe("CSV import history & undo", () => {
 
     // Newest first: the second import (generic-overlap.csv into Backup).
     const first = rows.nth(0);
-    await expect(first.locator('[data-field="filename"]')).toHaveText(
-      "generic-overlap.csv",
-    );
+    await expect(first.locator('[data-field="filename"]')).toHaveText("generic-overlap.csv");
     await expect(first.locator('[data-field="account"]')).toHaveText("Backup");
     await expect(first.locator('[data-field="count"]')).toHaveText("4");
 
     const second = rows.nth(1);
-    await expect(second.locator('[data-field="filename"]')).toHaveText(
-      "generic-3rows.csv",
-    );
+    await expect(second.locator('[data-field="filename"]')).toHaveText("generic-3rows.csv");
     await expect(second.locator('[data-field="account"]')).toHaveText("Main");
     await expect(second.locator('[data-field="count"]')).toHaveText("3");
   });
@@ -91,9 +81,7 @@ test.describe("CSV import history & undo", () => {
     await expect(page.getByTestId("undo-confirm")).toBeHidden();
     const rows = page.getByTestId("import-history-row");
     await expect(rows).toHaveCount(1);
-    await expect(rows.first().locator('[data-field="filename"]')).toHaveText(
-      "generic-overlap.csv",
-    );
+    await expect(rows.first().locator('[data-field="filename"]')).toHaveText("generic-overlap.csv");
 
     // Transactions page now shows only the 4 rows from the other batch.
     await page.getByRole("link", { name: "Transactions", exact: true }).click();
@@ -126,17 +114,13 @@ test.describe("CSV import history & undo", () => {
     await expect(page.getByRole("table").getByRole("row")).toHaveCount(3 + 1);
   });
 
-  test("re-importing after undo is not blocked by stale dedup", async ({
-    page,
-  }) => {
+  test("re-importing after undo is not blocked by stale dedup", async ({ page }) => {
     await createAccount(page, "Main");
 
     await importCsv(page, "generic-3rows.csv", "Main (PLN)");
     // Sanity: re-import without undo would dedup all 3.
     await importCsv(page, "generic-3rows.csv", "Main (PLN)");
-    await expect(page.getByTestId("import-summary")).toContainText(
-      "0 new transactions imported",
-    );
+    await expect(page.getByTestId("import-summary")).toContainText("0 new transactions imported");
     await expect(page.getByTestId("import-summary")).toContainText("3 duplicates");
 
     // Undo the only batch (the second import was a no-op so it didn't create one).
@@ -149,9 +133,7 @@ test.describe("CSV import history & undo", () => {
 
     // Re-importing the same file now produces 3 fresh imports.
     await importCsv(page, "generic-3rows.csv", "Main (PLN)");
-    await expect(page.getByTestId("import-summary")).toContainText(
-      "3 new transactions imported",
-    );
+    await expect(page.getByTestId("import-summary")).toContainText("3 new transactions imported");
     await expect(page.getByTestId("import-summary")).toContainText("0 duplicates");
   });
 });

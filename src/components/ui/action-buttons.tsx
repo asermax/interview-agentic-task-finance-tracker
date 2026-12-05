@@ -7,11 +7,7 @@ interface ActionButtonProps {
   "data-testid"?: string;
 }
 
-export function EditButton({
-  onClick,
-  className,
-  "data-testid": dataTestId,
-}: ActionButtonProps) {
+export function EditButton({ onClick, className, "data-testid": dataTestId }: ActionButtonProps) {
   return (
     <button
       onClick={onClick}
@@ -26,11 +22,7 @@ export function EditButton({
   );
 }
 
-export function DeleteButton({
-  onClick,
-  className,
-  "data-testid": dataTestId,
-}: ActionButtonProps) {
+export function DeleteButton({ onClick, className, "data-testid": dataTestId }: ActionButtonProps) {
   return (
     <button
       onClick={onClick}

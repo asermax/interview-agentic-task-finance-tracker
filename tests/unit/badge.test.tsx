@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Badge, badgeVariants } from "../../src/components/ui/badge";
 
-
 describe("Badge component", () => {
   it("renders a span element by default", () => {
     render(<Badge>Badge</Badge>);

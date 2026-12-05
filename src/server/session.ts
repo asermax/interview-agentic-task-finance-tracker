@@ -4,7 +4,6 @@ import { db, schema } from "#/db";
 import { env } from "#/server/env";
 import { setContextUserId } from "#/server/request-context";
 
-
 export type SessionData = {
   userId: string;
   username: string;
@@ -19,10 +18,7 @@ export type SessionData = {
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 export function getSessionCookieConfig(requestUrl: string, forwardedProto?: string) {
-  const normalizedForwardedProto = forwardedProto
-    ?.split(",")[0]
-    ?.trim()
-    .toLowerCase();
+  const normalizedForwardedProto = forwardedProto?.split(",")[0]?.trim().toLowerCase();
   const requestProtocol = new URL(requestUrl).protocol.replace(":", "");
   const secure = (normalizedForwardedProto ?? requestProtocol) === "https";
 

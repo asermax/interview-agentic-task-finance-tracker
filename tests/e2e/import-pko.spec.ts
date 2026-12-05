@@ -2,23 +2,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
   await page.getByRole("button", { name: "Add Account" }).click();
   // Wait for the dialog to appear (rise-in animation starts at opacity: 0)
-  await expect(
-    page.getByRole("textbox", { name: /Account Name/i }),
-  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /Account Name/i })).toBeVisible();
   await page.getByRole("textbox", { name: /Account Name/i }).fill(name);
   await page.getByRole("button", { name: "Create Account" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Add Account" }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Add Account" })).toBeHidden();
 }
 
 async function uploadFile(page: Page, fileName: string) {
@@ -63,12 +57,8 @@ test.describe("PKO BP CSV import", () => {
     await expect(firstRow.locator('[data-field="description"]')).toContainText(
       "ZABKA Z8052 K.1 WROCLAW",
     );
-    await expect(firstRow.locator('[data-field="amount"]')).toContainText(
-      "-33.96",
-    );
-    await expect(firstRow.locator('[data-field="date"]')).toContainText(
-      "2026-03-01",
-    );
+    await expect(firstRow.locator('[data-field="amount"]')).toContainText("-33.96");
+    await expect(firstRow.locator('[data-field="date"]')).toContainText("2026-03-01");
 
     // Confirm import then check the cleaned description on the Transactions page.
     await page.getByRole("button", { name: "Confirm Import" }).click();
@@ -116,13 +106,9 @@ test.describe("PKO BP CSV import", () => {
     await expect(page.getByTestId("generic-fallback-hint")).toBeVisible();
 
     // The PKO header has columns we can map: Data operacji, Kwota, Opis transakcji.
-    await page
-      .getByRole("combobox", { name: "Date" })
-      .selectOption("Data operacji");
+    await page.getByRole("combobox", { name: "Date" }).selectOption("Data operacji");
     await page.getByRole("combobox", { name: "Amount" }).selectOption("Kwota");
-    await page
-      .getByRole("combobox", { name: "Description" })
-      .selectOption("Opis transakcji");
+    await page.getByRole("combobox", { name: "Description" }).selectOption("Opis transakcji");
 
     await page.getByTestId("continue-to-account").click();
     await page.getByRole("combobox", { name: "Account" }).selectOption({
@@ -135,10 +121,7 @@ test.describe("PKO BP CSV import", () => {
     // The transaction reference number from the raw Tytuł field appears here
     // but would not appear in a cleaned PKO description.
     await expect(page.getByTestId("preview-row")).toHaveCount(3);
-    const firstDesc = page
-      .getByTestId("preview-row")
-      .first()
-      .locator('[data-field="description"]');
+    const firstDesc = page.getByTestId("preview-row").first().locator('[data-field="description"]');
     await expect(firstDesc).toContainText("000498849");
   });
 });

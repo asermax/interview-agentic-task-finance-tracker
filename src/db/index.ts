@@ -17,9 +17,7 @@ async function createDb(): Promise<Db> {
   const url = process.env.TEST_MODE === "1" ? undefined : process.env.DATABASE_URL;
   if (url) {
     if (!url.startsWith("postgres")) {
-      throw new Error(
-        `[DB] DATABASE_URL must be a postgres:// connection string, got: ${url}`,
-      );
+      throw new Error(`[DB] DATABASE_URL must be a postgres:// connection string, got: ${url}`);
     }
     logger.info("connecting to Postgres via node-postgres pool");
     const { drizzle } = await import("drizzle-orm/node-postgres");

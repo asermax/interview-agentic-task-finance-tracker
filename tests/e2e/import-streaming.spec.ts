@@ -1,6 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
 
-
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
   await expect(page).toHaveURL("/accounts");
@@ -20,11 +19,7 @@ async function createCategory(page: Page, name: string) {
   await expect(page.getByRole("heading", { name: "New Account" })).toBeHidden();
 }
 
-async function uploadAndConfirm(
-  page: Page,
-  csvContent: string,
-  accountName: string,
-) {
+async function uploadAndConfirm(page: Page, csvContent: string, accountName: string) {
   await page.getByRole("link", { name: "Import" }).click();
 
   await page.getByTestId("file-input").setInputFiles({
@@ -48,9 +43,7 @@ test.describe("Streaming Import Categorization", () => {
     await page.goto("/dashboard");
   });
 
-  test("categorizing step shows progress bar and row count", async ({
-    page,
-  }) => {
+  test("categorizing step shows progress bar and row count", async ({ page }) => {
     await createAccount(page, "Test Account");
     await createCategory(page, "Entertainment");
     await createCategory(page, "Cafe");

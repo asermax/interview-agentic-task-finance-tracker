@@ -9,9 +9,7 @@ test.describe.serial("Setup Flow", () => {
   test("shows setup page when no users exist", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL("/setup");
-    await expect(
-      page.getByRole("heading", { name: "Set up your account" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set up your account" })).toBeVisible();
   });
 
   test("rejects a too-common password", async ({ page }) => {
@@ -35,8 +33,6 @@ test.describe.serial("Setup Flow", () => {
     await page.getByRole("button", { name: "Create account" }).click();
 
     await expect(page).toHaveURL("/dashboard");
-    await expect(
-      page.getByRole("heading", { name: "Dashboard" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   });
 });

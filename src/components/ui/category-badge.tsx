@@ -1,6 +1,5 @@
 import { cn } from "#/lib/utils";
 
-
 interface CategoryBadgeProps {
   name: string | null;
   color: string | null;
@@ -19,10 +18,7 @@ export function CategoryBadge({ name, color, className }: CategoryBadgeProps) {
         className,
       )}
     >
-      <span
-        className="size-2 rounded-full"
-        style={{ backgroundColor: color ?? "#6b7280" }}
-      />
+      <span className="size-2 rounded-full" style={{ backgroundColor: color ?? "#6b7280" }} />
       {name}
     </span>
   );

@@ -11,9 +11,7 @@ test("GET /health reports the process is alive", async ({ request }) => {
   expect(response.headers()["x-request-id"]).toBeTruthy();
 });
 
-test("GET /health/ready reports database and migrations ok", async ({
-  request,
-}) => {
+test("GET /health/ready reports database and migrations ok", async ({ request }) => {
   const response = await request.get("/health/ready");
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({

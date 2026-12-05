@@ -20,13 +20,7 @@ export const Route = createFileRoute("/api/stripe-webhook")({
 
         const rawBody = await request.text();
         const signature = request.headers.get("stripe-signature");
-        if (
-          !verifyStripeSignature(
-            rawBody,
-            signature,
-            env.billing.stripeWebhookSecret,
-          )
-        ) {
+        if (!verifyStripeSignature(rawBody, signature, env.billing.stripeWebhookSecret)) {
           getLogger().warn("stripe webhook rejected: bad signature");
           return new Response("Invalid signature", { status: 400 });
         }

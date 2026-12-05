@@ -29,8 +29,7 @@ export function securityHeaders(isProd: boolean): Record<string, string> {
   if (isProd) {
     // Only meaningful behind TLS; skipping it in dev avoids pinning
     // localhost to https.
-    headers["Strict-Transport-Security"] =
-      "max-age=31536000; includeSubDomains";
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
   }
   return headers;
 }

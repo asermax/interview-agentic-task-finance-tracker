@@ -5,15 +5,13 @@ const STRONG_SECRET = "a".repeat(48);
 
 describe("env validation", () => {
   it("production fails closed without a real SESSION_SECRET", () => {
-    expect(() => validateEnv({ NODE_ENV: "production" })).toThrow(
-      /SESSION_SECRET must be set/,
-    );
+    expect(() => validateEnv({ NODE_ENV: "production" })).toThrow(/SESSION_SECRET must be set/);
     expect(() =>
       validateEnv({ NODE_ENV: "production", SESSION_SECRET: DEV_SESSION_SECRET }),
     ).toThrow(/dev fallback/);
-    expect(() =>
-      validateEnv({ NODE_ENV: "production", SESSION_SECRET: "short" }),
-    ).toThrow(/at least 32 characters/);
+    expect(() => validateEnv({ NODE_ENV: "production", SESSION_SECRET: "short" })).toThrow(
+      /at least 32 characters/,
+    );
   });
 
   const PROD_EMAIL_ENV = {
@@ -36,9 +34,7 @@ describe("env validation", () => {
   it("production fails closed without email configuration", () => {
     const base = { NODE_ENV: "production", SESSION_SECRET: STRONG_SECRET };
     expect(() => validateEnv(base)).toThrow(/EMAIL_PROVIDER/);
-    expect(() =>
-      validateEnv({ ...base, EMAIL_PROVIDER: "resend" }),
-    ).toThrow(/RESEND_API_KEY/);
+    expect(() => validateEnv({ ...base, EMAIL_PROVIDER: "resend" })).toThrow(/RESEND_API_KEY/);
     expect(() =>
       validateEnv({
         ...base,
@@ -60,9 +56,7 @@ describe("env validation", () => {
     // dev default: console
     expect(validateEnv({}).email.provider).toBe("console");
     // TEST_MODE: in-memory capture wins over everything
-    expect(
-      validateEnv({ TEST_MODE: "1", EMAIL_PROVIDER: "resend" }).email.provider,
-    ).toBe("test");
+    expect(validateEnv({ TEST_MODE: "1", EMAIL_PROVIDER: "resend" }).email.provider).toBe("test");
     // explicit resend outside production
     const env = validateEnv({
       EMAIL_PROVIDER: "resend",
@@ -79,9 +73,7 @@ describe("env validation", () => {
     expect(env.isProduction).toBe(false);
     expect(env.sessionSecret).toBe(DEV_SESSION_SECRET);
     // but still rejects an explicitly-set too-short secret
-    expect(() => validateEnv({ SESSION_SECRET: "short" })).toThrow(
-      /at least 32 characters/,
-    );
+    expect(() => validateEnv({ SESSION_SECRET: "short" })).toThrow(/at least 32 characters/);
   });
 
   it("exposes AI config and test mode", () => {
@@ -108,35 +100,24 @@ describe("env validation", () => {
   it("selects the AI provider explicitly or by inference", () => {
     // explicit values pass through (llamacpp needs a base URL)
     expect(
-      validateEnv({ AI_PROVIDER: "llamacpp", AI_BASE_URL: "http://llm:8080/v1" })
-        .ai.provider,
+      validateEnv({ AI_PROVIDER: "llamacpp", AI_BASE_URL: "http://llm:8080/v1" }).ai.provider,
     ).toBe("llamacpp");
-    expect(() => validateEnv({ AI_PROVIDER: "llamacpp" })).toThrow(
-      /AI_BASE_URL/,
-    );
-    expect(() => validateEnv({ AI_PROVIDER: "gpt4all" })).toThrow(
-      /AI_PROVIDER/,
-    );
+    expect(() => validateEnv({ AI_PROVIDER: "llamacpp" })).toThrow(/AI_BASE_URL/);
+    expect(() => validateEnv({ AI_PROVIDER: "gpt4all" })).toThrow(/AI_PROVIDER/);
     // inference: a key implies hosted, a bare base URL implies llamacpp
     expect(validateEnv({ AI_API_KEY: "k" }).ai.provider).toBe("openrouter");
-    expect(
-      validateEnv({ AI_BASE_URL: "http://llm:8080/v1" }).ai.provider,
-    ).toBe("llamacpp");
+    expect(validateEnv({ AI_BASE_URL: "http://llm:8080/v1" }).ai.provider).toBe("llamacpp");
     expect(validateEnv({}).ai.provider).toBe("openrouter");
   });
 
   it("validates AI quota and spend cap config", () => {
     expect(validateEnv({ AI_FREE_SCANS_PER_MONTH: "25" }).ai.freeScansPerMonth).toBe(25);
-    expect(() => validateEnv({ AI_FREE_SCANS_PER_MONTH: "-1" })).toThrow(
-      /AI_FREE_SCANS_PER_MONTH/,
-    );
+    expect(() => validateEnv({ AI_FREE_SCANS_PER_MONTH: "-1" })).toThrow(/AI_FREE_SCANS_PER_MONTH/);
     expect(() => validateEnv({ AI_FREE_SCANS_PER_MONTH: "many" })).toThrow(
       /AI_FREE_SCANS_PER_MONTH/,
     );
     expect(validateEnv({ AI_DAILY_SPEND_CAP_USD: "5.5" }).ai.dailySpendCapUsd).toBe(5.5);
-    expect(() => validateEnv({ AI_DAILY_SPEND_CAP_USD: "0" })).toThrow(
-      /AI_DAILY_SPEND_CAP_USD/,
-    );
+    expect(() => validateEnv({ AI_DAILY_SPEND_CAP_USD: "0" })).toThrow(/AI_DAILY_SPEND_CAP_USD/);
   });
 
   it("validates observability config", () => {
@@ -173,17 +154,13 @@ describe("env validation", () => {
     expect(enabled.billing.enabled).toBe(true);
 
     // a partial Stripe configuration is always a mistake
-    expect(() => validateEnv({ STRIPE_SECRET_KEY: "sk_test_x" })).toThrow(
-      /must be set together/,
-    );
+    expect(() => validateEnv({ STRIPE_SECRET_KEY: "sk_test_x" })).toThrow(/must be set together/);
     expect(() =>
       validateEnv({ STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PRICE_PRO: "price_x" }),
     ).toThrow(/must be set together/);
 
     // numeric knobs validate
-    expect(
-      validateEnv({ BILLING_PRO_SCANS_PER_MONTH: "500" }).billing.proScansPerMonth,
-    ).toBe(500);
+    expect(validateEnv({ BILLING_PRO_SCANS_PER_MONTH: "500" }).billing.proScansPerMonth).toBe(500);
     expect(() => validateEnv({ BILLING_PRO_SCANS_PER_MONTH: "-1" })).toThrow(
       /BILLING_PRO_SCANS_PER_MONTH/,
     );

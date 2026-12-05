@@ -5,13 +5,7 @@ import { m } from "#/paraglide/messages";
 // Shared building blocks for the public prose pages (/privacy, /terms,
 // /security).
 
-export function LegalSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
       <h2 className="text-base font-semibold mb-2">{title}</h2>

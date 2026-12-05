@@ -22,9 +22,7 @@ const config = defineConfig({
     // Unit tests import *.server.ts modules directly (in-memory DB); import
     // protection would mock those imports away under vitest's client
     // environment. Dev and build keep full protection.
-    tanstackStart(
-      process.env.VITEST ? { importProtection: { enabled: false } } : undefined,
-    ),
+    tanstackStart(process.env.VITEST ? { importProtection: { enabled: false } } : undefined),
     // Note: nitro's vite builder hardcodes noExternal for prod server builds,
     // so PGlite gets inlined and loses its wasm/data assets — restored by
     // scripts/copy-pglite-assets.mjs as a postbuild step (see package.json).

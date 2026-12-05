@@ -19,11 +19,7 @@ import { env } from "../src/server/env.ts";
 describe("ai usage metering and quotas", () => {
   const userId = "ai-usage-test-user";
 
-  const insertUsage = (
-    kind: "receipt_scan" | "categorize",
-    createdAt: Date,
-    costMicrousd = 0,
-  ) =>
+  const insertUsage = (kind: "receipt_scan" | "categorize", createdAt: Date, costMicrousd = 0) =>
     db.insert(schema.ai_usage).values({
       id: crypto.randomUUID(),
       user_id: userId,

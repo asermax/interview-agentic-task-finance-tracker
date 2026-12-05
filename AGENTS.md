@@ -46,6 +46,7 @@ Always use **TanStack Query** (`@tanstack/react-query`) in route components to c
    const getCategoriesFn = useServerFn(getCategories);
    ```
 3. **For data fetching**, use `useQuery` with the wrapped server function as the query function:
+
    ```ts
    const CATEGORIES_QUERY_KEY = ["categories"] as const;
 
@@ -54,6 +55,7 @@ Always use **TanStack Query** (`@tanstack/react-query`) in route components to c
      queryFn: () => getCategoriesFn(),
    });
    ```
+
 4. **For mutations** (create/update/delete), use `useMutation` with `inputValidator`-validated server functions:
    ```ts
    const createMutation = useMutation({
@@ -102,14 +104,16 @@ Use playwright-cli to open the browser at localhost:3000 after starting the dev 
 This project uses [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs), a build-time i18n library for Vite. **All user-facing text in the UI MUST use Paraglide messages — never hardcode English strings.**
 
 **Import:**
+
 ```ts
 import { m } from "#/paraglide/messages";
 ```
 
 **Usage:**
+
 ```ts
-m.nav_dashboard();                          // simple message
-m.current_locale({ locale: "en" });         // message with parameters
+m.nav_dashboard(); // simple message
+m.current_locale({ locale: "en" }); // message with parameters
 ```
 
 **Adding new messages:** Add keys to `messages/en.json`, then run `pnpm run i18n:compile` to regenerate `src/paraglide/`.

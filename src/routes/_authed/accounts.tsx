@@ -31,7 +31,6 @@ import {
   deleteAccount,
 } from "#/server/accounts.functions";
 
-
 const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
 
 // --- Account Form Modal ---
@@ -96,9 +95,7 @@ function AccountForm({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {editingAccount ? m.edit() : m.add_account()}
-          </DialogTitle>
+          <DialogTitle>{editingAccount ? m.edit() : m.add_account()}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -142,9 +139,7 @@ function AccountForm({
               id="acc-currency"
               type="text"
               value={currency}
-              onChange={(e) =>
-                setCurrency(e.target.value.toUpperCase().slice(0, 3))
-              }
+              onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))}
               maxLength={3}
               className="w-20 font-mono"
               placeholder="PLN"
@@ -168,12 +163,7 @@ function AccountForm({
 
           {/* Actions */}
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={submitting}
-            >
+            <Button type="button" variant="outline" onClick={handleCancel} disabled={submitting}>
               {m.cancel()}
             </Button>
             <Button type="submit" disabled={submitting}>
@@ -212,23 +202,14 @@ function DeleteConfirm({
       <AlertDialogContent className="sm:max-w-sm">
         <AlertDialogHeader>
           <AlertDialogTitle>{m.delete_account_title()}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {m.delete_account_confirm()}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{m.delete_account_confirm()}</AlertDialogDescription>
         </AlertDialogHeader>
         {transactionCount > 0 && (
-          <p className="text-sm text-amber-600">
-            {m.account_has_txns({ n: transactionCount })}
-          </p>
+          <p className="text-sm text-amber-600">{m.account_has_txns({ n: transactionCount })}</p>
         )}
-        <p className="text-xs text-muted-foreground">
-          {m.delete_account_unsaved()}
-        </p>
+        <p className="text-xs text-muted-foreground">{m.delete_account_unsaved()}</p>
         {error && (
-          <div
-            className="text-destructive text-sm p-3 rounded-md bg-destructive/10"
-            role="alert"
-          >
+          <div className="text-destructive text-sm p-3 rounded-md bg-destructive/10" role="alert">
             {error}
           </div>
         )}
@@ -259,14 +240,10 @@ function AccountRow({
   return (
     <div className="flex items-center gap-3 px-3 py-2.5 hover:bg-accent/50 transition-colors group/row">
       {/* Name */}
-      <span className="flex-1 text-sm font-medium truncate">
-        {account.name}
-      </span>
+      <span className="flex-1 text-sm font-medium truncate">{account.name}</span>
 
       {/* Bank */}
-      <span className="w-36 text-sm text-muted-foreground truncate">
-        {account.bank ?? "—"}
-      </span>
+      <span className="w-36 text-sm text-muted-foreground truncate">{account.bank ?? "—"}</span>
 
       {/* Currency */}
       <span className="w-16 text-sm font-mono text-muted-foreground text-right">
@@ -314,12 +291,8 @@ function AccountsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: {
-      id: string;
-      name: string;
-      bank: string;
-      currency: string;
-    }) => updateAccountFn({ data }),
+    mutationFn: (data: { id: string; name: string; bank: string; currency: string }) =>
+      updateAccountFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ACCOUNTS_QUERY_KEY });
     },
@@ -413,9 +386,7 @@ function AccountsPage() {
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold display-title">
-              Accounts
-            </h1>
+            <h1 className="text-xl font-bold display-title">Accounts</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
               Manage your bank accounts and financial institutions.
             </p>
@@ -428,11 +399,7 @@ function AccountsPage() {
               stroke="currentColor"
               strokeWidth={2}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4v16m8-8H4"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             {m.add_account()}
           </Button>
@@ -454,9 +421,7 @@ function AccountsPage() {
           <div className="flex items-center justify-center py-16">
             <div className="flex flex-col items-center gap-3">
               <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-muted-foreground">
-                {m.loading_accounts()}
-              </span>
+              <span className="text-sm text-muted-foreground">{m.loading_accounts()}</span>
             </div>
           </div>
         ) : accounts.length === 0 ? (
@@ -475,9 +440,7 @@ function AccountsPage() {
               />
             </svg>
             <h3 className="text-base font-medium mb-1">{m.no_accounts_yet()}</h3>
-            <p className="text-sm text-muted-foreground mb-4 max-w-sm">
-              {m.add_first_account()}
-            </p>
+            <p className="text-sm text-muted-foreground mb-4 max-w-sm">{m.add_first_account()}</p>
           </div>
         ) : (
           <div className="island-shell rounded-xl overflow-hidden">

@@ -15,10 +15,7 @@ import { storage } from "#/server/storage";
 // compliance.functions.ts handlers, the export route, and the maintenance
 // loop. Log lines here carry ids and counts only, never financial content.
 
-import {
-  AI_RAW_RESPONSE_RETENTION_DAYS,
-  DELETION_GRACE_DAYS,
-} from "#/lib/compliance-constants";
+import { AI_RAW_RESPONSE_RETENTION_DAYS, DELETION_GRACE_DAYS } from "#/lib/compliance-constants";
 
 export { AI_RAW_RESPONSE_RETENTION_DAYS, DELETION_GRACE_DAYS };
 
@@ -31,15 +28,10 @@ export function deletionEffectiveAt(requestedAt: Date): Date {
 // --- Data export -----------------------------------------------------------
 
 /** Minimal CSV writer — quotes every field, escapes embedded quotes. */
-export function toCsv(
-  headers: string[],
-  rows: (string | number | null | undefined)[][],
-): string {
+export function toCsv(headers: string[], rows: (string | number | null | undefined)[][]): string {
   const escape = (value: string | number | null | undefined) =>
     `"${String(value ?? "").replaceAll('"', '""')}"`;
-  return [headers, ...rows]
-    .map((row) => row.map(escape).join(","))
-    .join("\n");
+  return [headers, ...rows].map((row) => row.map(escape).join(",")).join("\n");
 }
 
 /**
@@ -149,12 +141,8 @@ export async function buildExportZip(userId: string): Promise<Uint8Array> {
         importBatches: data.importBatches,
         receipts: data.receipts.map(({ image_path, ...receipt }) => ({
           ...receipt,
-          image_file: image_path
-            ? `receipts/${receipt.id}${imageExt(image_path)}`
-            : null,
-          items: data.receiptItems.filter(
-            (item) => item.receipt_id === receipt.id,
-          ),
+          image_file: image_path ? `receipts/${receipt.id}${imageExt(image_path)}` : null,
+          items: data.receiptItems.filter((item) => item.receipt_id === receipt.id),
         })),
         aiUsage: data.aiUsage,
         subscription: data.subscription,
@@ -193,13 +181,7 @@ export async function buildExportZip(userId: string): Promise<Uint8Array> {
   files["accounts.csv"] = strToU8(
     toCsv(
       ["id", "name", "bank", "currency", "created_at"],
-      data.accounts.map((a) => [
-        a.id,
-        a.name,
-        a.bank,
-        a.currency,
-        a.created_at?.toISOString(),
-      ]),
+      data.accounts.map((a) => [a.id, a.name, a.bank, a.currency, a.created_at?.toISOString()]),
     ),
   );
   files["categories.csv"] = strToU8(
@@ -229,23 +211,13 @@ export async function buildExportZip(userId: string): Promise<Uint8Array> {
   );
   files["receipt_items.csv"] = strToU8(
     toCsv(
-      [
-        "id",
-        "receipt_id",
-        "name",
-        "quantity",
-        "unit_price",
-        "total_price",
-        "category",
-      ],
+      ["id", "receipt_id", "name", "quantity", "unit_price", "total_price", "category"],
       data.receiptItems.map((item) => [
         item.id,
         item.receipt_id,
         item.name,
         item.quantity,
-        item.unit_price_minor == null
-          ? null
-          : formatMinor(item.unit_price_minor),
+        item.unit_price_minor == null ? null : formatMinor(item.unit_price_minor),
         formatMinor(item.total_price_minor),
         data.categories.find((c) => c.id === item.category_id)?.name,
       ]),
@@ -312,29 +284,17 @@ export async function hardDeleteUser(userId: string): Promise<void> {
     await tx
       .delete(schema.receipt_items)
       .where(inArray(schema.receipt_items.receipt_id, userReceiptIds));
-    await tx
-      .delete(schema.receipts)
-      .where(eq(schema.receipts.user_id, userId));
-    await tx
-      .delete(schema.transactions)
-      .where(eq(schema.transactions.user_id, userId));
-    await tx
-      .delete(schema.import_batches)
-      .where(eq(schema.import_batches.user_id, userId));
+    await tx.delete(schema.receipts).where(eq(schema.receipts.user_id, userId));
+    await tx.delete(schema.transactions).where(eq(schema.transactions.user_id, userId));
+    await tx.delete(schema.import_batches).where(eq(schema.import_batches.user_id, userId));
     await tx
       .delete(schema.categorization_rules)
       .where(eq(schema.categorization_rules.user_id, userId));
     await tx.delete(schema.ai_usage).where(eq(schema.ai_usage.user_id, userId));
-    await tx
-      .delete(schema.subscriptions)
-      .where(eq(schema.subscriptions.user_id, userId));
+    await tx.delete(schema.subscriptions).where(eq(schema.subscriptions.user_id, userId));
     await tx.delete(schema.accounts).where(eq(schema.accounts.user_id, userId));
-    await tx
-      .delete(schema.categories)
-      .where(eq(schema.categories.user_id, userId));
-    await tx
-      .delete(schema.auth_tokens)
-      .where(eq(schema.auth_tokens.user_id, userId));
+    await tx.delete(schema.categories).where(eq(schema.categories.user_id, userId));
+    await tx.delete(schema.auth_tokens).where(eq(schema.auth_tokens.user_id, userId));
     await tx.delete(schema.sessions).where(eq(schema.sessions.user_id, userId));
     await tx.delete(schema.users).where(eq(schema.users.id, userId));
   });
@@ -362,15 +322,10 @@ export async function hardDeleteUser(userId: string): Promise<void> {
       to: user.email,
       subject: m.email_account_deleted_subject(),
       text: m.email_account_deleted_body(),
-    }).catch((error) =>
-      log.error({ err: error }, "failed to send account-deleted notice"),
-    );
+    }).catch((error) => log.error({ err: error }, "failed to send account-deleted notice"));
   }
 
-  log.info(
-    { userId, receiptObjects: imageKeys.length },
-    "account hard-deleted",
-  );
+  log.info({ userId, receiptObjects: imageKeys.length }, "account hard-deleted");
 }
 
 // --- Retention & grace-period sweep ----------------------------------------
@@ -379,35 +334,21 @@ export async function hardDeleteUser(userId: string): Promise<void> {
  * Null out raw AI model output older than the retention window. The
  * structured data extracted from it (receipt items) is the user's and stays.
  */
-export async function purgeExpiredAiRawResponses(
-  now: Date = new Date(),
-): Promise<number> {
-  const cutoff = new Date(
-    now.getTime() - AI_RAW_RESPONSE_RETENTION_DAYS * DAY_MS,
-  );
+export async function purgeExpiredAiRawResponses(now: Date = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - AI_RAW_RESPONSE_RETENTION_DAYS * DAY_MS);
   const purged = await db
     .update(schema.receipts)
     .set({ ai_raw_response: null })
-    .where(
-      and(
-        isNotNull(schema.receipts.ai_raw_response),
-        lt(schema.receipts.created_at, cutoff),
-      ),
-    )
+    .where(and(isNotNull(schema.receipts.ai_raw_response), lt(schema.receipts.created_at, cutoff)))
     .returning({ id: schema.receipts.id });
   if (purged.length > 0) {
-    getLogger().info(
-      { count: purged.length },
-      "purged expired ai_raw_response payloads",
-    );
+    getLogger().info({ count: purged.length }, "purged expired ai_raw_response payloads");
   }
   return purged.length;
 }
 
 /** Hard-delete every account whose deletion grace period has elapsed. */
-export async function sweepExpiredDeletions(
-  now: Date = new Date(),
-): Promise<number> {
+export async function sweepExpiredDeletions(now: Date = new Date()): Promise<number> {
   const cutoff = new Date(now.getTime() - DELETION_GRACE_DAYS * DAY_MS);
   const expired = await db
     .select({ id: schema.users.id })

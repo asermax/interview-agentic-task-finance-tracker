@@ -5,10 +5,7 @@ import { getMonthlyScanCount } from "#/server/ai-usage.server";
 import { getEntitlements, getSubscription } from "#/server/billing.server";
 import { env } from "#/server/env";
 import { requireUserId } from "#/server/session";
-import {
-  createStripeCheckoutSession,
-  createStripePortalSession,
-} from "#/server/stripe.server";
+import { createStripeCheckoutSession, createStripePortalSession } from "#/server/stripe.server";
 
 //
 // Client-callable billing surface: current plan + entitlements + usage for
@@ -37,16 +34,15 @@ export interface BillingStatus {
 export const getBillingStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<BillingStatus> => {
     const userId = await requireUserId();
-    const [entitlements, subscription, scansUsed, accountRows] =
-      await Promise.all([
-        getEntitlements(userId),
-        getSubscription(userId),
-        getMonthlyScanCount(userId),
-        db
-          .select({ count: count() })
-          .from(schema.accounts)
-          .where(eq(schema.accounts.user_id, userId)),
-      ]);
+    const [entitlements, subscription, scansUsed, accountRows] = await Promise.all([
+      getEntitlements(userId),
+      getSubscription(userId),
+      getMonthlyScanCount(userId),
+      db
+        .select({ count: count() })
+        .from(schema.accounts)
+        .where(eq(schema.accounts.user_id, userId)),
+    ]);
 
     return {
       billingEnabled: env.billing.enabled,

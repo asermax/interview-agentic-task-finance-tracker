@@ -10,9 +10,7 @@ describe("http security", () => {
     expect(dev["X-Frame-Options"]).toBe("DENY");
     expect(dev["Referrer-Policy"]).toBe("same-origin");
     expect(dev["Content-Security-Policy"]).toContain("default-src 'self'");
-    expect(dev["Content-Security-Policy"]).toContain(
-      "frame-ancestors 'none'",
-    );
+    expect(dev["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     expect(dev["Strict-Transport-Security"]).toBeUndefined();
 
     const prod = securityHeaders(true);
@@ -20,37 +18,17 @@ describe("http security", () => {
   });
 
   it("rejects provably cross-site state-changing requests", () => {
-    expect(
-      isForbiddenCrossSite(
-        "POST",
-        new Headers({ "sec-fetch-site": "cross-site" }),
-        url,
-      ),
-    ).toBe(true);
-    expect(
-      isForbiddenCrossSite(
-        "POST",
-        new Headers({ origin: "https://evil.example" }),
-        url,
-      ),
-    ).toBe(true);
-    expect(
-      isForbiddenCrossSite("POST", new Headers({ origin: "null" }), url),
-    ).toBe(true);
-    expect(
-      isForbiddenCrossSite(
-        "POST",
-        new Headers({ origin: "not a url" }),
-        url,
-      ),
-    ).toBe(true);
+    expect(isForbiddenCrossSite("POST", new Headers({ "sec-fetch-site": "cross-site" }), url)).toBe(
+      true,
+    );
+    expect(isForbiddenCrossSite("POST", new Headers({ origin: "https://evil.example" }), url)).toBe(
+      true,
+    );
+    expect(isForbiddenCrossSite("POST", new Headers({ origin: "null" }), url)).toBe(true);
+    expect(isForbiddenCrossSite("POST", new Headers({ origin: "not a url" }), url)).toBe(true);
     // DELETE and PUT are state-changing too
     expect(
-      isForbiddenCrossSite(
-        "DELETE",
-        new Headers({ "sec-fetch-site": "cross-site" }),
-        url,
-      ),
+      isForbiddenCrossSite("DELETE", new Headers({ "sec-fetch-site": "cross-site" }), url),
     ).toBe(true);
   });
 
@@ -68,20 +46,12 @@ describe("http security", () => {
     ).toBe(false);
     // TLS-terminating proxy: https Origin, http internal URL — same host
     expect(
-      isForbiddenCrossSite(
-        "POST",
-        new Headers({ origin: "https://localhost:3000" }),
-        url,
-      ),
+      isForbiddenCrossSite("POST", new Headers({ origin: "https://localhost:3000" }), url),
     ).toBe(false);
     // GET is never blocked, even cross-site
-    expect(
-      isForbiddenCrossSite(
-        "GET",
-        new Headers({ "sec-fetch-site": "cross-site" }),
-        url,
-      ),
-    ).toBe(false);
+    expect(isForbiddenCrossSite("GET", new Headers({ "sec-fetch-site": "cross-site" }), url)).toBe(
+      false,
+    );
     // Non-browser client: no Origin, no Sec-Fetch metadata
     expect(isForbiddenCrossSite("POST", new Headers(), url)).toBe(false);
   });

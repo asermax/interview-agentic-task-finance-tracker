@@ -32,9 +32,7 @@ import {
   deleteCategory,
 } from "#/server/categories.functions";
 
-
-type CategoryRow =
-  ReturnType<typeof getCategories> extends Promise<(infer T)[]> ? T : unknown;
+type CategoryRow = ReturnType<typeof getCategories> extends Promise<(infer T)[]> ? T : unknown;
 
 export const Route = createFileRoute("/_authed/categories")({
   component: CategoriesPage,
@@ -126,14 +124,8 @@ function CategoryRow({
 
         {/* Actions */}
         <div className="flex items-center gap-1 w-32 justify-end">
-          <EditButton
-            onClick={() => onEdit(node)}
-            data-testid="edit-category"
-          />
-          <DeleteButton
-            onClick={() => onDelete(node.id)}
-            data-testid="delete-category"
-          />
+          <EditButton onClick={() => onEdit(node)} data-testid="edit-category" />
+          <DeleteButton onClick={() => onDelete(node.id)} data-testid="delete-category" />
         </div>
       </div>
 
@@ -221,9 +213,7 @@ function CategoryForm({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {editingCategory ? m.edit() : m.create_category_btn()}
-          </DialogTitle>
+          <DialogTitle>{editingCategory ? m.edit() : m.create_category_btn()}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -275,9 +265,7 @@ function CategoryForm({
                 onChange={(e) => setColor(e.target.value)}
                 className="size-9 w-9 cursor-pointer p-0.5"
               />
-              <span className="text-sm text-muted-foreground font-mono">
-                {color}
-              </span>
+              <span className="text-sm text-muted-foreground font-mono">{color}</span>
             </div>
           </div>
 
@@ -295,12 +283,7 @@ function CategoryForm({
 
           {/* Actions */}
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={submitting}
-            >
+            <Button type="button" variant="outline" onClick={handleCancel} disabled={submitting}>
               {m.cancel()}
             </Button>
             <Button type="submit" disabled={submitting}>
@@ -368,8 +351,7 @@ function DeleteConfirm({
         {hasTransactions ? (
           <>
             <p className="text-xs text-muted-foreground">
-              {m.n_transactions({ n: transactionCount })}. Choose how to handle
-              them:
+              {m.n_transactions({ n: transactionCount })}. Choose how to handle them:
             </p>
             <div>
               <Label htmlFor="reassign-target" className="mb-1">
@@ -390,24 +372,16 @@ function DeleteConfirm({
             </div>
           </>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            {m.delete_account_unsaved()}
-          </p>
+          <p className="text-xs text-muted-foreground">{m.delete_account_unsaved()}</p>
         )}
         {error && (
-          <div
-            className="text-destructive text-sm p-3 rounded-md bg-destructive/10"
-            role="alert"
-          >
+          <div className="text-destructive text-sm p-3 rounded-md bg-destructive/10" role="alert">
             {error}
           </div>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>{m.cancel()}</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={() => onConfirm(reassignToId || null)}
-          >
+          <AlertDialogAction variant="destructive" onClick={() => onConfirm(reassignToId || null)}>
             {m.delete()}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -435,23 +409,16 @@ function CategoriesPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: {
-      name: string;
-      parentId: string | null;
-      color: string;
-    }) => createCategoryFn({ data }),
+    mutationFn: (data: { name: string; parentId: string | null; color: string }) =>
+      createCategoryFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: {
-      id: string;
-      name: string;
-      parentId: string | null;
-      color: string;
-    }) => updateCategoryFn({ data }),
+    mutationFn: (data: { id: string; name: string; parentId: string | null; color: string }) =>
+      updateCategoryFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
     },
@@ -468,9 +435,7 @@ function CategoriesPage() {
 
   // Form state
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(
-    null,
-  );
+  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Delete state
@@ -543,9 +508,7 @@ function CategoriesPage() {
 
       setDeleteConfirmId(null);
     } catch (err) {
-      setDeleteError(
-        err instanceof Error ? err.message : "Failed to delete category",
-      );
+      setDeleteError(err instanceof Error ? err.message : "Failed to delete category");
     }
   };
 
@@ -574,11 +537,7 @@ function CategoriesPage() {
               stroke="currentColor"
               strokeWidth={2}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4v16m8-8H4"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             {m.add_category()}
           </Button>
@@ -600,9 +559,7 @@ function CategoriesPage() {
           <div className="flex items-center justify-center py-16">
             <div className="flex flex-col items-center gap-3">
               <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-muted-foreground">
-                {m.loading()}
-              </span>
+              <span className="text-sm text-muted-foreground">{m.loading()}</span>
             </div>
           </div>
         ) : categories.length === 0 ? (
@@ -620,9 +577,7 @@ function CategoriesPage() {
                 d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"
               />
             </svg>
-            <h3 className="text-base font-medium mb-1">
-              {m.no_categories_yet()}
-            </h3>
+            <h3 className="text-base font-medium mb-1">{m.no_categories_yet()}</h3>
             <p className="text-sm text-muted-foreground mb-4 max-w-sm">
               {m.create_first_category()}
             </p>
@@ -670,16 +625,9 @@ function CategoriesPage() {
       {/* Delete Confirmation */}
       <DeleteConfirm
         isOpen={!!deleteConfirmId}
-        categoryName={
-          categories.find((c) => c.id === deleteConfirmId)?.name ?? ""
-        }
-        transactionCount={
-          categories.find((c) => c.id === deleteConfirmId)?.transaction_count ??
-          0
-        }
-        childCount={
-          categories.find((c) => c.id === deleteConfirmId)?.child_count ?? 0
-        }
+        categoryName={categories.find((c) => c.id === deleteConfirmId)?.name ?? ""}
+        transactionCount={categories.find((c) => c.id === deleteConfirmId)?.transaction_count ?? 0}
+        childCount={categories.find((c) => c.id === deleteConfirmId)?.child_count ?? 0}
         reassignOptions={categories.filter((c) => c.id !== deleteConfirmId)}
         error={deleteError}
         onConfirm={handleDeleteConfirm}

@@ -8,7 +8,6 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 
-
 export const Route = createFileRoute("/login")({
   beforeLoad: async ({ context }) => {
     if (context.user) {
@@ -58,16 +57,11 @@ function LoginPage() {
       <div className="w-full max-w-md">
         <div className="island-shell rounded-xl p-8">
           <h1 className="text-2xl font-bold display-title mb-2">{m.sign_in()}</h1>
-          <p className="text-muted-foreground mb-6">
-            {m.enter_credentials()}
-          </p>
+          <p className="text-muted-foreground mb-6">{m.enter_credentials()}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label
-                htmlFor="identifier"
-                className="mb-1"
-              >
+              <Label htmlFor="identifier" className="mb-1">
                 {m.email_or_username_label()}
               </Label>
               <Input
@@ -81,10 +75,7 @@ function LoginPage() {
             </div>
 
             <div>
-              <Label
-                htmlFor="password"
-                className="mb-1"
-              >
+              <Label htmlFor="password" className="mb-1">
                 {m.password_label()}
               </Label>
               <Input
@@ -102,10 +93,7 @@ function LoginPage() {
               </div>
             )}
 
-            <Button className="w-full"
-              type="submit"
-              disabled={loading || !hydrated}
-            >
+            <Button className="w-full" type="submit" disabled={loading || !hydrated}>
               {!hydrated ? m.loading() : loading ? m.signing_in() : m.sign_in()}
             </Button>
           </form>
@@ -122,10 +110,7 @@ function LoginPage() {
           <div className="mt-6 pt-4 border-t border-line/50">
             <p className="text-sm text-muted-foreground text-center">
               {m.dont_have_account()}{" "}
-              <Link
-                to="/setup"
-                className="text-primary underline-offset-4 hover:underline"
-              >
+              <Link to="/setup" className="text-primary underline-offset-4 hover:underline">
                 {m.create_one()}
               </Link>
             </p>

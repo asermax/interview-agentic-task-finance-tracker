@@ -4,16 +4,12 @@ import { z } from "zod";
 import { db, schema } from "#/db";
 import { requireUserId } from "#/server/session";
 
-
 const colorRegex = /^#[0-9A-Fa-f]{6}$/;
 
 const createCategorySchema = z.object({
   name: z.string().min(1).max(128),
   parentId: z.string().nullish(),
-  color: z
-    .string()
-    .regex(colorRegex, "Invalid color format")
-    .default("#6b7280"),
+  color: z.string().regex(colorRegex, "Invalid color format").default("#6b7280"),
 });
 
 const updateCategorySchema = z.object({
@@ -28,70 +24,65 @@ const deleteCategorySchema = z.object({
   reassignToCategoryId: z.string().nullish(),
 });
 
-export const getCategories = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const userId = await requireUserId();
+export const getCategories = createServerFn({ method: "GET" }).handler(async () => {
+  const userId = await requireUserId();
 
-    // Fetch categories with transaction counts
-    const rows = await db
-      .select({
-        id: schema.categories.id,
-        user_id: schema.categories.user_id,
-        name: schema.categories.name,
-        parent_id: schema.categories.parent_id,
-        color: schema.categories.color,
-        sort_order: schema.categories.sort_order,
-        created_at: schema.categories.created_at,
-        transaction_count: sql<number>`COALESCE(count(${schema.transactions.id}), 0)`.mapWith(Number),
-      })
-      .from(schema.categories)
-      .leftJoin(
-        schema.transactions,
-        and(
-          eq(schema.categories.id, schema.transactions.category_id),
-          eq(schema.transactions.user_id, userId),
-        ),
-      )
-      .where(eq(schema.categories.user_id, userId))
-      .groupBy(
-        schema.categories.id,
-        schema.categories.user_id,
-        schema.categories.name,
-        schema.categories.parent_id,
-        schema.categories.color,
-        schema.categories.sort_order,
-        schema.categories.created_at,
-      )
-      .orderBy(asc(schema.categories.sort_order));
+  // Fetch categories with transaction counts
+  const rows = await db
+    .select({
+      id: schema.categories.id,
+      user_id: schema.categories.user_id,
+      name: schema.categories.name,
+      parent_id: schema.categories.parent_id,
+      color: schema.categories.color,
+      sort_order: schema.categories.sort_order,
+      created_at: schema.categories.created_at,
+      transaction_count: sql<number>`COALESCE(count(${schema.transactions.id}), 0)`.mapWith(Number),
+    })
+    .from(schema.categories)
+    .leftJoin(
+      schema.transactions,
+      and(
+        eq(schema.categories.id, schema.transactions.category_id),
+        eq(schema.transactions.user_id, userId),
+      ),
+    )
+    .where(eq(schema.categories.user_id, userId))
+    .groupBy(
+      schema.categories.id,
+      schema.categories.user_id,
+      schema.categories.name,
+      schema.categories.parent_id,
+      schema.categories.color,
+      schema.categories.sort_order,
+      schema.categories.created_at,
+    )
+    .orderBy(asc(schema.categories.sort_order));
 
-    // Fetch child counts separately to avoid correlated subquery issues
-    const childCounts = await db
-      .select({
-        parent_id: schema.categories.parent_id,
-        child_count: sql<number>`count(${schema.categories.id})`.mapWith(Number),
-      })
-      .from(schema.categories)
-      .where(
-        and(
-          eq(schema.categories.user_id, userId),
-          sql`${schema.categories.parent_id} IS NOT NULL`,
-        ),
-      )
-      .groupBy(schema.categories.parent_id);
+  // Fetch child counts separately to avoid correlated subquery issues
+  const childCounts = await db
+    .select({
+      parent_id: schema.categories.parent_id,
+      child_count: sql<number>`count(${schema.categories.id})`.mapWith(Number),
+    })
+    .from(schema.categories)
+    .where(
+      and(eq(schema.categories.user_id, userId), sql`${schema.categories.parent_id} IS NOT NULL`),
+    )
+    .groupBy(schema.categories.parent_id);
 
-    const childCountMap = new Map<string, number>();
-    for (const c of childCounts) {
-      if (c.parent_id) {
-        childCountMap.set(c.parent_id, Number(c.child_count));
-      }
+  const childCountMap = new Map<string, number>();
+  for (const c of childCounts) {
+    if (c.parent_id) {
+      childCountMap.set(c.parent_id, Number(c.child_count));
     }
+  }
 
-    return rows.map((row) => ({
-      ...row,
-      child_count: childCountMap.get(row.id) ?? 0,
-    }));
-  },
-);
+  return rows.map((row) => ({
+    ...row,
+    child_count: childCountMap.get(row.id) ?? 0,
+  }));
+});
 
 export const createCategory = createServerFn({ method: "POST" })
   .inputValidator(createCategorySchema)
@@ -103,12 +94,7 @@ export const createCategory = createServerFn({ method: "POST" })
       const parent = await db
         .select({ id: schema.categories.id })
         .from(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, data.parentId),
-            eq(schema.categories.user_id, userId),
-          ),
-        )
+        .where(and(eq(schema.categories.id, data.parentId), eq(schema.categories.user_id, userId)))
         .limit(1);
       if (parent.length === 0) {
         return { error: "Parent category does not exist" };
@@ -163,12 +149,7 @@ export const updateCategory = createServerFn({ method: "POST" })
       const parent = await db
         .select({ id: schema.categories.id })
         .from(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, data.parentId),
-            eq(schema.categories.user_id, userId),
-          ),
-        )
+        .where(and(eq(schema.categories.id, data.parentId), eq(schema.categories.user_id, userId)))
         .limit(1);
       if (parent.length === 0) {
         return { error: "Parent category does not exist" };
@@ -191,8 +172,7 @@ export const updateCategory = createServerFn({ method: "POST" })
       while (cursor) {
         if (cursor === data.id) {
           return {
-            error:
-              "Cannot set parent: would create a circular category reference",
+            error: "Cannot set parent: would create a circular category reference",
           };
         }
         if (visited.has(cursor)) break;
@@ -208,12 +188,7 @@ export const updateCategory = createServerFn({ method: "POST" })
         parent_id: data.parentId || null,
         color: data.color,
       })
-      .where(
-        and(
-          eq(schema.categories.id, data.id),
-          eq(schema.categories.user_id, userId),
-        ),
-      );
+      .where(and(eq(schema.categories.id, data.id), eq(schema.categories.user_id, userId)));
 
     return { success: true };
   });
@@ -231,10 +206,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
         .select({ id: schema.categories.id })
         .from(schema.categories)
         .where(
-          and(
-            eq(schema.categories.parent_id, parentId),
-            eq(schema.categories.user_id, userId),
-          ),
+          and(eq(schema.categories.parent_id, parentId), eq(schema.categories.user_id, userId)),
         );
       for (const child of children) {
         allDescendantIds.push(child.id);
@@ -306,9 +278,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
       .where(inArray(schema.categorization_rules.category_id, allIdsToDelete));
 
     // Delete all descendant categories first, then the target
-    await db
-      .delete(schema.categories)
-      .where(inArray(schema.categories.id, allIdsToDelete));
+    await db.delete(schema.categories).where(inArray(schema.categories.id, allIdsToDelete));
 
     return { success: true };
   });

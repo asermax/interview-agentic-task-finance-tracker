@@ -33,10 +33,7 @@ const SCAN_RATE_WINDOW_MS = 60_000;
 /** Fraction of the daily spend cap that triggers the operator warning. */
 const SPEND_CAP_WARN_RATIO = 0.8;
 
-export async function recordAiUsage(
-  usage: AiUsageRecord,
-  db: Db = defaultDb,
-): Promise<void> {
+export async function recordAiUsage(usage: AiUsageRecord, db: Db = defaultDb): Promise<void> {
   await db.insert(schema.ai_usage).values({
     id: crypto.randomUUID(),
     user_id: usage.userId,
@@ -56,9 +53,7 @@ export function monthStart(now: Date): Date {
 
 /** First instant of the calendar day containing `now` (UTC). */
 export function dayStart(now: Date): Date {
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
 /** Receipt scans recorded for `userId` in the calendar month of `now`. */
@@ -102,9 +97,7 @@ export async function getDailySpendMicrousd(
 ): Promise<number> {
   const rows = await db
     .select({
-      total: sql<number>`COALESCE(SUM(cost_estimate_microusd), 0)`.mapWith(
-        Number,
-      ),
+      total: sql<number>`COALESCE(SUM(cost_estimate_microusd), 0)`.mapWith(Number),
     })
     .from(schema.ai_usage)
     .where(gte(schema.ai_usage.created_at, dayStart(now)));
@@ -183,10 +176,7 @@ export async function checkSpendCap(
     };
   }
   if (spent >= capMicrousd * SPEND_CAP_WARN_RATIO) {
-    getLogger().warn(
-      { spentMicrousd: spent, capMicrousd },
-      "ai daily spend above 80% of cap",
-    );
+    getLogger().warn({ spentMicrousd: spent, capMicrousd }, "ai daily spend above 80% of cap");
   }
   return { allowed: true };
 }

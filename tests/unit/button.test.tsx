@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button, buttonVariants } from "../../src/components/ui/button";
 
-
 describe("Button component", () => {
   it("renders a button element by default", () => {
     render(<Button>Click me</Button>);
@@ -70,25 +69,41 @@ describe("Button component", () => {
   });
 
   it("renders with icon size", () => {
-    const { container } = render(<Button size="icon" aria-label="Icon">+</Button>);
+    const { container } = render(
+      <Button size="icon" aria-label="Icon">
+        +
+      </Button>,
+    );
     const button = container.querySelector("button");
     expect(button).toHaveAttribute("data-size", "icon");
   });
 
   it("renders with icon-xs size", () => {
-    const { container } = render(<Button size="icon-xs" aria-label="Icon XS">+</Button>);
+    const { container } = render(
+      <Button size="icon-xs" aria-label="Icon XS">
+        +
+      </Button>,
+    );
     const button = container.querySelector("button");
     expect(button).toHaveAttribute("data-size", "icon-xs");
   });
 
   it("renders with icon-sm size", () => {
-    const { container } = render(<Button size="icon-sm" aria-label="Icon SM">+</Button>);
+    const { container } = render(
+      <Button size="icon-sm" aria-label="Icon SM">
+        +
+      </Button>,
+    );
     const button = container.querySelector("button");
     expect(button).toHaveAttribute("data-size", "icon-sm");
   });
 
   it("renders with icon-lg size", () => {
-    const { container } = render(<Button size="icon-lg" aria-label="Icon LG">+</Button>);
+    const { container } = render(
+      <Button size="icon-lg" aria-label="Icon LG">
+        +
+      </Button>,
+    );
     const button = container.querySelector("button");
     expect(button).toHaveAttribute("data-size", "icon-lg");
   });
@@ -106,7 +121,11 @@ describe("Button component", () => {
   });
 
   it("passes through additional props", () => {
-    render(<Button data-testid="my-btn" disabled type="button">Disabled</Button>);
+    render(
+      <Button data-testid="my-btn" disabled type="button">
+        Disabled
+      </Button>,
+    );
     expect(screen.getByTestId("my-btn")).toBeDisabled();
   });
 

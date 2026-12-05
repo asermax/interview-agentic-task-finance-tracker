@@ -6,7 +6,6 @@
 // Seeds the database selected by the environment (DATABASE_URL → Postgres,
 // otherwise the local PGlite instance at ./data/pg).
 
-
 import { seed, seedDefaultRules } from "../src/server/seed.ts";
 
 export { seed, seedDefaultRules };

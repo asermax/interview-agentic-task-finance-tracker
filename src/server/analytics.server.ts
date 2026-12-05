@@ -1,7 +1,6 @@
 import { eq, and, gte, lte, sql, inArray } from "drizzle-orm";
 import { db, schema } from "#/db";
 
-
 // --- Types ---
 
 export interface AnalyticsFilter {
@@ -91,14 +90,19 @@ export async function getDashboardSummaryInternal(
   const totals = await db
     .select({
       // SUM over integers is bigint in Postgres (returned as a string) — map back to number.
-      totalIncome: sql<number>`COALESCE(SUM(CASE WHEN ${schema.transactions.amount_minor} > 0 THEN ${schema.transactions.amount_minor} ELSE 0 END), 0)`.mapWith(Number),
-      totalExpenses: sql<number>`COALESCE(SUM(CASE WHEN ${schema.transactions.amount_minor} < 0 THEN ABS(${schema.transactions.amount_minor}) ELSE 0 END), 0)`.mapWith(Number),
+      totalIncome:
+        sql<number>`COALESCE(SUM(CASE WHEN ${schema.transactions.amount_minor} > 0 THEN ${schema.transactions.amount_minor} ELSE 0 END), 0)`.mapWith(
+          Number,
+        ),
+      totalExpenses:
+        sql<number>`COALESCE(SUM(CASE WHEN ${schema.transactions.amount_minor} < 0 THEN ABS(${schema.transactions.amount_minor}) ELSE 0 END), 0)`.mapWith(
+          Number,
+        ),
     })
     .from(schema.transactions)
     .where(whereClause);
 
-  const { totalIncome, totalExpenses } =
-    totals[0] ?? { totalIncome: 0, totalExpenses: 0 };
+  const { totalIncome, totalExpenses } = totals[0] ?? { totalIncome: 0, totalExpenses: 0 };
 
   // Top spending categories (by absolute expense amount)
   const topCategories = await db
@@ -106,24 +110,14 @@ export async function getDashboardSummaryInternal(
       categoryId: schema.categories.id,
       categoryName: schema.categories.name,
       categoryColor: schema.categories.color,
-      totalSpent: sql<number>`COALESCE(SUM(ABS(${schema.transactions.amount_minor})), 0)`.mapWith(Number),
+      totalSpent: sql<number>`COALESCE(SUM(ABS(${schema.transactions.amount_minor})), 0)`.mapWith(
+        Number,
+      ),
     })
     .from(schema.transactions)
-    .innerJoin(
-      schema.categories,
-      eq(schema.transactions.category_id, schema.categories.id),
-    )
-    .where(
-      and(
-        whereClause,
-        sql`${schema.transactions.amount_minor} < 0`,
-      ),
-    )
-    .groupBy(
-      schema.categories.id,
-      schema.categories.name,
-      schema.categories.color,
-    )
+    .innerJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+    .where(and(whereClause, sql`${schema.transactions.amount_minor} < 0`))
+    .groupBy(schema.categories.id, schema.categories.name, schema.categories.color)
     .orderBy(sql`SUM(ABS(${schema.transactions.amount_minor})) DESC`)
     .limit(5);
 
@@ -185,53 +179,41 @@ export async function getSpendingSankeyInternal(
       categoryParentId: schema.categories.parent_id,
     })
     .from(schema.transactions)
-    .innerJoin(
-      schema.accounts,
-      eq(schema.transactions.account_id, schema.accounts.id),
-    )
-    .leftJoin(
-      schema.categories,
-      eq(schema.transactions.category_id, schema.categories.id),
-    )
-    .where(
-      and(
-        whereClause,
-        sql`${schema.transactions.amount_minor} < 0`,
-      ),
-    );
+    .innerJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+    .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+    .where(and(whereClause, sql`${schema.transactions.amount_minor} < 0`));
 
   // 3. Get receipts for these transactions
   const transactionIds = transactions.map((t) => t.id);
-  const receipts = transactionIds.length > 0
-    ? await db
-        .select({
-          id: schema.receipts.id,
-          transactionId: schema.receipts.transaction_id,
-        })
-        .from(schema.receipts)
-        .where(inArray(schema.receipts.transaction_id, transactionIds))
-    : [];
+  const receipts =
+    transactionIds.length > 0
+      ? await db
+          .select({
+            id: schema.receipts.id,
+            transactionId: schema.receipts.transaction_id,
+          })
+          .from(schema.receipts)
+          .where(inArray(schema.receipts.transaction_id, transactionIds))
+      : [];
 
   // 4. Get receipt items for these receipts
   const receiptIds = receipts.map((r) => r.id);
-  const receiptItems: ReceiptItemRow[] = receiptIds.length > 0
-    ? (await db
-        .select({
-          id: schema.receipt_items.id,
-          receiptId: schema.receipt_items.receipt_id,
-          totalPriceMinor: schema.receipt_items.total_price_minor,
-          categoryId: schema.receipt_items.category_id,
-          itemName: schema.categories.name,
-          itemColor: schema.categories.color,
-          itemParentId: schema.categories.parent_id,
-        })
-        .from(schema.receipt_items)
-        .leftJoin(
-          schema.categories,
-          eq(schema.receipt_items.category_id, schema.categories.id),
-        )
-        .where(inArray(schema.receipt_items.receipt_id, receiptIds))) as ReceiptItemRow[]
-    : [];
+  const receiptItems: ReceiptItemRow[] =
+    receiptIds.length > 0
+      ? ((await db
+          .select({
+            id: schema.receipt_items.id,
+            receiptId: schema.receipt_items.receipt_id,
+            totalPriceMinor: schema.receipt_items.total_price_minor,
+            categoryId: schema.receipt_items.category_id,
+            itemName: schema.categories.name,
+            itemColor: schema.categories.color,
+            itemParentId: schema.categories.parent_id,
+          })
+          .from(schema.receipt_items)
+          .leftJoin(schema.categories, eq(schema.receipt_items.category_id, schema.categories.id))
+          .where(inArray(schema.receipt_items.receipt_id, receiptIds))) as ReceiptItemRow[])
+      : [];
 
   // Build lookup maps
   const receiptByTransaction = new Map<string, (typeof receipts)[0]>();
@@ -248,10 +230,7 @@ export async function getSpendingSankeyInternal(
   }
 
   // Build category info map from all categories referenced
-  const categoryInfo = new Map<
-    string,
-    { name: string; color: string; parentId: string | null }
-  >();
+  const categoryInfo = new Map<string, { name: string; color: string; parentId: string | null }>();
   for (const t of transactions) {
     if (t.categoryId && !categoryInfo.has(t.categoryId)) {
       categoryInfo.set(t.categoryId, {
@@ -333,10 +312,7 @@ export async function getSpendingSankeyInternal(
       if (topCat) {
         // Transaction's category determines the top-level flow
         const accCatKey = `${txn.accountId}|${topCat.id}`;
-        accCatSpending.set(
-          accCatKey,
-          (accCatSpending.get(accCatKey) ?? 0) + absAmount,
-        );
+        accCatSpending.set(accCatKey, (accCatSpending.get(accCatKey) ?? 0) + absAmount);
 
         // Process each receipt item — items provide subcategory breakdown
         for (const item of items) {
@@ -344,27 +320,18 @@ export async function getSpendingSankeyInternal(
           if (item.categoryId) {
             // Use item's category as the subcategory under transaction's top category
             const catSubKey = `${topCat.id}|${item.categoryId}`;
-            catSubSpending.set(
-              catSubKey,
-              (catSubSpending.get(catSubKey) ?? 0) + itemAmount,
-            );
+            catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + itemAmount);
           } else {
             // Uncategorized receipt item → use parent category name as subcategory
             const catSubKey = `${topCat.id}|${topCat.id}`;
-            catSubSpending.set(
-              catSubKey,
-              (catSubSpending.get(catSubKey) ?? 0) + itemAmount,
-            );
+            catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + itemAmount);
           }
         }
 
         // Delta (transaction amount - items sum) → use parent category name as subcategory
         if (delta > 0) {
           const catSubKey = `${topCat.id}|${topCat.id}`;
-          catSubSpending.set(
-            catSubKey,
-            (catSubSpending.get(catSubKey) ?? 0) + delta,
-          );
+          catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + delta);
         }
       } else {
         // No category on transaction — items determine categories
@@ -374,15 +341,9 @@ export async function getSpendingSankeyInternal(
             const itemTopCat = getTopCategory(item.categoryId);
             if (itemTopCat) {
               const accCatKey = `${txn.accountId}|${itemTopCat.id}`;
-              accCatSpending.set(
-                accCatKey,
-                (accCatSpending.get(accCatKey) ?? 0) + itemAmount,
-              );
+              accCatSpending.set(accCatKey, (accCatSpending.get(accCatKey) ?? 0) + itemAmount);
               const catSubKey = `${itemTopCat.id}|${item.categoryId}`;
-              catSubSpending.set(
-                catSubKey,
-                (catSubSpending.get(catSubKey) ?? 0) + itemAmount,
-              );
+              catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + itemAmount);
             }
           }
         }
@@ -393,10 +354,7 @@ export async function getSpendingSankeyInternal(
         const remaining = uncategorizedAmount + Math.max(0, delta);
         if (remaining > 0) {
           const accCatKey = `${txn.accountId}|Other`;
-          accCatSpending.set(
-            accCatKey,
-            (accCatSpending.get(accCatKey) ?? 0) + remaining,
-          );
+          accCatSpending.set(accCatKey, (accCatSpending.get(accCatKey) ?? 0) + remaining);
         }
       }
     } else {
@@ -405,34 +363,22 @@ export async function getSpendingSankeyInternal(
 
       if (topCat) {
         const accCatKey = `${txn.accountId}|${topCat.id}`;
-        accCatSpending.set(
-          accCatKey,
-          (accCatSpending.get(accCatKey) ?? 0) + absAmount,
-        );
+        accCatSpending.set(accCatKey, (accCatSpending.get(accCatKey) ?? 0) + absAmount);
 
         // If transaction is categorized to a subcategory, preserve that detail
         if (txn.categoryId && topCat.id !== txn.categoryId) {
           const catSubKey = `${topCat.id}|${txn.categoryId}`;
-          catSubSpending.set(
-            catSubKey,
-            (catSubSpending.get(catSubKey) ?? 0) + absAmount,
-          );
+          catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + absAmount);
         } else {
           // Transaction's category IS the top category (no subcategory detail)
           // Use the category's own ID as the subcategory node
           const catSubKey = `${topCat.id}|${topCat.id}`;
-          catSubSpending.set(
-            catSubKey,
-            (catSubSpending.get(catSubKey) ?? 0) + absAmount,
-          );
+          catSubSpending.set(catSubKey, (catSubSpending.get(catSubKey) ?? 0) + absAmount);
         }
       } else {
         // No category at all → "Other" top-level (no subcategory link needed)
         const accCatKey = `${txn.accountId}|Other`;
-        accCatSpending.set(
-          accCatKey,
-          (accCatSpending.get(accCatKey) ?? 0) + absAmount,
-        );
+        accCatSpending.set(accCatKey, (accCatSpending.get(accCatKey) ?? 0) + absAmount);
       }
     }
   }
@@ -534,40 +480,26 @@ export async function getSpendingOverTimeInternal(
       categoryId: schema.categories.id,
       categoryName: schema.categories.name,
       categoryColor: schema.categories.color,
-      totalSpent: sql<number>`COALESCE(SUM(ABS(${schema.transactions.amount_minor})), 0)`.mapWith(Number),
+      totalSpent: sql<number>`COALESCE(SUM(ABS(${schema.transactions.amount_minor})), 0)`.mapWith(
+        Number,
+      ),
     })
     .from(schema.transactions)
-    .innerJoin(
-      schema.categories,
-      eq(schema.transactions.category_id, schema.categories.id),
-    )
-    .where(
-      and(
-        whereClause,
-        sql`${schema.transactions.amount_minor} < 0`,
-      ),
-    )
-    .groupBy(
-      monthExpr,
-      schema.categories.id,
-      schema.categories.name,
-      schema.categories.color,
-    )
+    .innerJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+    .where(and(whereClause, sql`${schema.transactions.amount_minor} < 0`))
+    .groupBy(monthExpr, schema.categories.id, schema.categories.name, schema.categories.color)
     .orderBy(monthExpr);
 
   // Monthly income
   const monthlyIncome = await db
     .select({
       month: monthExpr,
-      totalIncome: sql<number>`COALESCE(SUM(${schema.transactions.amount_minor}), 0)`.mapWith(Number),
+      totalIncome: sql<number>`COALESCE(SUM(${schema.transactions.amount_minor}), 0)`.mapWith(
+        Number,
+      ),
     })
     .from(schema.transactions)
-    .where(
-      and(
-        whereClause,
-        sql`${schema.transactions.amount_minor} > 0`,
-      ),
-    )
+    .where(and(whereClause, sql`${schema.transactions.amount_minor} > 0`))
     .groupBy(monthExpr)
     .orderBy(monthExpr);
 
@@ -577,10 +509,7 @@ export async function getSpendingOverTimeInternal(
     {
       month: string;
       income: number;
-      categories: Map<
-        string,
-        { name: string; color: string; amount: number }
-      >;
+      categories: Map<string, { name: string; color: string; amount: number }>;
     }
   >();
 

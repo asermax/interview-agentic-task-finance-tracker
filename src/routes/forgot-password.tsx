@@ -8,7 +8,6 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 
-
 export const Route = createFileRoute("/forgot-password")({
   beforeLoad: async ({ context }) => {
     if (context.user) {
@@ -57,12 +56,8 @@ function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="island-shell rounded-xl p-8">
-          <h1 className="text-2xl font-bold display-title mb-2">
-            {m.forgot_password_title()}
-          </h1>
-          <p className="text-muted-foreground mb-6">
-            {m.forgot_password_desc()}
-          </p>
+          <h1 className="text-2xl font-bold display-title mb-2">{m.forgot_password_title()}</h1>
+          <p className="text-muted-foreground mb-6">{m.forgot_password_desc()}</p>
 
           {sent ? (
             <p role="status" className="text-sm">
@@ -71,10 +66,7 @@ function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label
-                  htmlFor="email"
-                  className="mb-1"
-                >
+                <Label htmlFor="email" className="mb-1">
                   {m.email_label()}
                 </Label>
                 <Input
@@ -93,10 +85,7 @@ function ForgotPasswordPage() {
                 </div>
               )}
 
-              <Button className="w-full"
-                type="submit"
-                disabled={loading || !hydrated}
-              >
+              <Button className="w-full" type="submit" disabled={loading || !hydrated}>
                 {!hydrated
                   ? m.loading()
                   : loading
@@ -107,10 +96,7 @@ function ForgotPasswordPage() {
           )}
 
           <div className="mt-6 pt-4 border-t border-line/50 text-center">
-            <Link
-              to="/login"
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
+            <Link to="/login" className="text-sm text-primary underline-offset-4 hover:underline">
               {m.back_to_login()}
             </Link>
           </div>

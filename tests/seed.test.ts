@@ -19,12 +19,7 @@ describe("category seeding", () => {
     const rows = await db
       .select({ id: schema.categories.id, name: schema.categories.name })
       .from(schema.categories)
-      .where(
-        and(
-          isNull(schema.categories.parent_id),
-          eq(schema.categories.user_id, userId),
-        ),
-      )
+      .where(and(isNull(schema.categories.parent_id), eq(schema.categories.user_id, userId)))
       .orderBy(schema.categories.sort_order);
 
     expect(rows.length).toBe(8);
@@ -70,12 +65,7 @@ describe("category seeding", () => {
         sort_order: schema.categories.sort_order,
       })
       .from(schema.categories)
-      .where(
-        and(
-          isNull(schema.categories.parent_id),
-          eq(schema.categories.user_id, userId),
-        ),
-      )
+      .where(and(isNull(schema.categories.parent_id), eq(schema.categories.user_id, userId)))
       .orderBy(schema.categories.sort_order);
 
     const orders = rows.map((r) => r.sort_order);
@@ -102,9 +92,7 @@ describe("category seeding", () => {
       .orderBy(schema.categories.sort_order);
 
     for (const row of rows) {
-      expect(row.id).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-      );
+      expect(row.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     }
   });
 

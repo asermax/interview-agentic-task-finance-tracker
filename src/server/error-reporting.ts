@@ -29,7 +29,10 @@ export async function initErrorReporting(): Promise<void> {
     defaultIntegrations: false,
   });
   sentry = mod;
-  logger.info({ environment: env.isProduction ? "production" : "development" }, "error reporting enabled");
+  logger.info(
+    { environment: env.isProduction ? "production" : "development" },
+    "error reporting enabled",
+  );
 }
 
 /**

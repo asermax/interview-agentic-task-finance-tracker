@@ -12,7 +12,6 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 
-
 const DELETION_QUERY_KEY = ["deletion-status"] as const;
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -36,8 +35,7 @@ function SettingsPage() {
   });
 
   const requestMutation = useMutation({
-    mutationFn: (data: { password: string }) =>
-      requestAccountDeletionFn({ data }),
+    mutationFn: (data: { password: string }) => requestAccountDeletionFn({ data }),
     onSuccess: (result) => {
       if ("error" in result && result.error) {
         setDeleteError(result.error);
@@ -67,12 +65,8 @@ function SettingsPage() {
     <div className="min-h-screen">
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4">
-          <h1 className="text-xl font-bold display-title">
-            {m.settings_title()}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {m.settings_subtitle()}
-          </p>
+          <h1 className="text-xl font-bold display-title">{m.settings_title()}</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{m.settings_subtitle()}</p>
         </div>
       </header>
 
@@ -87,7 +81,9 @@ function SettingsPage() {
             <Button
               onClick={() => cancelMutation.mutate()}
               disabled={cancelMutation.isPending}
-              variant="outline" size="sm" className="mt-2"
+              variant="outline"
+              size="sm"
+              className="mt-2"
             >
               {m.settings_deletion_cancel()}
             </Button>
@@ -105,9 +101,7 @@ function SettingsPage() {
         {/* Data export */}
         <section className="rounded-lg border border-line bg-card p-5">
           <h2 className="text-sm font-medium">{m.settings_export_title()}</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            {m.settings_export_desc()}
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">{m.settings_export_desc()}</p>
           {/* Plain anchor, not <Link> — the browser must treat this as a
               file download, not a client-side navigation. */}
           <a
@@ -121,9 +115,7 @@ function SettingsPage() {
 
         {/* Account deletion */}
         <section className="rounded-lg border border-destructive/40 bg-card p-5">
-          <h2 className="text-sm font-medium text-destructive">
-            {m.settings_delete_title()}
-          </h2>
+          <h2 className="text-sm font-medium text-destructive">{m.settings_delete_title()}</h2>
           <p className="text-sm text-muted-foreground mt-1">
             {m.settings_delete_desc({ days: graceDays })}
           </p>
@@ -134,7 +126,8 @@ function SettingsPage() {
                 setDeleteError(null);
                 setConfirmOpen(true);
               }}
-              variant="outline" className="mt-3 border-destructive/60 text-destructive hover:bg-destructive/10"
+              variant="outline"
+              className="mt-3 border-destructive/60 text-destructive hover:bg-destructive/10"
             >
               {m.settings_delete_button()}
             </Button>
@@ -149,13 +142,9 @@ function SettingsPage() {
                 requestMutation.mutate({ password });
               }}
             >
-              <p className="text-sm">
-                {m.settings_delete_confirm_desc({ days: graceDays })}
-              </p>
+              <p className="text-sm">{m.settings_delete_confirm_desc({ days: graceDays })}</p>
               <Label className="block text-sm">
-                <span className="text-muted-foreground">
-                  {m.password_label()}
-                </span>
+                <span className="text-muted-foreground">{m.password_label()}</span>
                 <Input
                   type="password"
                   value={password}

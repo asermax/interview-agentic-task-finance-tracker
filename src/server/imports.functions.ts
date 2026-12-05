@@ -6,12 +6,7 @@ import { isEmailVerified, requireUserId } from "#/server/session";
 import { categorizeDescription, isAIVisible } from "#/server/ai";
 import { checkSpendCap } from "#/server/ai-usage.server";
 import { formatMinor, parseAmountToMinor } from "#/lib/money";
-import {
-  MAX_IMPORT_FILE_BYTES,
-  MAX_IMPORT_ROWS,
-  base64LengthLimit,
-} from "#/lib/upload";
-
+import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_ROWS, base64LengthLimit } from "#/lib/upload";
 
 // --- File decoding ---
 
@@ -172,10 +167,7 @@ export function parseCsvRecords(text: string): string[][] {
     records.push(row);
   }
 
-  while (
-    records.length > 0 &&
-    records[records.length - 1].every((c) => c.trim() === "")
-  ) {
+  while (records.length > 0 && records[records.length - 1].every((c) => c.trim() === "")) {
     records.pop();
   }
 
@@ -259,16 +251,11 @@ export interface ResolvedRow {
   errors: string[];
 }
 
-export function resolveRow(
-  row: ParsedRow,
-  mapping: ColumnMapping,
-): ResolvedRow {
+export function resolveRow(row: ParsedRow, mapping: ColumnMapping): ResolvedRow {
   const rawDate = row[mapping.date] ?? "";
   const rawAmount = row[mapping.amount] ?? "";
   const description = row[mapping.description] ?? "";
-  const categoryName = mapping.category
-    ? (row[mapping.category] ?? "").trim() || null
-    : null;
+  const categoryName = mapping.category ? (row[mapping.category] ?? "").trim() || null : null;
 
   const errors: string[] = [];
   const date = normalizeDateTime(rawDate);
@@ -302,8 +289,7 @@ export function cleanPkoDescription(cells: string[]): string {
     if (!t) continue;
     if (t.startsWith("Lokalizacja:")) lokalizacja = t;
     else if (t.startsWith("Tytuł:") || t.startsWith("Tytul:")) tytul = t;
-    else if (t.startsWith("Opis:") || t.startsWith("Opis transakcji:"))
-      opis = t;
+    else if (t.startsWith("Opis:") || t.startsWith("Opis transakcji:")) opis = t;
   }
 
   if (lokalizacja) {
@@ -373,11 +359,7 @@ function parsePkoCsv(text: string): PkoParse {
 // The amount is passed in integer minor units but hashed as the same "12.34"
 // decimal string the float-era `toFixed(2)` produced, so `source_ref` values of
 // previously imported rows keep matching after the minor-units migration.
-export function rowHash(
-  dateTime: string,
-  amountMinor: number,
-  rawDescription: string,
-): string {
+export function rowHash(dateTime: string, amountMinor: number, rawDescription: string): string {
   const input = `${dateTime}|${formatMinor(amountMinor)}|${rawDescription}`;
   // FNV-1a 64-bit
   let hi = 0xcbf2_9ce4;
@@ -416,10 +398,7 @@ export interface RuleRow {
 
 // Walks rules in priority order (lowest first) and returns the first match.
 // Substring matching is case-insensitive on both sides.
-export function matchRule(
-  description: string,
-  rules: RuleRow[],
-): RuleRow | null {
+export function matchRule(description: string, rules: RuleRow[]): RuleRow | null {
   const desc = description.trim();
   const lowerDesc = desc.toLowerCase();
   for (const r of rules) {
@@ -495,12 +474,7 @@ async function annotateDuplicates(
   const account = await db
     .select({ id: schema.accounts.id })
     .from(schema.accounts)
-    .where(
-      and(
-        eq(schema.accounts.id, accountId),
-        eq(schema.accounts.user_id, userId),
-      ),
-    )
+    .where(and(eq(schema.accounts.id, accountId), eq(schema.accounts.user_id, userId)))
     .limit(1);
   if (account.length === 0) return resolved;
 
@@ -528,9 +502,7 @@ async function annotateDuplicates(
     r.date && r.amountMinor !== null
       ? {
           ...r,
-          duplicate: existingRefs.has(
-            rowHash(r.date, r.amountMinor, r.description),
-          ),
+          duplicate: existingRefs.has(rowHash(r.date, r.amountMinor, r.description)),
         }
       : r,
   );
@@ -637,12 +609,7 @@ async function* streamConfirmImport(
   const account = await db
     .select({ id: schema.accounts.id })
     .from(schema.accounts)
-    .where(
-      and(
-        eq(schema.accounts.id, data.accountId),
-        eq(schema.accounts.user_id, userId),
-      ),
-    )
+    .where(and(eq(schema.accounts.id, data.accountId), eq(schema.accounts.user_id, userId)))
     .limit(1);
   if (account.length === 0) {
     throw new Error("Account does not exist");
@@ -798,8 +765,7 @@ async function* streamConfirmImport(
     priority: number;
   }> = [];
 
-  const mismatchedPatterns: Array<{ pattern: string; description: string }> =
-    [];
+  const mismatchedPatterns: Array<{ pattern: string; description: string }> = [];
 
   // Track AI results to avoid redundant calls:
   // description → { categoryId, category_name, pattern, matchType }
@@ -869,20 +835,15 @@ async function* streamConfirmImport(
         await new Promise((r) => setTimeout(r, 100));
       }
 
-      const result = await categorizeDescription(
-        uncategorized.description,
-        aiCategoryList,
-        { userId, kind: "categorize" },
-      );
+      const result = await categorizeDescription(uncategorized.description, aiCategoryList, {
+        userId,
+        kind: "categorize",
+      });
 
       if (result.success) {
-        const matchedCategory = aiCategoryList.find(
-          (c) => c.name === result.category_name,
-        );
+        const matchedCategory = aiCategoryList.find((c) => c.name === result.category_name);
         if (matchedCategory) {
-          const candidate = candidates.find(
-            (c) => c.hash === uncategorized.hash,
-          );
+          const candidate = candidates.find((c) => c.hash === uncategorized.hash);
           if (candidate) {
             candidate.categoryId = matchedCategory.id;
           }
@@ -891,9 +852,7 @@ async function* streamConfirmImport(
 
           // Only create a rule if it doesn't already exist for this user
           const ruleAlreadyExists = existingRules.some(
-            (er) =>
-              er.pattern === pattern.toLowerCase() &&
-              er.category_id === matchedCategory.id,
+            (er) => er.pattern === pattern.toLowerCase() && er.category_id === matchedCategory.id,
           );
 
           if (!ruleAlreadyExists) {
@@ -1005,9 +964,7 @@ async function* streamConfirmImport(
           date: c.date,
           amountMinor: c.amountMinor,
           description: c.description,
-          category: c.categoryId
-            ? (categoryByName.get(c.categoryId) ?? null)
-            : null,
+          category: c.categoryId ? (categoryByName.get(c.categoryId) ?? null) : null,
         },
       };
       continue;
@@ -1138,35 +1095,27 @@ const deleteImportBatchSchema = z.object({
   batchId: z.string().min(1),
 });
 
-export const getImportHistory = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const userId = await requireUserId();
-    const rows = await db
-      .select({
-        id: schema.import_batches.id,
-        filename: schema.import_batches.filename,
-        created_at: schema.import_batches.created_at,
-        account_id: schema.import_batches.account_id,
-        account_name: schema.accounts.name,
-        account_currency: schema.accounts.currency,
-        transaction_count: sql<number>`(
+export const getImportHistory = createServerFn({ method: "GET" }).handler(async () => {
+  const userId = await requireUserId();
+  const rows = await db
+    .select({
+      id: schema.import_batches.id,
+      filename: schema.import_batches.filename,
+      created_at: schema.import_batches.created_at,
+      account_id: schema.import_batches.account_id,
+      account_name: schema.accounts.name,
+      account_currency: schema.accounts.currency,
+      transaction_count: sql<number>`(
           SELECT COUNT(*) FROM ${schema.transactions}
           WHERE ${schema.transactions.import_batch_id} = ${schema.import_batches.id}
         )`.mapWith(Number),
-      })
-      .from(schema.import_batches)
-      .leftJoin(
-        schema.accounts,
-        eq(schema.import_batches.account_id, schema.accounts.id),
-      )
-      .where(eq(schema.import_batches.user_id, userId))
-      .orderBy(
-        desc(schema.import_batches.created_at),
-        desc(schema.import_batches.id),
-      );
-    return rows;
-  },
-);
+    })
+    .from(schema.import_batches)
+    .leftJoin(schema.accounts, eq(schema.import_batches.account_id, schema.accounts.id))
+    .where(eq(schema.import_batches.user_id, userId))
+    .orderBy(desc(schema.import_batches.created_at), desc(schema.import_batches.id));
+  return rows;
+});
 
 export const deleteImportBatch = createServerFn({ method: "POST" })
   .inputValidator(deleteImportBatchSchema)
@@ -1177,10 +1126,7 @@ export const deleteImportBatch = createServerFn({ method: "POST" })
       .select({ id: schema.import_batches.id })
       .from(schema.import_batches)
       .where(
-        and(
-          eq(schema.import_batches.id, data.batchId),
-          eq(schema.import_batches.user_id, userId),
-        ),
+        and(eq(schema.import_batches.id, data.batchId), eq(schema.import_batches.user_id, userId)),
       )
       .limit(1);
     if (batch.length === 0) {
@@ -1208,9 +1154,7 @@ export const deleteImportBatch = createServerFn({ method: "POST" })
         await db
           .delete(schema.receipt_items)
           .where(inArray(schema.receipt_items.receipt_id, receiptIds));
-        await db
-          .delete(schema.receipts)
-          .where(inArray(schema.receipts.id, receiptIds));
+        await db.delete(schema.receipts).where(inArray(schema.receipts.id, receiptIds));
       }
       await db
         .delete(schema.transactions)
@@ -1225,10 +1169,7 @@ export const deleteImportBatch = createServerFn({ method: "POST" })
     await db
       .delete(schema.import_batches)
       .where(
-        and(
-          eq(schema.import_batches.id, data.batchId),
-          eq(schema.import_batches.user_id, userId),
-        ),
+        and(eq(schema.import_batches.id, data.batchId), eq(schema.import_batches.user_id, userId)),
       );
 
     return { success: true, deletedTransactions: transactionIds.length };

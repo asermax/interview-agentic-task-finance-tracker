@@ -2,10 +2,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
@@ -20,9 +18,7 @@ async function importFile(page: Page, fileName: string, accountLabel: string) {
   await page.getByRole("link", { name: "Import" }).click();
   // Wait for upload section to be ready, then upload file
   await expect(page.getByRole("button", { name: "Choose File" })).toBeVisible();
-  await page
-    .locator('input[type="file"][accept=".csv"]')
-    .setInputFiles(fixturePath(fileName));
+  await page.locator('input[type="file"][accept=".csv"]').setInputFiles(fixturePath(fileName));
   // Wait for the mapping step to render after the async server call completes
   await expect(page.getByRole("combobox", { name: "Date" })).toBeVisible();
   // Mapping → Account
@@ -44,9 +40,7 @@ test.describe("Import auto-categorization", () => {
     await page.goto("/dashboard");
   });
 
-  test("default rules categorize matching merchants on import", async ({
-    page,
-  }) => {
+  test("default rules categorize matching merchants on import", async ({ page }) => {
     await createAccount(page, "autocat-main");
     await importFile(page, "autocat-3rows.csv", "autocat-main (PLN)");
 
@@ -58,9 +52,7 @@ test.describe("Import auto-categorization", () => {
 
     await page.getByRole("link", { name: "View transactions" }).click();
     const table = page.getByRole("table");
-    const biedronkaRow = table
-      .getByRole("row")
-      .filter({ hasText: "BIEDRONKA" });
+    const biedronkaRow = table.getByRole("row").filter({ hasText: "BIEDRONKA" });
     await expect(biedronkaRow).toContainText("Groceries");
     const orlenRow = table.getByRole("row").filter({ hasText: "ORLEN" });
     await expect(orlenRow).toContainText("Fuel");
@@ -83,16 +75,12 @@ test.describe("Import auto-categorization", () => {
 
     // The unknown merchant row should not have a Groceries or Fuel category
     // (those are rule-categorized). It gets an AI-assigned category instead.
-    const unknownRow = table
-      .getByRole("row")
-      .filter({ hasText: "Some unknown merchant" });
+    const unknownRow = table.getByRole("row").filter({ hasText: "Some unknown merchant" });
     await expect(unknownRow).not.toContainText("Groceries");
     await expect(unknownRow).not.toContainText("Fuel");
   });
 
-  test("priority order is respected — higher-priority rule wins", async ({
-    page,
-  }) => {
+  test("priority order is respected — higher-priority rule wins", async ({ page }) => {
     await createAccount(page, "autocat-priority-account");
 
     // Wire a higher-priority rule: "Biedronka" → "Snacks & Sweets" with
@@ -110,9 +98,7 @@ test.describe("Import auto-categorization", () => {
 
     await page.getByRole("link", { name: "View transactions" }).click();
     const table = page.getByRole("table");
-    const biedronkaRow = table
-      .getByRole("row")
-      .filter({ hasText: "BIEDRONKA" });
+    const biedronkaRow = table.getByRole("row").filter({ hasText: "BIEDRONKA" });
     await expect(biedronkaRow).toContainText("Snacks & Sweets");
     await expect(biedronkaRow).not.toContainText("Groceries");
   });

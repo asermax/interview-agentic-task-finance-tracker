@@ -10,7 +10,6 @@ import {
   getDashboardSummaryInternal,
 } from "../src/server/analytics.server.ts";
 
-
 describe("analytics server functions", () => {
   const userId = "analytics-test-user";
 
@@ -23,9 +22,7 @@ describe("analytics server functions", () => {
     color: string,
     parentId: string | null = null,
   ) =>
-    db
-      .insert(schema.categories)
-      .values({ id, user_id: userId, name, color, parent_id: parentId });
+    db.insert(schema.categories).values({ id, user_id: userId, name, color, parent_id: parentId });
 
   const insertTransaction = (
     id: string,
@@ -46,9 +43,7 @@ describe("analytics server functions", () => {
     });
 
   const insertReceipt = (id: string, transactionId: string) =>
-    db
-      .insert(schema.receipts)
-      .values({ id, user_id: userId, transaction_id: transactionId });
+    db.insert(schema.receipts).values({ id, user_id: userId, transaction_id: transactionId });
 
   const insertReceiptItem = (
     id: string,
@@ -90,7 +85,14 @@ describe("analytics server functions", () => {
 
     await insertCategory("cat-basic", "Groceries", "#ef4444");
 
-    await insertTransaction("txn-1", "acc-basic", "2025-01-15", -5000, "Grocery store", "cat-basic");
+    await insertTransaction(
+      "txn-1",
+      "acc-basic",
+      "2025-01-15",
+      -5000,
+      "Grocery store",
+      "cat-basic",
+    );
 
     await insertTransaction("txn-2", "acc-basic", "2025-01-20", -3000, "Supermarket", "cat-basic");
 
@@ -108,9 +110,23 @@ describe("analytics server functions", () => {
 
     await insertCategory("cat-summary", "Groceries", "#ef4444");
 
-    await insertTransaction("txn-1", "acc-summary", "2025-01-15", -5000, "Grocery store", "cat-summary");
+    await insertTransaction(
+      "txn-1",
+      "acc-summary",
+      "2025-01-15",
+      -5000,
+      "Grocery store",
+      "cat-summary",
+    );
 
-    await insertTransaction("txn-2", "acc-summary", "2025-01-20", -3000, "Supermarket", "cat-summary");
+    await insertTransaction(
+      "txn-2",
+      "acc-summary",
+      "2025-01-20",
+      -3000,
+      "Supermarket",
+      "cat-summary",
+    );
 
     await insertTransaction("txn-3", "acc-summary", "2025-01-10", 200000, "Salary", null);
 
@@ -129,7 +145,14 @@ describe("analytics server functions", () => {
 
     await insertCategory("cat-groceries", "Groceries", "#4CAF50");
 
-    await insertTransaction("txn-1", "acc-1", "2025-01-15", -5000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-1",
+      "2025-01-15",
+      -5000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertTransaction("txn-2", "acc-1", "2025-01-20", -3000, "Supermarket", "cat-groceries");
 
@@ -147,9 +170,7 @@ describe("analytics server functions", () => {
 
     const findLink = (from: string, to: string) =>
       result.links.find(
-        (l) =>
-          result.nodes[l.source].name === from &&
-          result.nodes[l.target].name === to,
+        (l) => result.nodes[l.source].name === from && result.nodes[l.target].name === to,
       );
     expect(findLink("Main Account", "Groceries")!.value).toBe(8000); // 50 + 30
     // All spending flows to a 3rd-level node named after the category itself
@@ -170,10 +191,24 @@ describe("analytics server functions", () => {
     await insertCategory("cat-transport", "Transport", "#FF9800");
 
     // Transaction 1: 100 PLN categorized to Alcohol (subcategory of Groceries)
-    await insertTransaction("txn-1", "acc-sub", "2025-01-15", -10000, "Bar purchase", "cat-alcohol");
+    await insertTransaction(
+      "txn-1",
+      "acc-sub",
+      "2025-01-15",
+      -10000,
+      "Bar purchase",
+      "cat-alcohol",
+    );
 
     // Transaction 2: 200 PLN categorized to Transport (top-level)
-    await insertTransaction("txn-2", "acc-sub", "2025-01-20", -20000, "Gas station", "cat-transport");
+    await insertTransaction(
+      "txn-2",
+      "acc-sub",
+      "2025-01-20",
+      -20000,
+      "Gas station",
+      "cat-transport",
+    );
 
     const result = await getSpendingSankeyInternal(userId, {});
 
@@ -213,8 +248,7 @@ describe("analytics server functions", () => {
 
     const grocToAlc = result.links.find(
       (l) =>
-        result.nodes[l.source].name === "Groceries" &&
-        result.nodes[l.target].name === "Alcohol",
+        result.nodes[l.source].name === "Groceries" && result.nodes[l.target].name === "Alcohol",
     );
     expect(grocToAlc!.value).toBe(10000);
 
@@ -243,7 +277,14 @@ describe("analytics server functions", () => {
 
     // Transaction 1: 100 PLN at grocery store, categorized to Groceries, WITH receipt
     // Receipt has 2 items: Alcohol (40) + Vegetables (60) = 100
-    await insertTransaction("txn-1", "acc-receipt", "2025-01-15", -10000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-receipt",
+      "2025-01-15",
+      -10000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertReceipt("rcpt-1", "txn-1");
 
@@ -252,7 +293,14 @@ describe("analytics server functions", () => {
     await insertReceiptItem("ri-2", "rcpt-1", "Carrots", 6000, "cat-vegetables");
 
     // Transaction 2: 30 PLN at convenience store, categorized to Groceries, NO receipt
-    await insertTransaction("txn-2", "acc-receipt", "2025-01-20", -3000, "Convenience store", "cat-groceries");
+    await insertTransaction(
+      "txn-2",
+      "acc-receipt",
+      "2025-01-20",
+      -3000,
+      "Convenience store",
+      "cat-groceries",
+    );
 
     const result = await getSpendingSankeyInternal(userId, {});
 
@@ -277,9 +325,7 @@ describe("analytics server functions", () => {
 
     const findLink = (from: string, to: string) =>
       result.links.find(
-        (l) =>
-          result.nodes[l.source].name === from &&
-          result.nodes[l.target].name === to,
+        (l) => result.nodes[l.source].name === from && result.nodes[l.target].name === to,
       );
 
     expect(findLink("Wallet", "Groceries")!.value).toBe(13000);
@@ -305,14 +351,28 @@ describe("analytics server functions", () => {
     await insertCategory("cat-groceries", "Groceries", "#4CAF50");
 
     // Transaction 1: 50 PLN with receipt, but receipt item has NO category
-    await insertTransaction("txn-1", "acc-uncat", "2025-01-15", -5000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-uncat",
+      "2025-01-15",
+      -5000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertReceipt("rcpt-1", "txn-1");
 
     await insertReceiptItem("ri-1", "rcpt-1", "Milk", 5000, null); // No category on receipt item
 
     // Transaction 2: 25 PLN, NO receipt
-    await insertTransaction("txn-2", "acc-uncat", "2025-01-20", -2500, "Supermarket", "cat-groceries");
+    await insertTransaction(
+      "txn-2",
+      "acc-uncat",
+      "2025-01-20",
+      -2500,
+      "Supermarket",
+      "cat-groceries",
+    );
 
     const result = await getSpendingSankeyInternal(userId, {});
 
@@ -331,9 +391,7 @@ describe("analytics server functions", () => {
 
     const findLink = (from: string, to: string) =>
       result.links.find(
-        (l) =>
-          result.nodes[l.source].name === from &&
-          result.nodes[l.target].name === to,
+        (l) => result.nodes[l.source].name === from && result.nodes[l.target].name === to,
       );
     expect(findLink("Savings", "Groceries")!.value).toBe(7500);
 
@@ -443,7 +501,14 @@ describe("analytics server functions", () => {
 
     // Transaction: 90 PLN with receipt
     // Receipt items: Alcohol (30), Dairy (20), Uncategorized (40)
-    await insertTransaction("txn-1", "acc-partial", "2025-01-15", -9000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-partial",
+      "2025-01-15",
+      -9000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertReceipt("rcpt-1", "txn-1");
 
@@ -494,7 +559,14 @@ describe("analytics server functions", () => {
     await insertCategory("cat-alcohol", "Alcohol", "#AB47BC", "cat-groceries");
 
     // Transaction: 100 PLN, but receipt items only sum to 80 (e.g., loyalty discount)
-    await insertTransaction("txn-1", "acc-mismatch", "2025-01-15", -10000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-mismatch",
+      "2025-01-15",
+      -10000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertReceipt("rcpt-1", "txn-1");
 
@@ -543,7 +615,14 @@ describe("analytics server functions", () => {
 
     // Transaction 1: -100, categorized to Groceries, WITH receipt
     // Receipt items: Alcohol (-50) + Vegetables (-50) = -100
-    await insertTransaction("txn-1", "acc-mixed", "2025-01-15", -10000, "Grocery store", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-mixed",
+      "2025-01-15",
+      -10000,
+      "Grocery store",
+      "cat-groceries",
+    );
 
     await insertReceipt("rcpt-1", "txn-1");
 
@@ -574,9 +653,7 @@ describe("analytics server functions", () => {
 
     const findLink = (from: string, to: string) =>
       result.links.find(
-        (l) =>
-          result.nodes[l.source].name === from &&
-          result.nodes[l.target].name === to,
+        (l) => result.nodes[l.source].name === from && result.nodes[l.target].name === to,
       );
 
     expect(findLink("Main Account", "Groceries")!.value).toBe(12000);
@@ -592,10 +669,24 @@ describe("analytics server functions", () => {
     await insertCategory("cat-groceries", "Groceries", "#4CAF50");
 
     // January transaction
-    await insertTransaction("txn-1", "acc-filter", "2025-01-15", -5000, "Jan grocery", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-filter",
+      "2025-01-15",
+      -5000,
+      "Jan grocery",
+      "cat-groceries",
+    );
 
     // February transaction
-    await insertTransaction("txn-2", "acc-filter", "2025-02-15", -8000, "Feb grocery", "cat-groceries");
+    await insertTransaction(
+      "txn-2",
+      "acc-filter",
+      "2025-02-15",
+      -8000,
+      "Feb grocery",
+      "cat-groceries",
+    );
 
     // Filter to January only
     const result = await getSpendingSankeyInternal(userId, {
@@ -617,9 +708,23 @@ describe("analytics server functions", () => {
 
     await insertCategory("cat-groceries", "Groceries", "#4CAF50");
 
-    await insertTransaction("txn-1", "acc-1", "2025-01-15", -5000, "Checking purchase", "cat-groceries");
+    await insertTransaction(
+      "txn-1",
+      "acc-1",
+      "2025-01-15",
+      -5000,
+      "Checking purchase",
+      "cat-groceries",
+    );
 
-    await insertTransaction("txn-2", "acc-2", "2025-01-20", -8000, "Savings purchase", "cat-groceries");
+    await insertTransaction(
+      "txn-2",
+      "acc-2",
+      "2025-01-20",
+      -8000,
+      "Savings purchase",
+      "cat-groceries",
+    );
 
     // Filter to Checking only
     const result = await getSpendingSankeyInternal(userId, { accountId: "acc-1" });
@@ -633,9 +738,7 @@ describe("analytics server functions", () => {
 
     const findLink = (from: string, to: string) =>
       result.links.find(
-        (l) =>
-          result.nodes[l.source].name === from &&
-          result.nodes[l.target].name === to,
+        (l) => result.nodes[l.source].name === from && result.nodes[l.target].name === to,
       );
     expect(findLink("Checking", "Groceries")!.value).toBe(5000);
 

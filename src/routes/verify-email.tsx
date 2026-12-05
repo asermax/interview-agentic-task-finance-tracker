@@ -31,23 +31,17 @@ function VerifyEmailPage() {
     doVerify({ data: { token } })
       .then((r) =>
         setResult(
-          r && "error" in r && r.error
-            ? { success: false, error: r.error }
-            : { success: true },
+          r && "error" in r && r.error ? { success: false, error: r.error } : { success: true },
         ),
       )
-      .catch(() =>
-        setResult({ success: false, error: m.verify_email_checking() }),
-      );
+      .catch(() => setResult({ success: false, error: m.verify_email_checking() }));
   }, [doVerify, token]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="island-shell rounded-xl p-8">
-          <h1 className="text-2xl font-bold display-title mb-4">
-            {m.verify_email_title()}
-          </h1>
+          <h1 className="text-2xl font-bold display-title mb-4">{m.verify_email_title()}</h1>
 
           {result === null ? (
             <p className="text-muted-foreground">{m.verify_email_checking()}</p>
@@ -68,10 +62,7 @@ function VerifyEmailPage() {
               <p role="alert" className="text-destructive text-sm mb-6">
                 {result.error}
               </p>
-              <Link
-                to="/login"
-                className="text-sm text-primary underline-offset-4 hover:underline"
-              >
+              <Link to="/login" className="text-sm text-primary underline-offset-4 hover:underline">
                 {m.back_to_login()}
               </Link>
             </>

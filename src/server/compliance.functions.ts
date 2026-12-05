@@ -9,11 +9,7 @@ import { env } from "#/server/env";
 import { getLogger } from "#/server/logger";
 import { checkRateLimit } from "#/server/rate-limit";
 import { resolveSessionUser } from "#/server/session";
-import {
-  DELETION_GRACE_DAYS,
-  deletionEffectiveAt,
-} from "#/server/compliance.server";
-
+import { DELETION_GRACE_DAYS, deletionEffectiveAt } from "#/server/compliance.server";
 
 // A handful of attempts per window — password-confirmed, so this only
 // throttles guessing. Relaxed in TEST_MODE like the auth limits.
@@ -25,26 +21,22 @@ const DELETE_ATTEMPT_LIMIT = {
 function deletionStatus(requestedAt: Date | null) {
   return {
     requestedAt: requestedAt?.toISOString() ?? null,
-    effectiveAt: requestedAt
-      ? deletionEffectiveAt(requestedAt).toISOString()
-      : null,
+    effectiveAt: requestedAt ? deletionEffectiveAt(requestedAt).toISOString() : null,
     graceDays: DELETION_GRACE_DAYS,
   };
 }
 
 /** Deletion state for the settings page (pending banner + cancel button). */
-export const getDeletionStatus = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const user = await resolveSessionUser();
-    if (!user) throw new Response("Unauthorized", { status: 401 });
-    const [row] = await db
-      .select({ deletion_requested_at: schema.users.deletion_requested_at })
-      .from(schema.users)
-      .where(eq(schema.users.id, user.id))
-      .limit(1);
-    return deletionStatus(row?.deletion_requested_at ?? null);
-  },
-);
+export const getDeletionStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const user = await resolveSessionUser();
+  if (!user) throw new Response("Unauthorized", { status: 401 });
+  const [row] = await db
+    .select({ deletion_requested_at: schema.users.deletion_requested_at })
+    .from(schema.users)
+    .where(eq(schema.users.id, user.id))
+    .limit(1);
+  return deletionStatus(row?.deletion_requested_at ?? null);
+});
 
 /**
  * Start the deletion grace period. Requires the current password so a
@@ -103,27 +95,25 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
   });
 
 /** Cancel a pending deletion — a no-op when none is pending. */
-export const cancelAccountDeletion = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const user = await resolveSessionUser();
-    if (!user) throw new Response("Unauthorized", { status: 401 });
+export const cancelAccountDeletion = createServerFn({ method: "POST" }).handler(async () => {
+  const user = await resolveSessionUser();
+  if (!user) throw new Response("Unauthorized", { status: 401 });
 
-    await db
-      .update(schema.users)
-      .set({ deletion_requested_at: null })
-      .where(eq(schema.users.id, user.id));
+  await db
+    .update(schema.users)
+    .set({ deletion_requested_at: null })
+    .where(eq(schema.users.id, user.id));
 
-    if (user.email) {
-      void sendEmail({
-        to: user.email,
-        subject: m.email_deletion_canceled_subject(),
-        text: m.email_deletion_canceled_body(),
-      }).catch((error) =>
-        getLogger().error({ err: error }, "failed to send deletion-canceled notice"),
-      );
-    }
+  if (user.email) {
+    void sendEmail({
+      to: user.email,
+      subject: m.email_deletion_canceled_subject(),
+      text: m.email_deletion_canceled_body(),
+    }).catch((error) =>
+      getLogger().error({ err: error }, "failed to send deletion-canceled notice"),
+    );
+  }
 
-    getLogger().info("account deletion canceled");
-    return { success: true, ...deletionStatus(null) };
-  },
-);
+  getLogger().info("account deletion canceled");
+  return { success: true, ...deletionStatus(null) };
+});

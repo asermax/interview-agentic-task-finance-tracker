@@ -4,7 +4,6 @@ import "@testing-library/jest-dom/vitest";
 import { Input } from "../../src/components/ui/input";
 import { Label } from "../../src/components/ui/label";
 
-
 describe("Input component", () => {
   it("renders an input element", () => {
     render(<Input data-testid="test-input" />);
@@ -88,4 +87,3 @@ describe("Label component", () => {
     expect(screen.getByTestId("my-label")).toBeInTheDocument();
   });
 });
-

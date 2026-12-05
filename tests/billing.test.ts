@@ -12,10 +12,7 @@ import {
   processStripeEvent,
   type StripeEvent,
 } from "../src/server/billing.server.ts";
-import {
-  checkScanAllowed,
-  getMonthlyUsageSummary,
-} from "../src/server/ai-usage.server.ts";
+import { checkScanAllowed, getMonthlyUsageSummary } from "../src/server/ai-usage.server.ts";
 import {
   encodeStripeParams,
   signStripePayload,

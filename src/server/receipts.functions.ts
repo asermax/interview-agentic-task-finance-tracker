@@ -4,10 +4,7 @@ import { z } from "zod";
 import { db, schema } from "#/db";
 import { isEmailVerified, requireUserId } from "#/server/session";
 import { extractReceiptItems, type ReceiptExtraction } from "#/server/ai";
-import {
-  checkScanAllowed,
-  getMonthlyUsageSummary,
-} from "#/server/ai-usage.server";
+import { checkScanAllowed, getMonthlyUsageSummary } from "#/server/ai-usage.server";
 import { decimalToMinor, formatMinor } from "#/lib/money";
 import {
   MAX_RECEIPT_IMAGES,
@@ -17,7 +14,6 @@ import {
   validateReceiptImage,
 } from "#/lib/upload";
 import { storage, receiptImageKey } from "#/server/storage";
-
 
 // --- Helpers ---
 
@@ -217,12 +213,7 @@ export const deleteReceipt = createServerFn({ method: "POST" })
         image_path: schema.receipts.image_path,
       })
       .from(schema.receipts)
-      .where(
-        and(
-          eq(schema.receipts.id, data.receiptId),
-          eq(schema.receipts.user_id, userId),
-        ),
-      )
+      .where(and(eq(schema.receipts.id, data.receiptId), eq(schema.receipts.user_id, userId)))
       .limit(1);
 
     if (receiptInfo.length === 0) {
@@ -232,9 +223,7 @@ export const deleteReceipt = createServerFn({ method: "POST" })
     const receipt = receiptInfo[0];
 
     // Delete receipt items
-    await db
-      .delete(schema.receipt_items)
-      .where(eq(schema.receipt_items.receipt_id, receipt.id));
+    await db.delete(schema.receipt_items).where(eq(schema.receipt_items.receipt_id, receipt.id));
 
     // Delete image object
     if (receipt.image_path) {
@@ -248,7 +237,6 @@ export const deleteReceipt = createServerFn({ method: "POST" })
   });
 
 // ── Phase 2: Edit, Match & Save ──────────────────────────────────────────────
-
 
 export const updateReceiptItems = createServerFn({ method: "POST" })
   .inputValidator(
@@ -277,12 +265,7 @@ export const updateReceiptItems = createServerFn({ method: "POST" })
         transaction_id: schema.receipts.transaction_id,
       })
       .from(schema.receipts)
-      .where(
-        and(
-          eq(schema.receipts.id, data.receiptId),
-          eq(schema.receipts.user_id, userId),
-        ),
-      )
+      .where(and(eq(schema.receipts.id, data.receiptId), eq(schema.receipts.user_id, userId)))
       .limit(1);
 
     if (receiptInfo.length === 0) {
@@ -328,10 +311,7 @@ export const updateReceiptItems = createServerFn({ method: "POST" })
     }
 
     // Compute sum (integer minor units)
-    const totalMinor = insertedItems.reduce(
-      (sum, item) => sum + item.total_price_minor,
-      0,
-    );
+    const totalMinor = insertedItems.reduce((sum, item) => sum + item.total_price_minor, 0);
 
     return {
       success: true,
@@ -370,12 +350,7 @@ export const saveReceiptAndLink = createServerFn({ method: "POST" })
     const account = await db
       .select({ id: schema.accounts.id })
       .from(schema.accounts)
-      .where(
-        and(
-          eq(schema.accounts.id, data.accountId),
-          eq(schema.accounts.user_id, userId),
-        ),
-      )
+      .where(and(eq(schema.accounts.id, data.accountId), eq(schema.accounts.user_id, userId)))
       .limit(1);
 
     if (account.length === 0) {
@@ -484,14 +459,8 @@ export const saveReceiptAndLink = createServerFn({ method: "POST" })
           category_color: schema.categories.color,
         })
         .from(schema.transactions)
-        .leftJoin(
-          schema.accounts,
-          eq(schema.transactions.account_id, schema.accounts.id),
-        )
-        .leftJoin(
-          schema.categories,
-          eq(schema.transactions.category_id, schema.categories.id),
-        )
+        .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+        .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
         .where(
           and(
             eq(schema.transactions.id, data.existingTransactionId),
@@ -551,14 +520,8 @@ export const saveReceiptAndLink = createServerFn({ method: "POST" })
           category_color: schema.categories.color,
         })
         .from(schema.transactions)
-        .leftJoin(
-          schema.accounts,
-          eq(schema.transactions.account_id, schema.accounts.id),
-        )
-        .leftJoin(
-          schema.categories,
-          eq(schema.transactions.category_id, schema.categories.id),
-        )
+        .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+        .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
         .where(eq(schema.transactions.id, txnId))
         .limit(1);
 
@@ -605,28 +568,15 @@ export const suggestTransactionForReceipt = createServerFn({ method: "GET" })
         category_color: schema.categories.color,
       })
       .from(schema.transactions)
-      .leftJoin(
-        schema.accounts,
-        eq(schema.transactions.account_id, schema.accounts.id),
-      )
-      .leftJoin(
-        schema.categories,
-        eq(schema.transactions.category_id, schema.categories.id),
-      )
-      .where(
-        and(
-          eq(schema.transactions.user_id, userId),
-          eq(schema.transactions.date, data.date),
-        ),
-      );
+      .leftJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
+      .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
+      .where(and(eq(schema.transactions.user_id, userId), eq(schema.transactions.date, data.date)));
     if (sameDayTxns.length === 0) {
       return { success: true, suggestion: null };
     }
 
     // Find exact match first
-    const exactMatch = sameDayTxns.find(
-      (t) => t.amount_minor === data.amountMinor,
-    );
+    const exactMatch = sameDayTxns.find((t) => t.amount_minor === data.amountMinor);
     if (exactMatch) {
       return { success: true, suggestion: exactMatch };
     }
@@ -673,12 +623,7 @@ export const rescanReceipt = createServerFn({ method: "POST" })
         image_path: schema.receipts.image_path,
       })
       .from(schema.receipts)
-      .where(
-        and(
-          eq(schema.receipts.id, data.receiptId),
-          eq(schema.receipts.user_id, userId),
-        ),
-      )
+      .where(and(eq(schema.receipts.id, data.receiptId), eq(schema.receipts.user_id, userId)))
       .limit(1);
 
     if (receiptInfo.length === 0) {
@@ -730,7 +675,6 @@ export const rescanReceipt = createServerFn({ method: "POST" })
   });
 
 // ── Phase 4: Receipt Viewer ──────────────────────────────────────────────────
-
 
 /**
  * Fetch a receipt with its items and metadata for a given transaction.
@@ -799,12 +743,17 @@ export const getReceiptWithItems = createServerFn({ method: "GET" })
 
     // Fetch category info for items
     const categoryIds = [...new Set(items.map((i) => i.category_id).filter(Boolean))] as string[];
-    const categories = categoryIds.length > 0
-      ? await db
-          .select({ id: schema.categories.id, name: schema.categories.name, color: schema.categories.color })
-          .from(schema.categories)
-          .where(inArray(schema.categories.id, categoryIds))
-      : [];
+    const categories =
+      categoryIds.length > 0
+        ? await db
+            .select({
+              id: schema.categories.id,
+              name: schema.categories.name,
+              color: schema.categories.color,
+            })
+            .from(schema.categories)
+            .where(inArray(schema.categories.id, categoryIds))
+        : [];
 
     const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
@@ -821,8 +770,7 @@ export const getReceiptWithItems = createServerFn({ method: "GET" })
         );
         storeName = parsed.store_name || "";
         receiptDate = parsed.date || "";
-        receiptTotalMinor =
-          parsed.total_minor ?? decimalToMinor(parsed.total ?? 0);
+        receiptTotalMinor = parsed.total_minor ?? decimalToMinor(parsed.total ?? 0);
       } catch {
         // Ignore parse errors
       }
@@ -838,8 +786,10 @@ export const getReceiptWithItems = createServerFn({ method: "GET" })
       metadata: { storeName, date: receiptDate, totalMinor: receiptTotalMinor },
       items: items.map((item) => ({
         ...item,
-        category_name: item.category_id ? categoryMap.get(item.category_id)?.name ?? null : null,
-        category_color: item.category_id ? categoryMap.get(item.category_id)?.color ?? null : null,
+        category_name: item.category_id ? (categoryMap.get(item.category_id)?.name ?? null) : null,
+        category_color: item.category_id
+          ? (categoryMap.get(item.category_id)?.color ?? null)
+          : null,
       })),
     };
   });
@@ -866,12 +816,7 @@ export const getReceiptImage = createServerFn({ method: "GET" })
         image_path: schema.receipts.image_path,
       })
       .from(schema.receipts)
-      .where(
-        and(
-          eq(schema.receipts.id, data.receiptId),
-          eq(schema.receipts.user_id, userId),
-        ),
-      )
+      .where(and(eq(schema.receipts.id, data.receiptId), eq(schema.receipts.user_id, userId)))
       .limit(1);
 
     if (receiptInfo.length === 0) {
@@ -908,12 +853,10 @@ export const getReceiptImage = createServerFn({ method: "GET" })
   });
 
 // Backs the "scans used this month" display on the scan page.
-export const getAiUsage = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const userId = await requireUserId();
-    return await getMonthlyUsageSummary(userId);
-  },
-);
+export const getAiUsage = createServerFn({ method: "GET" }).handler(async () => {
+  const userId = await requireUserId();
+  return await getMonthlyUsageSummary(userId);
+});
 
 export type ScanResult =
   | { success: true; data: ReceiptExtraction; imagePaths: string[] }

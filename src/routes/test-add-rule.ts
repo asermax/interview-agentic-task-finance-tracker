@@ -45,10 +45,7 @@ export const Route = createFileRoute("/test-add-rule")({
           )
           .limit(1);
         if (cats.length === 0) {
-          return new Response(
-            `Category "${body.categoryName}" not found`,
-            { status: 404 },
-          );
+          return new Response(`Category "${body.categoryName}" not found`, { status: 404 });
         }
 
         const id = crypto.randomUUID();

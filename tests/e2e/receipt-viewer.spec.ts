@@ -3,8 +3,7 @@ import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "images", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "images", name);
 
 async function scanAndSaveReceipt(page: Page) {
   // Navigate to scan receipt page
@@ -37,9 +36,7 @@ test.describe("Receipt Viewer", () => {
 
     // Navigate to transactions list
     await page.goto("/transactions");
-    await expect(
-      page.getByRole("heading", { name: "Transactions", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Transactions", exact: true })).toBeVisible();
 
     // Should see receipt icon on the row
     const receiptIcon = page.getByTestId("view-receipt");
@@ -49,9 +46,7 @@ test.describe("Receipt Viewer", () => {
   test("does not show receipt indicator for plain transaction", async ({ page }) => {
     // Navigate to transactions list
     await page.goto("/transactions");
-    await expect(
-      page.getByRole("heading", { name: "Transactions", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Transactions", exact: true })).toBeVisible();
 
     // No receipt icons should be visible (no receipts created)
     const receiptIcons = page.getByTestId("view-receipt");
@@ -64,9 +59,7 @@ test.describe("Receipt Viewer", () => {
 
     // Navigate to transactions list
     await page.goto("/transactions");
-    await expect(
-      page.getByRole("heading", { name: "Transactions", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Transactions", exact: true })).toBeVisible();
 
     // Click receipt icon
     await page.getByTestId("view-receipt").click();
@@ -113,16 +106,11 @@ test.describe("Receipt Viewer", () => {
     await page.getByTestId("view-receipt").click();
 
     // Click back button (in banner/header)
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Back to transactions" })
-      .click();
+    await page.getByRole("banner").getByRole("link", { name: "Back to transactions" }).click();
 
     // Should return to transactions
     await expect(page).toHaveURL("/transactions");
-    await expect(
-      page.getByRole("heading", { name: "Transactions", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Transactions", exact: true })).toBeVisible();
   });
 
   test("shows empty state for transaction without receipt", async ({ page }) => {

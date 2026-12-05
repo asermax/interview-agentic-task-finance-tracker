@@ -1,6 +1,5 @@
 import { test, expect } from "./fixtures";
 
-
 test.describe("Security headers & CSRF", () => {
   test("responses carry the standard security headers", async ({ page }) => {
     const response = await page.goto("/login");
@@ -11,14 +10,10 @@ test.describe("Security headers & CSRF", () => {
     expect(headers["referrer-policy"]).toBe("same-origin");
     expect(headers["content-security-policy"]).toContain("default-src 'self'");
     // App still renders under the CSP.
-    await expect(
-      page.getByRole("heading", { name: /sign in/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
   });
 
-  test("cross-site POST requests are rejected with 403", async ({
-    request,
-  }) => {
+  test("cross-site POST requests are rejected with 403", async ({ request }) => {
     const crossSite = await request.post("/", {
       headers: { origin: "https://evil.example" },
     });
@@ -30,10 +25,7 @@ test.describe("Security headers & CSRF", () => {
     expect(secFetch.status()).toBe(403);
   });
 
-  test("same-origin POST requests are not blocked", async ({
-    request,
-    baseURL,
-  }) => {
+  test("same-origin POST requests are not blocked", async ({ request, baseURL }) => {
     const sameOrigin = await request.post("/", {
       headers: { origin: baseURL! },
     });

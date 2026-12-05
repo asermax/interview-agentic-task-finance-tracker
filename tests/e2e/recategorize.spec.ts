@@ -2,10 +2,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function seededUser(page: Page) {
   const res = await page.request.post("/test-create-user?seed=defaults");
@@ -18,9 +16,7 @@ async function seededUser(page: Page) {
 
 async function gotoCategorization(page: Page) {
   await page.getByRole("link", { name: "Categorization" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Categorization Rules" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Categorization Rules" })).toBeVisible();
 }
 
 async function importWithInlineAccount(page: Page, fileName: string) {
@@ -29,12 +25,8 @@ async function importWithInlineAccount(page: Page, fileName: string) {
   await expect(page.getByRole("combobox", { name: "Date" })).toBeVisible();
   await page.getByTestId("continue-to-account").click();
   // Use inline account creation
-  await page
-    .getByRole("combobox", { name: "Account" })
-    .selectOption("__new__");
-  await expect(
-    page.getByRole("heading", { name: "New Account" }),
-  ).toBeVisible();
+  await page.getByRole("combobox", { name: "Account" }).selectOption("__new__");
+  await expect(page.getByRole("heading", { name: "New Account" })).toBeVisible();
   await page.getByLabel("Account Name").fill("Test Account");
   await page.getByRole("button", { name: "Create Account" }).click();
   await page.getByTestId("continue-to-preview").click();
@@ -64,9 +56,7 @@ test.describe("Re-categorize Transactions", () => {
     await expect(page.getByTestId("recategorize-result")).toBeVisible();
   });
 
-  test("re-categorize overwrite all re-applies rules", async ({
-    page,
-  }) => {
+  test("re-categorize overwrite all re-applies rules", async ({ page }) => {
     await importWithInlineAccount(page, "autocat-3rows.csv");
 
     // Go to categorization and run re-categorize with overwrite all
@@ -80,9 +70,7 @@ test.describe("Re-categorize Transactions", () => {
     await expect(page.getByTestId("recategorize-result")).toBeVisible();
   });
 
-  test("re-categorize without AI shows modal without AI toggle", async ({
-    page,
-  }) => {
+  test("re-categorize without AI shows modal without AI toggle", async ({ page }) => {
     await importWithInlineAccount(page, "autocat-3rows.csv");
 
     // Go to categorization
@@ -100,9 +88,7 @@ test.describe("Re-categorize Transactions", () => {
     await expect(page.getByTestId("recategorize-result")).toBeVisible();
   });
 
-  test("re-categorize shows zero when no transactions match", async ({
-    page,
-  }) => {
+  test("re-categorize shows zero when no transactions match", async ({ page }) => {
     // With seeded defaults, all transactions should have categories via rules.
     // Don't import anything - just go to categorization.
     await gotoCategorization(page);
@@ -117,8 +103,6 @@ test.describe("Re-categorize Transactions", () => {
 
     // Result banner should show 0 updated
     await expect(page.getByTestId("recategorize-result")).toBeVisible();
-    await expect(page.getByTestId("recategorize-result")).toContainText(
-      /0 transaction/i,
-    );
+    await expect(page.getByTestId("recategorize-result")).toContainText(/0 transaction/i);
   });
 });

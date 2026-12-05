@@ -5,7 +5,6 @@ import { db, schema } from "#/db";
 import { checkAccountLimit } from "#/server/billing.server";
 import { requireUserId } from "#/server/session";
 
-
 const currencyRegex = /^[A-Z]{3}$/;
 
 const createAccountSchema = z.object({
@@ -31,26 +30,24 @@ const deleteAccountSchema = z.object({
   id: z.string(),
 });
 
-export const getAccounts = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const userId = await requireUserId();
-    const accounts = await db
-      .select({
-        id: schema.accounts.id,
-        name: schema.accounts.name,
-        bank: schema.accounts.bank,
-        currency: schema.accounts.currency,
-        created_at: schema.accounts.created_at,
-        transactionCount: sql<number>`(
+export const getAccounts = createServerFn({ method: "GET" }).handler(async () => {
+  const userId = await requireUserId();
+  const accounts = await db
+    .select({
+      id: schema.accounts.id,
+      name: schema.accounts.name,
+      bank: schema.accounts.bank,
+      currency: schema.accounts.currency,
+      created_at: schema.accounts.created_at,
+      transactionCount: sql<number>`(
           SELECT COUNT(*) FROM ${schema.transactions} WHERE ${schema.transactions.account_id} = ${schema.accounts.id}
         )`.mapWith(Number),
-      })
-      .from(schema.accounts)
-      .where(eq(schema.accounts.user_id, userId))
-      .orderBy(asc(schema.accounts.name));
-    return accounts;
-  },
-);
+    })
+    .from(schema.accounts)
+    .where(eq(schema.accounts.user_id, userId))
+    .orderBy(asc(schema.accounts.name));
+  return accounts;
+});
 
 export const createAccount = createServerFn({ method: "POST" })
   .inputValidator(createAccountSchema)
@@ -90,12 +87,7 @@ export const updateAccount = createServerFn({ method: "POST" })
         bank: data.bank || null,
         currency: data.currency || "PLN",
       })
-      .where(
-        and(
-          eq(schema.accounts.id, data.id),
-          eq(schema.accounts.user_id, userId),
-        ),
-      );
+      .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)));
 
     return { success: true };
   });
@@ -109,10 +101,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
       .select({ count: count() })
       .from(schema.transactions)
       .where(
-        and(
-          eq(schema.transactions.account_id, data.id),
-          eq(schema.transactions.user_id, userId),
-        ),
+        and(eq(schema.transactions.account_id, data.id), eq(schema.transactions.user_id, userId)),
       );
     const countVal = transactionCount[0]?.count ?? 0;
 
@@ -125,11 +114,6 @@ export const deleteAccount = createServerFn({ method: "POST" })
 
     await db
       .delete(schema.accounts)
-      .where(
-        and(
-          eq(schema.accounts.id, data.id),
-          eq(schema.accounts.user_id, userId),
-        ),
-      );
+      .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)));
     return { success: true };
   });

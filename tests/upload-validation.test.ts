@@ -18,9 +18,7 @@ function withMagic(magic: number[], length = 32): Uint8Array {
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const JPEG_MAGIC = [0xff, 0xd8, 0xff, 0xe0];
 // "RIFF" + 4 size bytes + "WEBP"
-const WEBP_MAGIC = [
-  0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
-];
+const WEBP_MAGIC = [0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50];
 
 describe("upload validation", () => {
   it("sniffImageExt accepts JPEG, PNG, and WebP magic bytes", () => {
@@ -35,9 +33,7 @@ describe("upload validation", () => {
     // PDF
     expect(sniffImageExt(withMagic([0x25, 0x50, 0x44, 0x46]))).toBeNull();
     // Plain text / CSV
-    expect(
-      sniffImageExt(new TextEncoder().encode("date,amount,description\n")),
-    ).toBeNull();
+    expect(sniffImageExt(new TextEncoder().encode("date,amount,description\n"))).toBeNull();
     // RIFF container that is NOT WebP (e.g. WAVE audio)
     const wave = withMagic([
       0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45,
@@ -95,13 +91,20 @@ describe("metadata stripping", () => {
     ];
     const exifPayload = [...ascii("Exif"), 0x00, 0x00, 0xde, 0xad, 0xbe, 0xef];
     const jpeg = new Uint8Array([
-      0xff, 0xd8, // SOI
+      0xff,
+      0xd8, // SOI
       ...seg(0xe0, [...ascii("JFIF"), 0x00]), // APP0 — kept
       ...seg(0xe1, exifPayload), // APP1 EXIF — stripped
       ...seg(0xfe, ascii("a comment")), // COM — stripped
-      0xff, 0xda, 0x00, 0x02, // SOS
-      0x11, 0x22, 0x33, // entropy data
-      0xff, 0xd9, // EOI
+      0xff,
+      0xda,
+      0x00,
+      0x02, // SOS
+      0x11,
+      0x22,
+      0x33, // entropy data
+      0xff,
+      0xd9, // EOI
     ]);
 
     const stripped = stripImageMetadata(jpeg, "jpg");
@@ -110,9 +113,7 @@ describe("metadata stripping", () => {
     expect(bytesContain(stripped, ascii("Exif"))).toBe(false);
     expect(bytesContain(stripped, ascii("a comment"))).toBe(false);
     // Everything from SOS on survives byte-for-byte.
-    expect(bytesContain(stripped, [0xff, 0xda, 0x00, 0x02, 0x11, 0x22, 0x33])).toBe(
-      true,
-    );
+    expect(bytesContain(stripped, [0xff, 0xda, 0x00, 0x02, 0x11, 0x22, 0x33])).toBe(true);
   });
 
   it("strips PNG eXIf and text chunks but keeps IHDR/IDAT/IEND", () => {
@@ -123,11 +124,24 @@ describe("metadata stripping", () => {
       data.length & 0xff,
       ...ascii(type),
       ...data,
-      0, 0, 0, 0, // crc (not validated by the stripper)
+      0,
+      0,
+      0,
+      0, // crc (not validated by the stripper)
     ];
     const png = new Uint8Array([
-      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-      ...chunk("IHDR", Array.from({ length: 13 }, () => 1)),
+      0x89,
+      0x50,
+      0x4e,
+      0x47,
+      0x0d,
+      0x0a,
+      0x1a,
+      0x0a,
+      ...chunk(
+        "IHDR",
+        Array.from({ length: 13 }, () => 1),
+      ),
       ...chunk("tEXt", ascii("Author\0secret")),
       ...chunk("eXIf", [0xde, 0xad]),
       ...chunk("IDAT", [1, 2, 3, 4]),
@@ -183,14 +197,15 @@ describe("metadata stripping", () => {
     // VP8X flags byte no longer advertises EXIF/XMP.
     const vp8xIndex = stripped.findIndex(
       (_, i) =>
-        stripped[i] === 0x56 && stripped[i + 1] === 0x50 &&
-        stripped[i + 2] === 0x38 && stripped[i + 3] === 0x58,
+        stripped[i] === 0x56 &&
+        stripped[i + 1] === 0x50 &&
+        stripped[i + 2] === 0x38 &&
+        stripped[i + 3] === 0x58,
     );
     expect(stripped[vp8xIndex + 8] & 0x0c).toBe(0);
 
     // RIFF size matches the surviving payload.
-    const riffSize =
-      stripped[4] | (stripped[5] << 8) | (stripped[6] << 16) | (stripped[7] << 24);
+    const riffSize = stripped[4] | (stripped[5] << 8) | (stripped[6] << 16) | (stripped[7] << 24);
     expect(riffSize).toBe(stripped.length - 8);
   });
 });

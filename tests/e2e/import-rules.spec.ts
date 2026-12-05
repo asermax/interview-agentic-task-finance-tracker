@@ -2,10 +2,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect, type Page } from "./fixtures";
 
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const fixturePath = (name: string) =>
-  path.join(__dirname, "fixtures", "csv", name);
+const fixturePath = (name: string) => path.join(__dirname, "fixtures", "csv", name);
 
 async function seededUser(page: Page) {
   const res = await page.request.post("/test-create-user?seed=defaults");
@@ -21,9 +19,7 @@ async function createAccount(page: Page, name: string) {
   await page.getByRole("button", { name: "Add Account" }).click();
   await page.getByLabel("Account Name").fill(name);
   await page.getByRole("button", { name: "Create Account" }).click();
-  await expect(
-    page.getByRole("heading", { name: "New Account" }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { name: "New Account" })).toBeHidden();
 }
 
 async function importFile(page: Page, fileName: string, accountLabel: string) {
@@ -41,21 +37,13 @@ async function importFile(page: Page, fileName: string, accountLabel: string) {
 
 async function gotoCategorization(page: Page) {
   await page.getByRole("link", { name: "Categorization" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Categorization Rules" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Categorization Rules" })).toBeVisible();
 }
 
-async function createRule(
-  page: Page,
-  pattern: string,
-  categoryName: string,
-) {
+async function createRule(page: Page, pattern: string, categoryName: string) {
   await page.getByTestId("add-rule").click();
   await page.getByTestId("rule-pattern").fill(pattern);
-  await page
-    .getByRole("combobox", { name: "Category" })
-    .selectOption({ label: categoryName });
+  await page.getByRole("combobox", { name: "Category" }).selectOption({ label: categoryName });
   await page.getByTestId("rule-save").click();
 }
 
@@ -65,9 +53,7 @@ test.describe("Categorization rule management", () => {
     await page.goto("/dashboard");
   });
 
-  test("creating a rule applies it to existing uncategorized transactions", async ({
-    page,
-  }) => {
+  test("creating a rule applies it to existing uncategorized transactions", async ({ page }) => {
     // Import a CSV with an unmatched description so we have an uncategorized
     // transaction to apply a fresh rule against.
     await createAccount(page, "Main");
@@ -91,8 +77,11 @@ test.describe("Categorization rule management", () => {
       () => {
         const form = document.querySelector('[data-testid="rule-form"]');
         const dialog = document.querySelector('[data-testid="impact-confirm"]');
-        return !form || form.classList.contains('hidden')
-          || (dialog && !dialog.classList.contains('hidden'));
+        return (
+          !form ||
+          form.classList.contains("hidden") ||
+          (dialog && !dialog.classList.contains("hidden"))
+        );
       },
       { timeout: 10000 },
     );
@@ -127,24 +116,21 @@ test.describe("Categorization rule management", () => {
     await page.getByTestId("rule-save").click();
 
     await expect(page.getByTestId("impact-confirm")).toBeVisible();
-    await expect(page.getByTestId("impact-confirm")).toContainText(/0 uncategorized and 1 already-categorized/);
+    await expect(page.getByTestId("impact-confirm")).toContainText(
+      /0 uncategorized and 1 already-categorized/,
+    );
 
     // Choosing "only uncategorized" leaves the BIEDRONKA row's category alone.
     await page.getByTestId("impact-only-uncat").click();
     await expect(page.getByTestId("impact-confirm")).toBeHidden();
 
     await page.goto("/transactions");
-    const biedronkaRow = page
-      .getByRole("table")
-      .getByRole("row")
-      .filter({ hasText: "BIEDRONKA" });
+    const biedronkaRow = page.getByRole("table").getByRole("row").filter({ hasText: "BIEDRONKA" });
     await expect(biedronkaRow).toContainText("Groceries");
     await expect(biedronkaRow).not.toContainText("Snacks & Sweets");
   });
 
-  test("reordering rules changes which one wins on a fresh import", async ({
-    page,
-  }) => {
+  test("reordering rules changes which one wins on a fresh import", async ({ page }) => {
     await createAccount(page, "Main");
 
     // Add a competing rule for Biedronka → Snacks & Sweets at priority 100
@@ -156,8 +142,11 @@ test.describe("Categorization rule management", () => {
       () => {
         const form = document.querySelector('[data-testid="rule-form"]');
         const dialog = document.querySelector('[data-testid="impact-confirm"]');
-        return !form || form.classList.contains('hidden')
-          || (dialog && !dialog.classList.contains('hidden'));
+        return (
+          !form ||
+          form.classList.contains("hidden") ||
+          (dialog && !dialog.classList.contains("hidden"))
+        );
       },
       { timeout: 10000 },
     );
@@ -182,37 +171,26 @@ test.describe("Categorization rule management", () => {
     const snacksIndex = async () => {
       const ids = await page
         .getByTestId("rule-row")
-        .evaluateAll((nodes) =>
-          nodes.map((n) => n.textContent ?? ""),
-        );
-      return ids.findIndex(
-        (t) => t.includes("Snacks & Sweets") && t.includes("Biedronka"),
-      );
+        .evaluateAll((nodes) => nodes.map((n) => n.textContent ?? ""));
+      return ids.findIndex((t) => t.includes("Snacks & Sweets") && t.includes("Biedronka"));
     };
     for (let i = 0; i < 30; i++) {
       const before = await snacksIndex();
       if (before <= 0) break;
       await snacksRow.getByTestId("rule-move-up").click();
-      await expect
-        .poll(snacksIndex, { timeout: 5000 })
-        .toBeLessThan(before);
+      await expect.poll(snacksIndex, { timeout: 5000 }).toBeLessThan(before);
     }
 
     // Import a Biedronka-only CSV. The reordered rule should win.
     await importFile(page, "autocat-biedronka.csv", "Main (PLN)");
 
     await page.goto("/transactions");
-    const biedronkaRow = page
-      .getByRole("table")
-      .getByRole("row")
-      .filter({ hasText: "BIEDRONKA" });
+    const biedronkaRow = page.getByRole("table").getByRole("row").filter({ hasText: "BIEDRONKA" });
     await expect(biedronkaRow).toContainText("Snacks & Sweets");
     await expect(biedronkaRow).not.toContainText("Groceries");
   });
 
-  test("deleting a rule does not retroactively recategorize", async ({
-    page,
-  }) => {
+  test("deleting a rule does not retroactively recategorize", async ({ page }) => {
     await createAccount(page, "Main");
     await importFile(page, "autocat-3rows.csv", "Main (PLN)");
 
@@ -222,7 +200,9 @@ test.describe("Categorization rule management", () => {
     while (true) {
       const targets = page
         .getByTestId("rule-row")
-        .filter({ has: page.locator('[data-field="pattern"]', { hasText: /^(BIEDRONKA|Biedronka)$/ }) });
+        .filter({
+          has: page.locator('[data-field="pattern"]', { hasText: /^(BIEDRONKA|Biedronka)$/ }),
+        });
       const count = await targets.count();
       if (count === 0) break;
       await targets.first().getByTestId("delete-rule").click();
@@ -232,10 +212,7 @@ test.describe("Categorization rule management", () => {
 
     // The previously-imported BIEDRONKA row keeps its Groceries category.
     await page.goto("/transactions");
-    const biedronkaRow = page
-      .getByRole("table")
-      .getByRole("row")
-      .filter({ hasText: "BIEDRONKA" });
+    const biedronkaRow = page.getByRole("table").getByRole("row").filter({ hasText: "BIEDRONKA" });
     await expect(biedronkaRow).toContainText("Groceries");
   });
 });

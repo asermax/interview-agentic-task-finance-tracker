@@ -1,6 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
 
-
 async function createAccount(page: Page, name: string) {
   await page.getByRole("link", { name: "Accounts" }).click();
   await page.getByRole("button", { name: "Add Account" }).click();
@@ -17,9 +16,7 @@ async function createCategory(page: Page, name: string) {
   await page.getByRole("button", { name: "Add Category" }).click();
   await page.getByRole("textbox", { name: /Name/i }).fill(name);
   await page.getByRole("button", { name: "Create Category" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Create Category" }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Create Category" })).toBeHidden();
 }
 
 async function uploadAndImport(
@@ -32,13 +29,11 @@ async function uploadAndImport(
 
   // File input is sr-only (visually hidden), so we set files directly on the
   // input element rather than clicking the "Choose File" label.
-  await page
-    .locator('input[type="file"][accept=".csv"]')
-    .setInputFiles({
-      name: fileName,
-      mimeType: "text/csv",
-      buffer: Buffer.from(csvContent),
-    });
+  await page.locator('input[type="file"][accept=".csv"]').setInputFiles({
+    name: fileName,
+    mimeType: "text/csv",
+    buffer: Buffer.from(csvContent),
+  });
 
   // Wait for the mapping step to render after the async server call completes
   await expect(page.getByRole("combobox", { name: "Date" })).toBeVisible();
@@ -72,10 +67,7 @@ test.describe("AI Fallback Categorization", () => {
     await page.getByRole("link", { name: "View transactions" }).click();
     await page.waitForURL("/transactions");
 
-    const row = page
-      .getByRole("table")
-      .getByRole("row")
-      .filter({ hasText: "NETFLIX" });
+    const row = page.getByRole("table").getByRole("row").filter({ hasText: "NETFLIX" });
     await expect(row).toBeVisible();
     await expect(row).toContainText("Entertainment");
   });
@@ -102,9 +94,7 @@ test.describe("AI Fallback Categorization", () => {
     await expect(aiRule.getByText("AI", { exact: true })).toBeVisible();
   });
 
-  test("Subsequent identical rows match the new rule, not the AI", async ({
-    page,
-  }) => {
+  test("Subsequent identical rows match the new rule, not the AI", async ({ page }) => {
     await createAccount(page, "ai-rule-reuse-account");
     await createCategory(page, "Entertainment");
     await createCategory(page, "Cafe");

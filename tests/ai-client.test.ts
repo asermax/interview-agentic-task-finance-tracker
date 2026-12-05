@@ -62,9 +62,7 @@ describe("ai client (callAI)", () => {
     // Keyless llama.cpp: no Authorization header is sent.
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://llm.test/v1/chat/completions");
-    expect(
-      (init.headers as Record<string, string>).Authorization,
-    ).toBeUndefined();
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
 
     const rows = await db.select().from(schema.ai_usage);
     expect(rows).toHaveLength(1);
@@ -82,9 +80,7 @@ describe("ai client (callAI)", () => {
   it("retries once on malformed JSON and sums tokens into a single usage row", async () => {
     fetchMock
       .mockResolvedValueOnce(aiResponse("not json at all"))
-      .mockResolvedValueOnce(
-        aiResponse('{"category_name":"Cafe"}', { in: 20, out: 8 }),
-      );
+      .mockResolvedValueOnce(aiResponse('{"category_name":"Cafe"}', { in: 20, out: 8 }));
 
     const result = await categorizeDescription("COSTA", categories, meta);
     expect(result.success).toBe(true);

@@ -5,14 +5,10 @@ import { useState, useMemo } from "react";
 import { m } from "#/paraglide/messages";
 import { Select, SelectItem } from "#/components/ui/select";
 import { formatMinor } from "#/lib/money";
-import {
-  getDashboardSummary,
-  getSpendingSankey,
-} from "#/server/analytics.functions";
+import { getDashboardSummary, getSpendingSankey } from "#/server/analytics.functions";
 import { getAccounts } from "#/server/accounts.functions";
 import { Sankey, Tooltip, ResponsiveContainer, useChartWidth, Layer, Rectangle } from "recharts";
 import { format } from "date-fns";
-
 
 export const Route = createFileRoute("/_authed/dashboard")({
   component: Dashboard,
@@ -69,15 +65,11 @@ function SummaryCard({
   };
 
   return (
-    <div
-      className={`rounded-xl border p-4 ${bgMap[accent]} transition-colors`}
-    >
+    <div className={`rounded-xl border p-4 ${bgMap[accent]} transition-colors`}>
       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
         {title}
       </p>
-      <p className={`text-2xl font-bold tabular-nums ${colorMap[accent]}`}>
-        {value}
-      </p>
+      <p className={`text-2xl font-bold tabular-nums ${colorMap[accent]}`}>{value}</p>
     </div>
   );
 }
@@ -100,9 +92,7 @@ function PeriodSelector({
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm font-medium text-muted-foreground">
-        {m.analytics_period()}:
-      </label>
+      <label className="text-sm font-medium text-muted-foreground">{m.analytics_period()}:</label>
       <div className="flex gap-1">
         {presets.map((preset) => (
           <button
@@ -135,9 +125,7 @@ function AccountFilter({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm font-medium text-muted-foreground">
-        {m.account_filter()}:
-      </label>
+      <label className="text-sm font-medium text-muted-foreground">{m.account_filter()}:</label>
       <Select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -167,9 +155,7 @@ function SpendingSankeyChart({
     return (
       <div className="flex flex-col items-center justify-center h-80 text-center">
         <p className="text-sm text-muted-foreground">{m.analytics_no_data()}</p>
-        <p className="text-xs text-muted-foreground mt-1">
-          {m.analytics_no_data_desc()}
-        </p>
+        <p className="text-xs text-muted-foreground mt-1">{m.analytics_no_data_desc()}</p>
       </div>
     );
   }
@@ -352,16 +338,10 @@ function Dashboard() {
       {/* Header */}
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4">
-          <h1 className="text-xl font-bold display-title mb-3">
-            {m.dashboard_heading()}
-          </h1>
+          <h1 className="text-xl font-bold display-title mb-3">{m.dashboard_heading()}</h1>
           <div className="flex flex-wrap items-center gap-4">
             <PeriodSelector value={period} onChange={setPeriod} />
-            <AccountFilter
-              accounts={accounts}
-              value={accountId}
-              onChange={setAccountId}
-            />
+            <AccountFilter accounts={accounts} value={accountId} onChange={setAccountId} />
           </div>
         </div>
       </header>
@@ -372,9 +352,7 @@ function Dashboard() {
           <div className="flex items-center justify-center py-24">
             <div className="flex flex-col items-center gap-3">
               <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-muted-foreground">
-                {m.loading()}
-              </span>
+              <span className="text-sm text-muted-foreground">{m.loading()}</span>
             </div>
           </div>
         ) : (
@@ -402,9 +380,7 @@ function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Sankey Chart */}
               <div className="lg:col-span-2 island-shell rounded-xl p-4">
-                <h2 className="text-sm font-semibold mb-1">
-                  {m.analytics_spending_sankey()}
-                </h2>
+                <h2 className="text-sm font-semibold mb-1">{m.analytics_spending_sankey()}</h2>
                 <p className="text-xs text-muted-foreground mb-4">
                   {m.analytics_spending_sankey_desc()}
                 </p>

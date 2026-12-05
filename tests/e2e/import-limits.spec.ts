@@ -1,12 +1,9 @@
 import { test, expect } from "./fixtures";
 
-
 test.describe("Import upload limits", () => {
   test.beforeEach(async ({ page, signedInUser: _signedInUser }) => {
     await page.goto("/import");
-    await expect(
-      page.getByRole("heading", { name: "Import", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Import", exact: true })).toBeVisible();
   });
 
   test("rejects a CSV with too many rows", async ({ page }) => {

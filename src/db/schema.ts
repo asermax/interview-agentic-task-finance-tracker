@@ -11,19 +11,10 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-export const auth_token_type = pgEnum("auth_token_type", [
-  "verify_email",
-  "password_reset",
-]);
-export const rule_match_type = pgEnum("rule_match_type", [
-  "substring",
-  "exact",
-]);
+export const auth_token_type = pgEnum("auth_token_type", ["verify_email", "password_reset"]);
+export const rule_match_type = pgEnum("rule_match_type", ["substring", "exact"]);
 export const rule_source = pgEnum("rule_source", ["user", "ai"]);
-export const ai_usage_kind = pgEnum("ai_usage_kind", [
-  "receipt_scan",
-  "categorize",
-]);
+export const ai_usage_kind = pgEnum("ai_usage_kind", ["receipt_scan", "categorize"]);
 export const subscription_plan = pgEnum("subscription_plan", ["free", "pro"]);
 
 export const users = pgTable("users", {
@@ -47,8 +38,7 @@ export const users = pgTable("users", {
     withTimezone: true,
     mode: "date",
   }),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 // Single-use, time-limited tokens for email verification and password reset.
@@ -66,8 +56,7 @@ export const auth_tokens = pgTable("auth_tokens", {
     mode: "date",
   }).notNull(),
   used_at: timestamp("used_at", { withTimezone: true, mode: "date" }),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 export const sessions = pgTable("sessions", {
@@ -89,8 +78,7 @@ export const accounts = pgTable("accounts", {
   name: text("name").notNull(),
   bank: text("bank"),
   currency: text("currency").default("PLN"),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 export const categories = pgTable("categories", {
@@ -102,8 +90,7 @@ export const categories = pgTable("categories", {
   parent_id: text("parent_id"),
   color: text("color").default("#6b7280"),
   sort_order: integer("sort_order").default(0),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 export const import_batches = pgTable("import_batches", {
@@ -116,8 +103,7 @@ export const import_batches = pgTable("import_batches", {
     .references(() => accounts.id),
   filename: text("filename").notNull(),
   row_count: integer("row_count").notNull().default(0),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 export const transactions = pgTable(
@@ -140,8 +126,7 @@ export const transactions = pgTable(
     source: text("source").default("manual"),
     source_ref: text("source_ref"),
     import_batch_id: text("import_batch_id").references(() => import_batches.id),
-    created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-      .defaultNow(),
+    created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
   },
   (t) => [
     // Hot paths: dashboard aggregations and the transactions list filter by
@@ -163,8 +148,7 @@ export const receipts = pgTable("receipts", {
   // storage driver — not a filesystem path.
   image_path: text("image_path"),
   ai_raw_response: text("ai_raw_response"),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });
 
 export const receipt_items = pgTable(
@@ -180,8 +164,7 @@ export const receipt_items = pgTable(
     unit_price_minor: integer("unit_price_minor"),
     total_price_minor: integer("total_price_minor").notNull(),
     category_id: text("category_id").references(() => categories.id),
-    created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-      .defaultNow(),
+    created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
   },
   (t) => [index("receipt_items_receipt_idx").on(t.receipt_id)],
 );
@@ -200,12 +183,9 @@ export const categorization_rules = pgTable(
       .references(() => categories.id),
     priority: integer("priority").notNull().default(100),
     source: rule_source("source").notNull().default("user"),
-    created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-      .defaultNow(),
+    created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
   },
-  (t) => [
-    index("categorization_rules_user_priority_idx").on(t.user_id, t.priority),
-  ],
+  (t) => [index("categorization_rules_user_priority_idx").on(t.user_id, t.priority)],
 );
 
 // One row per AI call (including fake-mode and failed calls) — the raw input
@@ -257,12 +237,8 @@ export const subscriptions = pgTable("subscriptions", {
     withTimezone: true,
     mode: "date",
   }),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .notNull()
-    .defaultNow(),
-  updated_at: timestamp("updated_at", { withTimezone: true, mode: "date" })
-    .notNull()
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updated_at: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
 // Processed Stripe webhook event ids — the idempotency ledger. Inserting the
@@ -271,14 +247,11 @@ export const subscriptions = pgTable("subscriptions", {
 export const stripe_events = pgTable("stripe_events", {
   id: text("id").primaryKey(),
   type: text("type").notNull(),
-  created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .notNull()
-    .defaultNow(),
+  created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
 export const todos = pgTable("todos", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
-    .defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).defaultNow(),
 });

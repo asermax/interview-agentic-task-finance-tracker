@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cn } from "../../src/lib/utils";
 
-
 describe("cn utility", () => {
   it("merges class names using clsx and tailwind-merge", () => {
     expect(cn("px-2", "py-3")).toBe("px-2 py-3");
@@ -30,9 +29,9 @@ describe("cn utility", () => {
   });
 
   it("handles mixed inputs — strings, arrays, and objects", () => {
-    expect(
-      cn("base", ["conditional"], { "bg-blue-500": true, "bg-red-500": false }),
-    ).toBe("base conditional bg-blue-500");
+    expect(cn("base", ["conditional"], { "bg-blue-500": true, "bg-red-500": false })).toBe(
+      "base conditional bg-blue-500",
+    );
   });
 
   it("handles empty inputs gracefully", () => {
@@ -41,9 +40,7 @@ describe("cn utility", () => {
   });
 
   it("preserves non-conflicting classes", () => {
-    expect(cn("flex", "items-center", "justify-between")).toBe(
-      "flex items-center justify-between",
-    );
+    expect(cn("flex", "items-center", "justify-between")).toBe("flex items-center justify-between");
   });
 
   it("handles tailwind merge groups correctly", () => {
@@ -60,8 +57,6 @@ describe("cn utility", () => {
   });
 
   it("handles responsive variants", () => {
-    expect(cn("text-sm", "md:text-base", "lg:text-lg")).toBe(
-      "text-sm md:text-base lg:text-lg",
-    );
+    expect(cn("text-sm", "md:text-base", "lg:text-lg")).toBe("text-sm md:text-base lg:text-lg");
   });
 });
