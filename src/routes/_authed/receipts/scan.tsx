@@ -221,7 +221,7 @@ function ReceiptScanPage() {
 
       const ext = file.name.split(".").pop()?.toLowerCase() || "";
       if (!ALLOWED_EXTENSIONS.has(ext)) {
-        setError("Unsupported format. Allowed: JPG, JPEG, PNG, WebP");
+        setError(m.scan_unsupported_format());
         return;
       }
 
@@ -285,11 +285,10 @@ function ReceiptScanPage() {
           );
           setEditedParentCategory(parentMatch ? parentMatch.id : "");
         } else {
-          setError("Unknown error");
+          setError(m.scan_unknown_error());
         }
       } catch (err) {
-        const message =
-          err instanceof Error && err.message ? err.message : "Failed to process image";
+        const message = err instanceof Error && err.message ? err.message : m.scan_process_failed();
         setError(message);
       } finally {
         setUploading(false);
@@ -426,10 +425,10 @@ function ReceiptScanPage() {
         setSaved(true);
         queryClient.invalidateQueries({ queryKey: ["transactions"] });
       } else {
-        setSavingError("Unknown error during save");
+        setSavingError(m.scan_save_unknown_error());
       }
     } catch (err) {
-      const message = err instanceof Error && err.message ? err.message : "Failed to save receipt";
+      const message = err instanceof Error && err.message ? err.message : m.scan_save_failed();
       setSavingError(message);
     } finally {
       setSaving(false);
@@ -497,7 +496,7 @@ function ReceiptScanPage() {
               />
               {m.scan_choose_file()}
             </label>
-            <p className="text-xs text-muted-foreground mt-3">JPG, JPEG, PNG, WebP — max 20MB</p>
+            <p className="text-xs text-muted-foreground mt-3">{m.scan_file_hint()}</p>
             {aiUsageQuery.data && (
               <p className="text-xs text-muted-foreground mt-1" data-testid="scan-usage">
                 {m.scan_usage_this_month({
@@ -546,8 +545,8 @@ function ReceiptScanPage() {
         {/* Saved confirmation */}
         {saved && (
           <div className="mt-8 p-4 rounded-md bg-emerald-500/10 text-emerald-600 text-sm">
-            <p className="font-semibold mb-1">Receipt saved successfully!</p>
-            <p>Transaction created with {items.length} item(s).</p>
+            <p className="font-semibold mb-1">{m.scan_saved_title()}</p>
+            <p>{m.scan_saved_items({ n: items.length })}</p>
           </div>
         )}
 
@@ -561,7 +560,7 @@ function ReceiptScanPage() {
                 {previewUrls.length > 0 && (
                   <img
                     src={previewUrls[0]}
-                    alt="Receipt preview"
+                    alt={m.scan_preview_alt()}
                     className="w-full rounded-lg max-h-[500px] object-contain bg-muted/30"
                   />
                 )}
@@ -609,7 +608,7 @@ function ReceiptScanPage() {
                       className="h-auto w-full mt-0.5 px-2 py-1 border-line/50 rounded shadow-none"
                       data-testid="receipt-total-input"
                     />{" "}
-                    PLN
+                    {m.currency_code()}
                   </div>
                   {topCategories.length > 0 && (
                     <div>
@@ -705,7 +704,7 @@ function ReceiptScanPage() {
                                   onClick={() => deleteItem(idx)}
                                   className="text-destructive hover:text-destructive/80 transition-colors"
                                   data-testid={`delete-item-${idx}`}
-                                  title="Delete item"
+                                  title={m.scan_delete_item()}
                                 >
                                   ✕
                                 </button>
@@ -736,11 +735,15 @@ function ReceiptScanPage() {
                       data-testid="running-total-bar"
                     >
                       <span>
-                        {m.scan_items()} total: {formatCurrency(itemsTotal)} PLN vs{" "}
-                        {m.scan_receipt_total()}: {formatCurrency(editedTotal)} PLN
+                        {m.receipt_running_total({
+                          itemsTotal: formatCurrency(itemsTotal),
+                          receiptTotal: formatCurrency(editedTotal),
+                        })}
                       </span>
                       {deltaExceedsThreshold && (
-                        <span className="ml-2">(delta: {formatCurrency(delta)} PLN)</span>
+                        <span className="ml-2">
+                          {m.receipt_total_delta({ delta: formatCurrency(delta) })}
+                        </span>
                       )}
                     </div>
                   </>
@@ -786,7 +789,9 @@ function ReceiptScanPage() {
                       </p>
                       <p>
                         <span className="text-muted-foreground">{m.amount_label()}: </span>
-                        {formatCurrency(transactionSuggestion.amount_minor)} PLN
+                        {m.amount_in_currency({
+                          amount: formatCurrency(transactionSuggestion.amount_minor),
+                        })}
                       </p>
                       {transactionSuggestion.description && (
                         <p>

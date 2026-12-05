@@ -111,7 +111,7 @@ function AccountForm({
               onChange={(e) => setName(e.target.value)}
               maxLength={128}
               autoFocus
-              placeholder="e.g. Main Checking"
+              placeholder={m.account_name_placeholder()}
             />
           </div>
 
@@ -126,7 +126,7 @@ function AccountForm({
               value={bank}
               onChange={(e) => setBank(e.target.value)}
               maxLength={128}
-              placeholder="e.g. Bank of America"
+              placeholder={m.bank_name_placeholder()}
             />
           </div>
 
@@ -142,11 +142,9 @@ function AccountForm({
               onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))}
               maxLength={3}
               className="w-20 font-mono"
-              placeholder="PLN"
+              placeholder={m.currency_placeholder()}
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              3-letter ISO currency code (e.g. PLN, USD, EUR)
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">{m.currency_hint()}</p>
           </div>
 
           {/* Error */}
@@ -386,10 +384,8 @@ function AccountsPage() {
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold display-title">Accounts</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Manage your bank accounts and financial institutions.
-            </p>
+            <h1 className="text-xl font-bold display-title">{m.accounts_heading()}</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">{m.accounts_subtitle()}</p>
           </div>
           <Button onClick={handleAdd}>
             <svg

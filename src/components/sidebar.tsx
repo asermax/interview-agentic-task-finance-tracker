@@ -239,7 +239,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           flex flex-col
         `}
         role="navigation"
-        aria-label="Main navigation"
+        aria-label={m.main_navigation()}
       >
         {/* Sidebar header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-sidebar-border shrink-0">

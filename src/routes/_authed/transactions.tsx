@@ -346,7 +346,7 @@ function FilterBar({
           </Label>
           <Select
             id="filter-category"
-            aria-label="Category"
+            aria-label={m.category_filter()}
             value={filters.categoryId}
             onChange={handleChange("categoryId")}
             className="h-8 w-40 px-2"
@@ -398,7 +398,7 @@ function FilterBar({
         {/* Search */}
         <div className="flex-1 min-w-[150px]">
           <Label htmlFor="filter-search" className="block text-xs text-muted-foreground mb-0.5">
-            Search
+            {m.filter_search_label()}
           </Label>
           <Input
             id="filter-search"
@@ -413,7 +413,7 @@ function FilterBar({
         {/* Receipt filter */}
         <div>
           <Label htmlFor="filter-receipt" className="block text-xs text-muted-foreground mb-0.5">
-            Receipt
+            {m.filter_receipt_label()}
           </Label>
           <Select
             id="filter-receipt"
@@ -427,9 +427,9 @@ function FilterBar({
             }}
             className="h-8 w-28 px-2"
           >
-            <SelectItem value="">All</SelectItem>
-            <SelectItem value="yes">Has receipt</SelectItem>
-            <SelectItem value="no">No receipt</SelectItem>
+            <SelectItem value="">{m.receipt_filter_all()}</SelectItem>
+            <SelectItem value="yes">{m.receipt_filter_with()}</SelectItem>
+            <SelectItem value="no">{m.receipt_filter_without()}</SelectItem>
           </Select>
         </div>
 
@@ -524,10 +524,11 @@ function Pagination({
           onChange={(e) => onLimitChange(Number(e.target.value))}
           className="h-8 w-16 px-1"
         >
-          <SelectItem value={10}>10</SelectItem>
-          <SelectItem value={20}>20</SelectItem>
-          <SelectItem value={50}>50</SelectItem>
-          <SelectItem value={100}>100</SelectItem>
+          {[10, 20, 50, 100].map((size) => (
+            <SelectItem key={size} value={size}>
+              {size}
+            </SelectItem>
+          ))}
         </Select>
         <span>{m.per_page()}</span>
       </div>
@@ -781,7 +782,9 @@ function TransactionForm({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editingTransaction ? "Edit Transaction" : "New Transaction"}</DialogTitle>
+          <DialogTitle>
+            {editingTransaction ? m.edit_transaction_title() : m.new_transaction_title()}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -853,7 +856,7 @@ function TransactionForm({
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
             >
-              <SelectItem value="">Select account...</SelectItem>
+              <SelectItem value="">{m.select_account_placeholder()}</SelectItem>
               {accounts.map((acc) => (
                 <SelectItem key={acc.id} value={acc.id}>
                   {acc.name} ({acc.currency})
@@ -872,7 +875,7 @@ function TransactionForm({
               value={categoryId || ""}
               onChange={(e) => setCategoryId(e.target.value || undefined)}
             >
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="">{m.category_none()}</SelectItem>
               {renderCategoryOptions(categoryTree, 0)}
             </Select>
           </div>
@@ -931,7 +934,7 @@ function DeleteConfirm({
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onCancel()}>
       <AlertDialogContent className="sm:max-w-sm">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
+          <AlertDialogTitle>{m.delete_transaction_title()}</AlertDialogTitle>
           <AlertDialogDescription>{m.delete_transaction_confirm()}</AlertDialogDescription>
         </AlertDialogHeader>
         <p className="text-sm font-medium">{transaction.description || m.no_description()}</p>
@@ -1167,10 +1170,8 @@ function TransactionsPage() {
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold display-title">Transactions</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Track and manage your financial transactions.
-            </p>
+            <h1 className="text-xl font-bold display-title">{m.transactions_heading()}</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">{m.transactions_subtitle()}</p>
           </div>
           <Button onClick={handleAdd}>
             <svg
@@ -1274,7 +1275,7 @@ function TransactionsPage() {
                     {m.account_column_txns()}
                   </span>
                   <span role="columnheader" className="w-20 text-right">
-                    Actions
+                    {m.actions_column()}
                   </span>
                 </div>
 

@@ -135,7 +135,7 @@ function NewAccountModal({
               autoFocus
               onChange={(e) => setName(e.target.value)}
               maxLength={128}
-              placeholder="e.g. Main Checking"
+              placeholder={m.account_name_placeholder()}
             />
           </div>
           <div>
@@ -161,7 +161,7 @@ function NewAccountModal({
               onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))}
               maxLength={3}
               className="h-9 w-20 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 font-mono"
-              placeholder="PLN"
+              placeholder={m.currency_placeholder()}
             />
           </div>
           {error && (
@@ -281,7 +281,7 @@ function ImportPage() {
         data: { filename: file.name, data },
       });
       if ("error" in result) {
-        setError(result.error ?? "Import failed");
+        setError(result.error ?? m.import_failed());
         return;
       }
       applyPreview(result, { resetMapping: true });
@@ -321,7 +321,7 @@ function ImportPage() {
       },
     });
     if ("error" in result) {
-      setError(result.error ?? "Import failed");
+      setError(result.error ?? m.import_failed());
       return;
     }
     applyPreview(result);
@@ -349,7 +349,7 @@ function ImportPage() {
       },
     });
     if ("error" in result) {
-      setError(result.error ?? "Import failed");
+      setError(result.error ?? m.import_failed());
       return;
     }
     applyPreview(result, { resetMapping: true });
@@ -361,7 +361,7 @@ function ImportPage() {
 
   const handleConfirm = async () => {
     if (!accountId) {
-      setError("Please pick an account");
+      setError(m.import_pick_account());
       return;
     }
     setSubmitting(true);
@@ -435,7 +435,7 @@ function ImportPage() {
         setError(m.cancelled());
         setStep("upload");
       } else {
-        setError(err instanceof Error ? err.message : "Import failed");
+        setError(err instanceof Error ? err.message : m.import_failed());
         setStep("summary");
       }
     } finally {
@@ -473,10 +473,8 @@ function ImportPage() {
     <div className="min-h-screen">
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4">
-          <h1 className="text-xl font-bold display-title">Import</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Import bank transactions from a CSV file.
-          </p>
+          <h1 className="text-xl font-bold display-title">{m.import_heading()}</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{m.import_subtitle()}</p>
         </div>
       </header>
 
@@ -547,7 +545,9 @@ function ImportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">{filename}</p>
-                <p className="text-xs text-muted-foreground">{preview.totalRows} rows</p>
+                <p className="text-xs text-muted-foreground">
+                  {m.import_row_count({ n: preview.totalRows })}
+                </p>
               </div>
               <button
                 onClick={reset}
@@ -759,7 +759,10 @@ function ImportPage() {
                           className="py-1.5 px-3 text-xs"
                           data-testid="mismatched-pattern-item"
                         >
-                          "{p.pattern}" → "{p.description}"
+                          {m.pattern_mismatch_pair({
+                            pattern: p.pattern,
+                            description: p.description,
+                          })}
                         </li>
                       ))}
                     </ul>
@@ -781,21 +784,23 @@ function ImportPage() {
               <>
                 <h2 className="text-base font-semibold">{m.import_complete()}</h2>
                 <p className="text-sm" data-testid="import-summary">
-                  <span className="font-medium">{summary.imported}</span> new transactions imported
-                  (
+                  <span className="font-medium">{summary.imported}</span>{" "}
+                  {m.import_summary_imported()}
                   <span className="font-medium" data-testid="summary-auto-categorized">
                     {summary.autoCategorized ?? 0}
                   </span>{" "}
-                  matched by rules,
+                  {m.import_summary_matched_rules()}
                   <span className="font-medium" data-testid="summary-ai-categorized">
                     {summary.aiCategorized ?? 0}
                   </span>{" "}
-                  matched by AI,
+                  {m.import_summary_matched_ai()}
                   <span className="font-medium" data-testid="summary-uncategorized">
                     {summary.uncategorized ?? 0}
                   </span>{" "}
-                  uncategorized), <span className="font-medium">{summary.duplicates}</span>{" "}
-                  duplicates skipped, <span className="font-medium">{summary.errors}</span> errors
+                  {m.import_summary_uncategorized()}{" "}
+                  <span className="font-medium">{summary.duplicates}</span>{" "}
+                  {m.import_summary_duplicates()}{" "}
+                  <span className="font-medium">{summary.errors}</span> {m.import_summary_errors()}
                 </p>
 
                 {summary.duplicateRows.length > 0 && <DuplicateList rows={summary.duplicateRows} />}
@@ -856,7 +861,10 @@ function ImportPage() {
                           className="px-3 py-1.5 text-sm text-amber-700"
                           data-testid="mismatched-pattern-summary-item"
                         >
-                          "{p.pattern}" → "{p.description}"
+                          {m.pattern_mismatch_pair({
+                            pattern: p.pattern,
+                            description: p.description,
+                          })}
                         </li>
                       ))}
                     </ul>
@@ -927,7 +935,9 @@ function DuplicateList({
             <span className="w-24 tabular-nums text-muted-foreground">{r.date}</span>
             <span className="w-28 text-right font-mono">{formatMinor(r.amountMinor)}</span>
             <span className="flex-1 truncate">
-              {r.description || <span className="text-muted-foreground/60 italic">empty</span>}
+              {r.description || (
+                <span className="text-muted-foreground/60 italic">{m.import_empty_value()}</span>
+              )}
             </span>
           </li>
         ))}
@@ -972,9 +982,13 @@ function ErrorList({
               </span>
             </div>
             <div className="pl-16 text-xs text-muted-foreground flex gap-3">
-              <span className="tabular-nums">date: {r.rawDate || "—"}</span>
-              <span className="tabular-nums">amount: {r.rawAmount || "—"}</span>
-              <span className="truncate">desc: {r.description || "—"}</span>
+              <span className="tabular-nums">{m.import_raw_date({ value: r.rawDate || "—" })}</span>
+              <span className="tabular-nums">
+                {m.import_raw_amount({ value: r.rawAmount || "—" })}
+              </span>
+              <span className="truncate">
+                {m.import_raw_description({ value: r.description || "—" })}
+              </span>
             </div>
           </li>
         ))}
@@ -1068,7 +1082,7 @@ function PreviewTable({
           {m.description_col()}
         </span>
         <span role="columnheader" className="w-20 text-right">
-          Status
+          {m.import_status_column()}
         </span>
       </div>
       <div className="divide-y divide-line/30">
@@ -1081,17 +1095,19 @@ function PreviewTable({
             data-duplicate={r.duplicate ? "true" : undefined}
           >
             <span role="cell" className="w-24 tabular-nums" data-field="date">
-              {r.date ?? <span className="text-destructive">invalid</span>}
+              {r.date ?? <span className="text-destructive">{m.import_invalid_value()}</span>}
             </span>
             <span role="cell" className="w-28 text-right font-mono" data-field="amount">
               {r.amountMinor === null ? (
-                <span className="text-destructive">invalid</span>
+                <span className="text-destructive">{m.import_invalid_value()}</span>
               ) : (
                 formatMinor(r.amountMinor)
               )}
             </span>
             <span role="cell" className="flex-1 truncate" data-field="description">
-              {r.description || <span className="text-muted-foreground/50 italic">empty</span>}
+              {r.description || (
+                <span className="text-muted-foreground/50 italic">{m.import_empty_value()}</span>
+              )}
             </span>
             <span role="cell" className="w-20 text-right" data-field="status">
               {r.duplicate ? (

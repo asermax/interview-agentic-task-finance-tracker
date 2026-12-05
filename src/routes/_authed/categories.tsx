@@ -351,7 +351,9 @@ function DeleteConfirm({
         {hasTransactions ? (
           <>
             <p className="text-xs text-muted-foreground">
-              {m.n_transactions({ n: transactionCount })}. Choose how to handle them:
+              {m.category_transactions_choose({
+                count: m.n_transactions({ n: transactionCount }),
+              })}
             </p>
             <div>
               <Label htmlFor="reassign-target" className="mb-1">
@@ -508,7 +510,7 @@ function CategoriesPage() {
 
       setDeleteConfirmId(null);
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Failed to delete category");
+      setDeleteError(err instanceof Error ? err.message : m.delete_category_failed());
     }
   };
 
@@ -524,10 +526,8 @@ function CategoriesPage() {
       <header className="border-b border-line/50 bg-header-bg/80 backdrop-blur-sm">
         <div className="page-wrap py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold display-title">Categories</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Manage your spending categories and sub-categories.
-            </p>
+            <h1 className="text-xl font-bold display-title">{m.categories_heading()}</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">{m.categories_subtitle()}</p>
           </div>
           <Button onClick={handleAdd}>
             <svg

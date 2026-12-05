@@ -23,14 +23,14 @@ Individual commands are still available if you need them:
 - ALWAYS consult documentation when working with Tanstack Start.
 - When need to access server data from the routes components, ALWAYS use correct Tanstack Start conventions of server functions - `https://github.com/TanStack/router/blob/main/docs/start/framework/react/guide/server-functions.md`. You need to avoid leaking server-side bundle files into the client bundle, otherwise hydration will fail.
 
-**Server function rule (CRITICAL):** Route components in `src/routes/` may ONLY import server functions — they must NEVER directly import from `#/db`, `#/server/session`, or any server-only modules. This prevents server bundle leakage into the client bundle, which breaks hydration.
+**Server function rule (CRITICAL):** Route components in `src/routes/` may ONLY import server functions — they must NEVER directly import `*.server.ts` modules (e.g. `#/db/client.server`, `#/server/session.server`) or `@tanstack/react-start/server`. This prevents server bundle leakage into the client bundle, which breaks hydration. `pnpm run lint` enforces this for `src/components`, `src/lib` and every `.tsx` file in `src/routes`. Server-only routes (`.ts` files that define only `server.handlers`) may import `*.server.ts` modules.
 
 **Server function organization (TanStack Start recommended pattern):**
 
 Per [TanStack Start docs](https://github.com/TanStack/router/blob/main/docs/start/framework/react/guide/server-functions.md#file-organization), split server logic into two file types:
 
 - **`*.functions.ts`** — Export `createServerFn` wrappers. Safe to import from anywhere, including client components. The build process replaces handler bodies with RPC stubs in the client bundle.
-- **`*.server.ts`** — Server-only helpers (DB queries, business logic, aggregation). Only imported inside `.functions.ts` handlers. Never imported from route components or client code.
+- **`*.server.ts`** — Server-only modules (DB client, session, env, logger, DB queries, business logic, aggregation). Only imported inside `.functions.ts` handlers, server-only routes and other `*.server.ts` modules. Never imported from route components or client code. Every server-only module MUST use this suffix: the lint rule and TanStack Start's import protection both identify server-only code by it.
 
 This split keeps the server boundary intact (routes only import `.functions.ts`) while making the server logic directly testable in unit tests — import from `*.server.ts`, use the in-memory DB, and test the full SQL → response pipeline.
 

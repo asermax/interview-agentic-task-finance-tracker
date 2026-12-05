@@ -312,7 +312,7 @@ function CategorizationPage() {
           <div
             className="island-shell rounded-xl overflow-hidden"
             role="table"
-            aria-label="Categorization rules"
+            aria-label={m.categorization_rules_table_label()}
           >
             <div
               role="row"
@@ -547,7 +547,7 @@ function RuleFormModal({
             </Label>
             <Select
               id="rule-match-type"
-              aria-label="Match type"
+              aria-label={m.match_type_label()}
               value={form.matchType}
               onChange={(e) => setForm({ ...form, matchType: e.target.value as MatchType })}
             >
@@ -561,7 +561,7 @@ function RuleFormModal({
             </Label>
             <Select
               id="rule-category"
-              aria-label="Category"
+              aria-label={m.category_label()}
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             >

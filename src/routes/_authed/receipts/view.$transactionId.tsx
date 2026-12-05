@@ -211,7 +211,9 @@ function ReceiptViewerContent({
               <span className="text-xs text-muted-foreground uppercase tracking-wide">
                 {m.scan_receipt_total()}
               </span>
-              <p className="mt-0.5 text-sm">{formatCurrency(metadata.totalMinor)} PLN</p>
+              <p className="mt-0.5 text-sm">
+                {m.amount_in_currency({ amount: formatCurrency(metadata.totalMinor) })}
+              </p>
             </div>
           </div>
 
@@ -264,11 +266,15 @@ function ReceiptViewerContent({
                 }`}
               >
                 <span>
-                  {m.scan_items()} total: {formatCurrency(itemsTotal)} PLN vs{" "}
-                  {m.scan_receipt_total()}: {formatCurrency(metadata.totalMinor)} PLN
+                  {m.receipt_running_total({
+                    itemsTotal: formatCurrency(itemsTotal),
+                    receiptTotal: formatCurrency(metadata.totalMinor),
+                  })}
                 </span>
                 {deltaExceedsThreshold && (
-                  <span className="ml-2">(delta: {formatCurrency(delta)} PLN)</span>
+                  <span className="ml-2">
+                    {m.receipt_total_delta({ delta: formatCurrency(delta) })}
+                  </span>
                 )}
               </div>
             </>
