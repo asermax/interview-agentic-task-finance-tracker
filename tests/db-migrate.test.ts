@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { describe, expect, it } from "vitest";
-import { assertSchemaUpToDate, runMigrations } from "#/db/migrate";
+import { assertSchemaUpToDate, runMigrations } from "#/db/migrate.server";
 
 const migrationsFolder = join(process.cwd(), "drizzle");
 

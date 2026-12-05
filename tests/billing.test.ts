@@ -3,7 +3,7 @@
 
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
-import { db, schema } from "../src/db/index.ts";
+import { db, schema } from "../src/db/client.server.ts";
 import {
   checkAccountLimit,
   entitlementsForPlan,
@@ -18,7 +18,7 @@ import {
   signStripePayload,
   verifyStripeSignature,
 } from "../src/server/stripe.server.ts";
-import { env } from "../src/server/env.ts";
+import { env } from "../src/server/env.server.ts";
 
 describe("billing entitlements and webhook processing", () => {
   const userId = "billing-test-user";

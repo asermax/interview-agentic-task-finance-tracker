@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getCapturedEmails } from "#/server/email";
+import { getCapturedEmails } from "#/server/email.server";
 
 // Test-only endpoint: returns transactional emails captured in memory by the
 // "test" email provider so E2E tests can extract verification and password

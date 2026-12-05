@@ -3,7 +3,7 @@
 
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
-import { db, schema } from "../src/db/index.ts";
+import { db, schema } from "../src/db/client.server.ts";
 import {
   checkScanAllowed,
   checkSpendCap,
@@ -14,7 +14,7 @@ import {
   monthStart,
   recordAiUsage,
 } from "../src/server/ai-usage.server.ts";
-import { env } from "../src/server/env.ts";
+import { env } from "../src/server/env.server.ts";
 
 describe("ai usage metering and quotas", () => {
   const userId = "ai-usage-test-user";

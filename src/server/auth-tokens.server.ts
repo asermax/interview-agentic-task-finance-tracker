@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 
 //
 // Single-use, time-limited auth tokens. The raw token travels only inside

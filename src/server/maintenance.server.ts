@@ -1,6 +1,6 @@
 import { runComplianceSweep } from "#/server/compliance.server";
-import { env } from "#/server/env";
-import { getLogger } from "#/server/logger";
+import { env } from "#/server/env.server";
+import { getLogger } from "#/server/logger.server";
 
 //
 // In-process scheduler for the compliance sweep. There is no external job

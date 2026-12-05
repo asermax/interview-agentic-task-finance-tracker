@@ -1,7 +1,7 @@
 import { count, eq } from "drizzle-orm";
-import { db as defaultDb, schema } from "#/db";
-import { env } from "#/server/env";
-import { getLogger } from "#/server/logger";
+import { db as defaultDb, schema } from "#/db/client.server";
+import { env } from "#/server/env.server";
+import { getLogger } from "#/server/logger.server";
 
 //
 // Plan entitlements and Stripe webhook state mirroring. getEntitlements is

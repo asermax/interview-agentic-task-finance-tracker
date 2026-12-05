@@ -1,7 +1,7 @@
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "./schema.ts";
-import { runMigrations } from "./migrate.ts";
-import { logger } from "#/server/logger";
+import { runMigrations } from "./migrate.server.ts";
+import { logger } from "#/server/logger.server";
 
 // Driver selection (one dialect — Postgres — three deployment shapes):
 //   - DATABASE_URL set (postgres://…)  → node-postgres pool (production/managed PG)

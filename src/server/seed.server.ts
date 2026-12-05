@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 
 // Server-side seeders used by /test-create-user?seed=defaults and the CLI helper at
 // `[[scripts/seed.ts]]`. Kept under src/server/ so vite SSR can import them

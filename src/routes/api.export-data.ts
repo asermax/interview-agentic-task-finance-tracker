@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildExportZip } from "#/server/compliance.server";
-import { resolveSessionUser } from "#/server/session";
+import { resolveSessionUser } from "#/server/session.server";
 
 //
 // GDPR data-portability download: everything the app stores about the

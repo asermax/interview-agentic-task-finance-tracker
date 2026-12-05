@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db } from "#/db";
-import { checkAIBackendHealth } from "#/server/ai";
+import { db } from "#/db/client.server";
+import { checkAIBackendHealth } from "#/server/ai.server";
 import { checkReadiness } from "#/server/health.server";
 
 //

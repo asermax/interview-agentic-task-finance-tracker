@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEV_SESSION_SECRET, validateEnv } from "#/server/env";
+import { DEV_SESSION_SECRET, validateEnv } from "#/server/env.server";
 
 const STRONG_SECRET = "a".repeat(48);
 

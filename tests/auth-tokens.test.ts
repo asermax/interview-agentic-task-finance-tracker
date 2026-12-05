@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 import { consumeAuthToken, createAuthToken, hashToken } from "#/server/auth-tokens.server";
 
 // Exercises the single-use token lifecycle against the in-memory DB — the

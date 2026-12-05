@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSessionCookieConfig } from "#/server/session";
+import { getSessionCookieConfig } from "#/server/session.server";
 
 describe("getSessionCookieConfig", () => {
   it("keeps cookies insecure for plain HTTP requests", () => {

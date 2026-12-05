@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 
 // Test-only endpoint: rewinds timestamps so E2E tests can cross retention /
 // grace-period boundaries without waiting weeks. Only enabled when

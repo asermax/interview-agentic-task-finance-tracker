@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, desc, count, gte, lte, ilike, isNull, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 import { ownedEntityExists } from "#/server/ownership.server";
-import { requireUserId } from "#/server/session";
+import { requireUserId } from "#/server/session.server";
 
 // --- Schemas ---
 

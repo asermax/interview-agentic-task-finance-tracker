@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
-import { assertSchemaUpToDate, type AnyPgDatabase } from "#/db/migrate";
+import { assertSchemaUpToDate, type AnyPgDatabase } from "#/db/migrate.server";
 
 //
 // Readiness logic, separated from the route handler so it can be unit-tested

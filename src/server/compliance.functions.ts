@@ -2,13 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 import { m } from "#/paraglide/messages";
-import { sendEmail } from "#/server/email";
-import { env } from "#/server/env";
-import { getLogger } from "#/server/logger";
-import { checkRateLimit } from "#/server/rate-limit";
-import { resolveSessionUser } from "#/server/session";
+import { sendEmail } from "#/server/email.server";
+import { env } from "#/server/env.server";
+import { getLogger } from "#/server/logger.server";
+import { checkRateLimit } from "#/server/rate-limit.server";
+import { resolveSessionUser } from "#/server/session.server";
 import { DELETION_GRACE_DAYS, deletionEffectiveAt } from "#/server/compliance.server";
 
 // A handful of attempts per window — password-confirmed, so this only

@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, count, sql, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
-import { requireUserId } from "#/server/session";
+import { db, schema } from "#/db/client.server";
+import { requireUserId } from "#/server/session.server";
 
 const colorRegex = /^#[0-9A-Fa-f]{6}$/;
 

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { decimalToMinor } from "#/lib/money";
 import { recordAiUsage, type AiUsageKind } from "#/server/ai-usage.server";
-import { env } from "#/server/env";
-import { getLogger } from "#/server/logger";
+import { env } from "#/server/env.server";
+import { getLogger } from "#/server/logger.server";
 
 const CategorizeResponseSchema = z.object({
   category_name: z.string(),
@@ -81,7 +81,7 @@ export interface AICallMeta {
 }
 
 function getAIConfig(): AIConfig | null {
-  // Env is loaded and validated once at startup in src/server/env.ts
+  // Env is loaded and validated once at startup in src/server/env.server.ts
   const provider = env.ai.provider;
   const apiKey = env.ai.apiKey;
   const baseURL = env.ai.baseURL || "https://openrouter.ai/api/v1";

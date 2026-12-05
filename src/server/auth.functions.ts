@@ -4,8 +4,8 @@ import { redirect } from "@tanstack/react-router";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
-import { env } from "#/server/env";
+import { db, schema } from "#/db/client.server";
+import { env } from "#/server/env.server";
 import { m } from "#/paraglide/messages";
 import {
   consumeAuthToken,
@@ -14,16 +14,16 @@ import {
   PASSWORD_RESET_TTL_MS,
   VERIFY_EMAIL_TTL_MS,
 } from "#/server/auth-tokens.server";
-import { sendEmail } from "#/server/email";
-import { getLogger } from "#/server/logger";
-import { checkPasswordPolicy } from "#/server/password-policy";
+import { sendEmail } from "#/server/email.server";
+import { getLogger } from "#/server/logger.server";
+import { checkPasswordPolicy } from "#/server/password-policy.server";
 import {
   checkRateLimit,
   clearAuthFailures,
   isLockedOut,
   recordAuthFailure,
-} from "#/server/rate-limit";
-import { resolveSessionUser, rotateSession, useAppSession } from "#/server/session";
+} from "#/server/rate-limit.server";
+import { resolveSessionUser, rotateSession, useAppSession } from "#/server/session.server";
 
 const DUMMY_HASH = "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012";
 

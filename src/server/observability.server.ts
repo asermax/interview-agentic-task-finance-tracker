@@ -1,6 +1,6 @@
-import { initErrorReporting, reportError } from "#/server/error-reporting";
-import { getLogger, logger } from "#/server/logger";
-import { runWithRequestContext } from "#/server/request-context";
+import { initErrorReporting, reportError } from "#/server/error-reporting.server";
+import { getLogger, logger } from "#/server/logger.server";
+import { runWithRequestContext } from "#/server/request-context.server";
 
 //
 // Server-only glue behind the global middleware in src/start.ts. Loaded via

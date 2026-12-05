@@ -1,8 +1,8 @@
 import { getRequest, getRequestHeader, useSession } from "@tanstack/react-start/server";
 import { eq } from "drizzle-orm";
-import { db, schema } from "#/db";
-import { env } from "#/server/env";
-import { setContextUserId } from "#/server/request-context";
+import { db, schema } from "#/db/client.server";
+import { env } from "#/server/env.server";
+import { setContextUserId } from "#/server/request-context.server";
 
 export type SessionData = {
   userId: string;
@@ -36,7 +36,7 @@ export function useAppSession() {
   const forwardedProto = getRequestHeader("x-forwarded-proto") ?? undefined;
 
   return useSession<SessionData>({
-    // Validated at startup by src/server/env.ts — fails closed in production
+    // Validated at startup by src/server/env.server.ts — fails closed in production
     // when unset, too short, or equal to the dev fallback.
     password: env.sessionSecret,
     cookie: getSessionCookieConfig(request.url, forwardedProto),

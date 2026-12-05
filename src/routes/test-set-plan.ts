@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db, schema } from "#/db";
-import { requireUserId } from "#/server/session";
+import { db, schema } from "#/db/client.server";
+import { requireUserId } from "#/server/session.server";
 
 // Test-only endpoint: sets the signed-in user's plan directly so E2E tests
 // can exercise gated flows (scan quota, account limit, billing page) without

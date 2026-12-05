@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
-import { isEmailVerified, requireUserId } from "#/server/session";
-import { categorizeDescription, isAIVisible } from "#/server/ai";
+import { db, schema } from "#/db/client.server";
+import { isEmailVerified, requireUserId } from "#/server/session.server";
+import { categorizeDescription, isAIVisible } from "#/server/ai.server";
 import { checkSpendCap } from "#/server/ai-usage.server";
 import { formatMinor, parseAmountToMinor } from "#/lib/money";
 import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_ROWS, base64LengthLimit } from "#/lib/upload";

@@ -1,12 +1,12 @@
 #!/usr/bin/env -S npx tsx
-// scripts/seed.ts — CLI entrypoint that delegates to `[[src/server/seed.ts]]`.
+// scripts/seed.ts — CLI entrypoint that delegates to `[[src/server/seed.server.ts]]`.
 //
 // Usage: npx tsx scripts/seed.ts <userId>
 //
 // Seeds the database selected by the environment (DATABASE_URL → Postgres,
 // otherwise the local PGlite instance at ./data/pg).
 
-import { seed, seedDefaultRules } from "../src/server/seed.ts";
+import { seed, seedDefaultRules } from "../src/server/seed.server.ts";
 
 export { seed, seedDefaultRules };
 

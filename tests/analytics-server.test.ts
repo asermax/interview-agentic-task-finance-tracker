@@ -4,7 +4,7 @@
 
 import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { eq } from "drizzle-orm";
-import { db, schema } from "../src/db/index.ts";
+import { db, schema } from "../src/db/client.server.ts";
 import {
   getSpendingSankeyInternal,
   getDashboardSummaryInternal,

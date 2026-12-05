@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import bcrypt from "bcryptjs";
-import { db, schema } from "#/db";
-import { useAppSession } from "#/server/session";
-import { seed, seedDefaultRules, seedAccount } from "#/server/seed";
+import { db, schema } from "#/db/client.server";
+import { useAppSession } from "#/server/session.server";
+import { seed, seedDefaultRules, seedAccount } from "#/server/seed.server";
 
 // Test-only endpoint: creates a fresh user with a known password. Each e2e
 // test calls this to get its own scoped data and runs in parallel with every

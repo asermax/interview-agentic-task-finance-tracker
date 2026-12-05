@@ -1,6 +1,6 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import { describe, expect, it, beforeAll } from "vitest";
-import { db, schema } from "../src/db/index.ts";
+import { db, schema } from "../src/db/client.server.ts";
 import { seed } from "../scripts/seed.ts";
 
 describe("category seeding", () => {

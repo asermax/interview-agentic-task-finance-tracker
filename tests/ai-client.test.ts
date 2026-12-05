@@ -3,9 +3,9 @@
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { db, schema } from "../src/db/index.ts";
-import { categorizeDescription } from "../src/server/ai.ts";
-import { env } from "../src/server/env.ts";
+import { db, schema } from "../src/db/client.server.ts";
+import { categorizeDescription } from "../src/server/ai.server.ts";
+import { env } from "../src/server/env.server.ts";
 
 // Exercises the shared AI client through categorizeDescription with a mocked
 // fetch: provider selection (keyless llama.cpp), the malformed-JSON

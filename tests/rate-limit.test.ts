@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { checkPasswordPolicy } from "#/server/password-policy";
+import { checkPasswordPolicy } from "#/server/password-policy.server";
 import {
   checkRateLimit,
   clearAuthFailures,
   isLockedOut,
   recordAuthFailure,
   resetRateLimiter,
-} from "#/server/rate-limit";
+} from "#/server/rate-limit.server";
 
 const WINDOW = { limit: 3, windowMs: 60_000 };
 

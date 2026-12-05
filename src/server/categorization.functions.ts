@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
-import { isEmailVerified, requireUserId } from "#/server/session";
+import { db, schema } from "#/db/client.server";
+import { isEmailVerified, requireUserId } from "#/server/session.server";
 import { matchRule, type RuleRow } from "#/server/imports.functions";
-import { categorizeDescription, isAIVisible } from "#/server/ai";
+import { categorizeDescription, isAIVisible } from "#/server/ai.server";
 import { checkSpendCap } from "#/server/ai-usage.server";
 
 const transactionCountsSchema = z.object({

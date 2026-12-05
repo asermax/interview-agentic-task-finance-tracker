@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getLogger } from "#/server/logger";
+import { getLogger } from "#/server/logger.server";
 import {
   getRequestContext,
   runWithRequestContext,
   setContextUserId,
-} from "#/server/request-context";
+} from "#/server/request-context.server";
 
 describe("request context", () => {
   it("binds requestId and userId to loggers inside the context", () => {

@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, count, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 import { checkAccountLimit } from "#/server/billing.server";
-import { requireUserId } from "#/server/session";
+import { requireUserId } from "#/server/session.server";
 
 const currencyRegex = /^[A-Z]{3}$/;
 

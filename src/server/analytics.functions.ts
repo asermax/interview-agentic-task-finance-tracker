@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireUserId } from "#/server/session";
+import { requireUserId } from "#/server/session.server";
 import {
   getDashboardSummaryInternal,
   getSpendingSankeyInternal,

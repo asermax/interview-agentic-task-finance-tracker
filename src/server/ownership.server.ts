@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 
 //
 // Shared ownership checks for every user-scoped entity type. The rule for all

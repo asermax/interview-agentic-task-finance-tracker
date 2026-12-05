@@ -33,7 +33,7 @@ export async function handleMcpRequest(request: Request, server: McpServer): Pro
       },
     });
   } catch (error) {
-    const { getLogger } = await import("#/server/logger");
+    const { getLogger } = await import("#/server/logger.server");
     getLogger().error({ err: error }, "MCP handler error");
 
     // Return a JSON-RPC error response

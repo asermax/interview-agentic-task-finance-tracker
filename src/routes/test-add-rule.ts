@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "#/db";
-import { useAppSession } from "#/server/session";
+import { db, schema } from "#/db/client.server";
+import { useAppSession } from "#/server/session.server";
 
 // Test-only endpoint: inserts a categorization rule for the current session
 // user. Used by the import-autocat E2E spec to wire up a higher-priority rule

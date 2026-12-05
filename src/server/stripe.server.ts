@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { env } from "#/server/env";
+import { env } from "#/server/env.server";
 
 //
 // Thin fetch-based Stripe client — same pattern as the Resend client in

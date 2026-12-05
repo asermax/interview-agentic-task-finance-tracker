@@ -34,8 +34,8 @@ if (!fs.existsSync(sqlitePath)) {
   process.exit(1);
 }
 
-const { db, schema } = await import("../src/db/index.ts");
-const { normalizeStorageKey, storage } = await import("../src/server/storage.ts");
+const { db, schema } = await import("../src/db/client.server.ts");
+const { normalizeStorageKey, storage } = await import("../src/server/storage.server.ts");
 
 const sqlite = new Database(sqlitePath, { readonly: true });
 

@@ -1,9 +1,9 @@
 import { and, eq, gte, sql } from "drizzle-orm";
-import { db as defaultDb, schema } from "#/db";
+import { db as defaultDb, schema } from "#/db/client.server";
 import { getEntitlements, type Plan } from "#/server/billing.server";
-import { env } from "#/server/env";
-import { getLogger } from "#/server/logger";
-import { checkRateLimit } from "#/server/rate-limit";
+import { env } from "#/server/env.server";
+import { getLogger } from "#/server/logger.server";
+import { checkRateLimit } from "#/server/rate-limit.server";
 
 //
 // Per-user AI usage metering, the monthly scan quota, the per-user scan rate

@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { eq, count } from "drizzle-orm";
-import { db, schema } from "#/db";
+import { db, schema } from "#/db/client.server";
 import { getMonthlyScanCount } from "#/server/ai-usage.server";
 import { getEntitlements, getSubscription } from "#/server/billing.server";
-import { env } from "#/server/env";
-import { requireUserId } from "#/server/session";
+import { env } from "#/server/env.server";
+import { requireUserId } from "#/server/session.server";
 import { createStripeCheckoutSession, createStripePortalSession } from "#/server/stripe.server";
 
 //

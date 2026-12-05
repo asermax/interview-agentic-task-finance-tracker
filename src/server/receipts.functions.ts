@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { eq, and, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db";
-import { isEmailVerified, requireUserId } from "#/server/session";
-import { extractReceiptItems, type ReceiptExtraction } from "#/server/ai";
+import { db, schema } from "#/db/client.server";
+import { isEmailVerified, requireUserId } from "#/server/session.server";
+import { extractReceiptItems, type ReceiptExtraction } from "#/server/ai.server";
 import { checkScanAllowed, getMonthlyUsageSummary } from "#/server/ai-usage.server";
 import { decimalToMinor, formatMinor } from "#/lib/money";
 import {
@@ -13,7 +13,7 @@ import {
   stripImageMetadata,
   validateReceiptImage,
 } from "#/lib/upload";
-import { storage, receiptImageKey } from "#/server/storage";
+import { storage, receiptImageKey } from "#/server/storage.server";
 
 // --- Helpers ---
 

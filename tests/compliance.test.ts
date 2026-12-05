@@ -4,7 +4,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { eq } from "drizzle-orm";
 import { strFromU8, unzipSync } from "fflate";
-import { db, schema } from "../src/db/index.ts";
+import { db, schema } from "../src/db/client.server.ts";
 import {
   buildExportZip,
   hardDeleteUser,
@@ -12,7 +12,7 @@ import {
   sweepExpiredDeletions,
   toCsv,
 } from "../src/server/compliance.server.ts";
-import { storage } from "../src/server/storage.ts";
+import { storage } from "../src/server/storage.server.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

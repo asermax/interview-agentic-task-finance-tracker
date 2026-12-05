@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { db, schema } from "#/db";
-import { requireUserId } from "#/server/session";
+import { db, schema } from "#/db/client.server";
+import { requireUserId } from "#/server/session.server";
 
 // Test-only endpoint: seeds ai_usage rows for the signed-in user so E2E
 // tests can exercise quota exhaustion without performing N real scans.

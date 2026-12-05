@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { db, schema } from "#/db";
-import { normalizeStorageKey } from "#/server/storage";
+import { db, schema } from "#/db/client.server";
+import { normalizeStorageKey } from "#/server/storage.server";
 import { OWNED_TABLES, ownedEntityExists, type OwnedEntity } from "#/server/ownership.server";
 
 // Two tenants; every entity type gets one row owned by user A. Cross-tenant

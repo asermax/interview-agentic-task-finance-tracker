@@ -1,8 +1,8 @@
-import { env } from "#/server/env";
+import { env } from "#/server/env.server";
 
 //
 // Minimal provider abstraction for transactional email. Three modes, chosen
-// once at startup by src/server/env.ts:
+// once at startup by src/server/env.server.ts:
 //   - "console": logs the message to stdout (development default)
 //   - "test":    captures messages in memory for E2E assertions (TEST_MODE)
 //   - "resend":  sends via the Resend HTTP API
