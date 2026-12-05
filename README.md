@@ -20,9 +20,11 @@ No `.env` is needed for local development: the database is an embedded
 PGlite instance under `./data/pg`. See `.env.example` for optional settings
 (set `AI_FAKE=1` if you don't want to configure an AI provider).
 
-`pnpm run check` runs typecheck, lint, unit tests and E2E tests together.
-Project conventions are documented in [CLAUDE.md](CLAUDE.md) (identical to
-[AGENTS.md](AGENTS.md)).
+`pnpm run check` runs typecheck, lint and unit tests; run it as often as you
+like during development. `pnpm run check:e2e` runs `check` and then the
+Playwright E2E suite against a production build; run it once at the end of a
+feature, with port 3000 free. Project conventions are documented in
+[AGENTS.md](AGENTS.md).
 
 ## How we'd like you to work
 

@@ -4,14 +4,17 @@ This repo is using `pnpm` for dependency control. Do not use `npm` for any comma
 
 ## Self-verification steps
 
-After every piece of work, make sure to do a round of self-verification and fixing to keep the codebase in a good shape. **Running `pnpm run check` is required** — it runs all available checks together (typecheck, lint, unit tests, and E2E tests).
+After every piece of work, do a round of self-verification and fixing to keep the codebase in good shape.
+
+- **During development, run `pnpm run check` as often as you need.** It runs the typecheck, lint and unit tests, and finishes in under a minute.
+- **At the end of a feature, run `pnpm run check:e2e` once, on its own.** It runs `check` and then the Playwright E2E suite against a production build. It is required before a feature is considered done. It needs port 3000 free, so stop any dev server first, and don't run it in parallel with other commands.
 
 Individual commands are still available if you need them:
 
 - For Typescript type-checks, use `pnpm run typecheck` which uses Typescript Native Preview.
 - For Linting, use `pnpm run lint`
 - For unit tests, run `pnpm run test`
-- For E2E tests, run `pnpm run test:e2e`
+- For E2E tests only, run `pnpm run test:e2e`
 
 ## Documentation reference
 
