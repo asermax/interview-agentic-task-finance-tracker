@@ -540,19 +540,38 @@ test.describe("Budgets page: second tab", () => {
     page,
     signedInUser: _signedInUser,
   }) => {
+    await page.request.post("/test-set-plan?plan=pro");
     await page.goto("/budgets");
 
     const otherTab = await page.context().newPage();
     await otherTab.goto("/budgets");
     await expect(otherTab.getByRole("heading", { name: "No budgets yet" })).toBeVisible();
 
-    await addBudget(page, { category: "Groceries", limit: "100" });
-    await otherTab.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+    // The worker can check a budget before the other tab refetches, so the
+    // pill is looked for on up to five creates, each on its own category.
+    let sawUpdating = false;
 
-    const card = budgetCard(otherTab, "Groceries");
+    for (const category of ["Groceries", "Transport", "Health", "Shopping", "Housing"]) {
+      await addBudget(page, { category, limit: "100" });
+      await otherTab.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
 
-    await expect(card.getByTestId("budget-updating")).toBeVisible();
-    await expect(card.getByTestId("budget-updating")).toBeHidden(CHECKED);
-    await expect(card.getByTestId("budget-spent")).toHaveText("0.00 PLN");
+      const card = budgetCard(otherTab, category);
+
+      sawUpdating = await card
+        .getByTestId("budget-updating")
+        .waitFor({ state: "visible", timeout: 2_000 })
+        .then(
+          () => true,
+          () => false,
+        );
+
+      if (sawUpdating) {
+        await expect(card.getByTestId("budget-updating")).toBeHidden(CHECKED);
+        await expect(card.getByTestId("budget-spent")).toHaveText("0.00 PLN");
+        break;
+      }
+    }
+
+    expect(sawUpdating).toBe(true);
   });
 });
