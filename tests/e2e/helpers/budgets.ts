@@ -23,8 +23,11 @@ export const monthOffsetUtc = (offset: number): string => {
     .slice(0, 7);
 };
 
-export const budgetCard = (page: Page, category: string) =>
-  page.getByTestId("budget-card").filter({ hasText: category });
+export const budgetCard = (page: Page, category: string, currency?: string) =>
+  page
+    .getByTestId("budget-card")
+    .filter({ hasText: category })
+    .filter({ hasText: currency ?? "" });
 
 export const addExpense = async (
   page: Page,
@@ -48,12 +51,18 @@ export const addExpense = async (
   await expect(dialog).toBeHidden();
 };
 
-export const expectSpentEventually = async (page: Page, category: string, spent: string) => {
+export const expectSpentEventually = async (
+  page: Page,
+  category: string,
+  spent: string,
+  currency?: string,
+) => {
   await expect(async () => {
     await page.goto("/budgets");
-    await expect(budgetCard(page, category).getByTestId("budget-spent")).toHaveText(spent, {
-      timeout: 1_000,
-    });
+    await expect(budgetCard(page, category, currency).getByTestId("budget-spent")).toHaveText(
+      spent,
+      { timeout: 1_000 },
+    );
   }).toPass({ timeout: SETTLE_TIMEOUT, intervals: [500, 1_000] });
 };
 
@@ -128,10 +137,18 @@ export const undoImport = async (page: Page, filename: string) => {
   await expect(page.getByTestId("undo-confirm")).toBeHidden();
 };
 
-export const scanAndSaveReceipt = async (page: Page) => {
+export const scanAndSaveReceipt = async (page: Page, options: { linksToExisting: boolean }) => {
   await page.goto("/receipts/scan");
   await page.getByTestId("file-input").setInputFiles(RECEIPT_IMAGE);
   await expect(page.getByTestId("store-name-input")).toHaveValue("FAKE_STORE");
+
+  await expect(
+    page.getByText(
+      options.linksToExisting
+        ? "Matching transaction found"
+        : "No matching transaction found — will create new transaction with receipt details.",
+    ),
+  ).toBeVisible();
 
   await page.getByTestId("save-receipt-btn").click();
 
@@ -237,6 +254,25 @@ export const openDeleteCategory = async (page: Page, name: string) => {
   await categoryRow(page, name).getByTestId("delete-category").click();
 
   return page.getByRole("alertdialog", { name: "Delete Category" });
+};
+
+export const editAccount = async (page: Page, changes: { name?: string; currency?: string }) => {
+  await page.goto("/accounts");
+  await page.getByTestId("edit-account").click();
+
+  const dialog = page.getByRole("dialog");
+
+  if (changes.name != null) {
+    await dialog.getByLabel("Account Name").fill(changes.name);
+  }
+
+  if (changes.currency != null) {
+    await dialog.getByLabel("Currency").fill(changes.currency);
+  }
+
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(dialog).toBeHidden();
 };
 
 export const openAddBudget = async (page: Page) => {

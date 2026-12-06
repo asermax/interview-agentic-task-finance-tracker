@@ -6,6 +6,7 @@ import {
   createRule,
   createSettledBudget,
   deleteExpense,
+  editAccount,
   editExpenseAmount,
   expectSpentEventually,
   importCsvRows,
@@ -78,7 +79,7 @@ test.describe("Budgets: transaction writes", () => {
     await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
 
-    await scanAndSaveReceipt(page);
+    await scanAndSaveReceipt(page, { linksToExisting: true });
 
     await page.goto("/transactions");
     await expect(
@@ -233,7 +234,7 @@ test.describe("Budgets: receipt save", () => {
   }) => {
     await createSettledBudget(page, "Groceries", "100");
 
-    await scanAndSaveReceipt(page);
+    await scanAndSaveReceipt(page, { linksToExisting: false });
 
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
   });
@@ -242,7 +243,7 @@ test.describe("Budgets: receipt save", () => {
     page,
     signedInUser: _signedInUser,
   }) => {
-    await scanAndSaveReceipt(page);
+    await scanAndSaveReceipt(page, { linksToExisting: false });
 
     await page.goto("/transactions");
 
@@ -260,7 +261,7 @@ test.describe("Budgets: receipt save", () => {
     await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
 
-    await scanAndSaveReceipt(page);
+    await scanAndSaveReceipt(page, { linksToExisting: true });
     await page.waitForTimeout(3000);
 
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
@@ -379,5 +380,40 @@ test.describe("Budgets: rules and re-categorisation", () => {
 
     await expectSpentEventually(page, "Transport", "40.00 PLN");
     await expectSpentEventually(page, "Groceries", "0.00 PLN");
+  });
+});
+
+test.describe("Budgets: account currency", () => {
+  test("moves spending to the budget in the new currency when an account's currency changes", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+    await addBudget(page, { category: "Groceries", limit: "100" });
+    await addBudget(page, { category: "Groceries", limit: "100", currency: "EUR" });
+    await addExpense(page, { amount: "20.00", category: "Groceries" });
+    await expectSpentEventually(page, "Groceries", "20.00 PLN", "PLN");
+
+    await editAccount(page, { currency: "EUR" });
+
+    await expectSpentEventually(page, "Groceries", "20.00 EUR", "EUR");
+    await expectSpentEventually(page, "Groceries", "0.00 PLN", "PLN");
+  });
+
+  test("leaves the budgets unchanged when an account is renamed", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+    await addBudget(page, { category: "Groceries", limit: "100" });
+    await addBudget(page, { category: "Groceries", limit: "100", currency: "EUR" });
+    await addExpense(page, { amount: "20.00", category: "Groceries" });
+    await expectSpentEventually(page, "Groceries", "20.00 PLN", "PLN");
+
+    await editAccount(page, { name: "Renamed account" });
+    await page.waitForTimeout(3000);
+
+    await expectSpentEventually(page, "Groceries", "20.00 PLN", "PLN");
+    await expectSpentEventually(page, "Groceries", "0.00 EUR", "EUR");
   });
 });

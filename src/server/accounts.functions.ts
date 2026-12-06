@@ -3,6 +3,7 @@ import { eq, and, asc, count, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
 import { checkAccountLimit } from "#/server/billing.server";
+import { writeWithBudgetEvent } from "#/server/budget-events.server";
 import { requireUserId } from "#/server/session.server";
 
 const currencyRegex = /^[A-Z]{3}$/;
@@ -80,16 +81,37 @@ export const updateAccount = createServerFn({ method: "POST" })
   .inputValidator(updateAccountSchema)
   .handler(async ({ data }) => {
     const userId = await requireUserId();
-    await db
-      .update(schema.accounts)
-      .set({
-        name: data.name,
-        bank: data.bank || null,
-        currency: data.currency || "PLN",
-      })
-      .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)));
 
-    return { success: true };
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      const [existing] = await tx
+        .select({ currency: schema.accounts.currency })
+        .from(schema.accounts)
+        .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)))
+        .for("update");
+
+      if (existing == null) {
+        return { error: "Account not found" };
+      }
+
+      const newCurrency = data.currency || "PLN";
+
+      await tx
+        .update(schema.accounts)
+        .set({
+          name: data.name,
+          bank: data.bank || null,
+          currency: newCurrency,
+        })
+        .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)));
+
+      const oldCurrency = existing.currency ?? "PLN";
+
+      if (oldCurrency !== newCurrency) {
+        emit.currency({ oldCurrency, newCurrency });
+      }
+
+      return { success: true };
+    });
   });
 
 export const deleteAccount = createServerFn({ method: "POST" })
