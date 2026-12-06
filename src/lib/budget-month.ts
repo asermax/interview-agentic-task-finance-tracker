@@ -6,3 +6,11 @@ export const monthOfDate = (date: string): string => date.slice(0, 7);
 
 /** The first instant of a YYYY-MM month in UTC, as an ISO timestamp. */
 export const monthStartInstant = (month: string): string => `${month}-01T00:00:00.000Z`;
+
+/** A YYYY-MM month as its English label, e.g. "December 2026". */
+export const formatMonthLabel = (month: string): string =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });

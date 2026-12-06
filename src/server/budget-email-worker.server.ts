@@ -1,5 +1,6 @@
 import { Absurd } from "absurd-sdk";
 import { pool } from "#/db/client.server";
+import { formatMonthLabel } from "#/lib/budget-month";
 import { formatMoney } from "#/lib/money";
 import { m } from "#/paraglide/messages";
 import { sendEmail } from "#/server/email.server";
@@ -15,20 +16,13 @@ import { BUDGET_TASKS, type OverBudgetEmailTask } from "#/server/queue.server";
 
 let started = false;
 
-const monthLabel = (month: string) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
 export async function sendOverBudgetEmail(task: OverBudgetEmailTask): Promise<void> {
   await sendEmail({
     to: task.to,
     subject: m.email_budget_over_subject({ categoryName: task.categoryName }),
     text: m.email_budget_over_body({
       categoryName: task.categoryName,
-      month: monthLabel(task.month),
+      month: formatMonthLabel(task.month),
       limit: formatMoney(task.limitMinor, task.currency),
       spent: formatMoney(task.spentMinor, task.currency),
       overBy: formatMoney(task.spentMinor - task.limitMinor, task.currency),
