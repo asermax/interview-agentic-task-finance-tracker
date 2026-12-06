@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEV_SESSION_SECRET, validateEnv } from "#/server/env.server";
+import { DEV_INTERNAL_API_KEY, DEV_SESSION_SECRET, validateEnv } from "#/server/env.server";
 
 const STRONG_SECRET = "a".repeat(48);
 
@@ -25,10 +25,20 @@ describe("env validation", () => {
     const env = validateEnv({
       NODE_ENV: "production",
       SESSION_SECRET: STRONG_SECRET,
+      INTERNAL_API_KEY: "internal-key",
       ...PROD_EMAIL_ENV,
     });
     expect(env.isProduction).toBe(true);
     expect(env.sessionSecret).toBe(STRONG_SECRET);
+    expect(env.internalApiKey).toBe("internal-key");
+  });
+
+  it("production fails closed without INTERNAL_API_KEY, other modes fall back to a dev key", () => {
+    expect(() =>
+      validateEnv({ NODE_ENV: "production", SESSION_SECRET: STRONG_SECRET, ...PROD_EMAIL_ENV }),
+    ).toThrow(/INTERNAL_API_KEY must be set/);
+    expect(validateEnv({}).internalApiKey).toBe(DEV_INTERNAL_API_KEY);
+    expect(validateEnv({ INTERNAL_API_KEY: "internal-key" }).internalApiKey).toBe("internal-key");
   });
 
   it("production fails closed without email configuration", () => {

@@ -32,6 +32,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HealthReadyRouteImport } from './routes/health.ready'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe-webhook'
 import { Route as ApiExportDataRouteImport } from './routes/api.export-data'
+import { Route as ApiBudgetsRouteImport } from './routes/api.budgets'
 import { Route as AuthedTransactionsRouteImport } from './routes/_authed/transactions'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedReceiptsRouteImport } from './routes/_authed/receipts'
@@ -42,6 +43,7 @@ import { Route as AuthedCategoriesRouteImport } from './routes/_authed/categorie
 import { Route as AuthedBillingRouteImport } from './routes/_authed/billing'
 import { Route as AuthedAccountsRouteImport } from './routes/_authed/accounts'
 import { Route as AuthedReceiptsScanRouteImport } from './routes/_authed/receipts/scan'
+import { Route as ApiBudgetsBudgetIdCheckRouteImport } from './routes/api.budgets.$budgetId.check'
 import { Route as AuthedReceiptsViewTransactionIdRouteImport } from './routes/_authed/receipts/view.$transactionId'
 
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -158,6 +160,11 @@ const ApiExportDataRoute = ApiExportDataRouteImport.update({
   path: '/api/export-data',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBudgetsRoute = ApiBudgetsRouteImport.update({
+  id: '/api/budgets',
+  path: '/api/budgets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedTransactionsRoute = AuthedTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
@@ -208,6 +215,11 @@ const AuthedReceiptsScanRoute = AuthedReceiptsScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AuthedReceiptsRoute,
 } as any)
+const ApiBudgetsBudgetIdCheckRoute = ApiBudgetsBudgetIdCheckRouteImport.update({
+  id: '/$budgetId/check',
+  path: '/$budgetId/check',
+  getParentRoute: () => ApiBudgetsRoute,
+} as any)
 const AuthedReceiptsViewTransactionIdRoute =
   AuthedReceiptsViewTransactionIdRouteImport.update({
     id: '/view/$transactionId',
@@ -244,11 +256,13 @@ export interface FileRoutesByFullPath {
   '/receipts': typeof AuthedReceiptsRouteWithChildren
   '/settings': typeof AuthedSettingsRoute
   '/transactions': typeof AuthedTransactionsRoute
+  '/api/budgets': typeof ApiBudgetsRouteWithChildren
   '/api/export-data': typeof ApiExportDataRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/health/ready': typeof HealthReadyRoute
   '/receipts/scan': typeof AuthedReceiptsScanRoute
   '/receipts/view/$transactionId': typeof AuthedReceiptsViewTransactionIdRoute
+  '/api/budgets/$budgetId/check': typeof ApiBudgetsBudgetIdCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -279,11 +293,13 @@ export interface FileRoutesByTo {
   '/receipts': typeof AuthedReceiptsRouteWithChildren
   '/settings': typeof AuthedSettingsRoute
   '/transactions': typeof AuthedTransactionsRoute
+  '/api/budgets': typeof ApiBudgetsRouteWithChildren
   '/api/export-data': typeof ApiExportDataRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/health/ready': typeof HealthReadyRoute
   '/receipts/scan': typeof AuthedReceiptsScanRoute
   '/receipts/view/$transactionId': typeof AuthedReceiptsViewTransactionIdRoute
+  '/api/budgets/$budgetId/check': typeof ApiBudgetsBudgetIdCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -316,11 +332,13 @@ export interface FileRoutesById {
   '/_authed/receipts': typeof AuthedReceiptsRouteWithChildren
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/transactions': typeof AuthedTransactionsRoute
+  '/api/budgets': typeof ApiBudgetsRouteWithChildren
   '/api/export-data': typeof ApiExportDataRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/health/ready': typeof HealthReadyRoute
   '/_authed/receipts/scan': typeof AuthedReceiptsScanRoute
   '/_authed/receipts/view/$transactionId': typeof AuthedReceiptsViewTransactionIdRoute
+  '/api/budgets/$budgetId/check': typeof ApiBudgetsBudgetIdCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -353,11 +371,13 @@ export interface FileRouteTypes {
     | '/receipts'
     | '/settings'
     | '/transactions'
+    | '/api/budgets'
     | '/api/export-data'
     | '/api/stripe-webhook'
     | '/health/ready'
     | '/receipts/scan'
     | '/receipts/view/$transactionId'
+    | '/api/budgets/$budgetId/check'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -388,11 +408,13 @@ export interface FileRouteTypes {
     | '/receipts'
     | '/settings'
     | '/transactions'
+    | '/api/budgets'
     | '/api/export-data'
     | '/api/stripe-webhook'
     | '/health/ready'
     | '/receipts/scan'
     | '/receipts/view/$transactionId'
+    | '/api/budgets/$budgetId/check'
   id:
     | '__root__'
     | '/'
@@ -424,11 +446,13 @@ export interface FileRouteTypes {
     | '/_authed/receipts'
     | '/_authed/settings'
     | '/_authed/transactions'
+    | '/api/budgets'
     | '/api/export-data'
     | '/api/stripe-webhook'
     | '/health/ready'
     | '/_authed/receipts/scan'
     | '/_authed/receipts/view/$transactionId'
+    | '/api/budgets/$budgetId/check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -452,6 +476,7 @@ export interface RootRouteChildren {
   TestSeedAiUsageRoute: typeof TestSeedAiUsageRoute
   TestSetPlanRoute: typeof TestSetPlanRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  ApiBudgetsRoute: typeof ApiBudgetsRouteWithChildren
   ApiExportDataRoute: typeof ApiExportDataRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
 }
@@ -619,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiExportDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/budgets': {
+      id: '/api/budgets'
+      path: '/api/budgets'
+      fullPath: '/api/budgets'
+      preLoaderRoute: typeof ApiBudgetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed/transactions': {
       id: '/_authed/transactions'
       path: '/transactions'
@@ -689,6 +721,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedReceiptsScanRouteImport
       parentRoute: typeof AuthedReceiptsRoute
     }
+    '/api/budgets/$budgetId/check': {
+      id: '/api/budgets/$budgetId/check'
+      path: '/$budgetId/check'
+      fullPath: '/api/budgets/$budgetId/check'
+      preLoaderRoute: typeof ApiBudgetsBudgetIdCheckRouteImport
+      parentRoute: typeof ApiBudgetsRoute
+    }
     '/_authed/receipts/view/$transactionId': {
       id: '/_authed/receipts/view/$transactionId'
       path: '/view/$transactionId'
@@ -751,6 +790,18 @@ const HealthRouteChildren: HealthRouteChildren = {
 const HealthRouteWithChildren =
   HealthRoute._addFileChildren(HealthRouteChildren)
 
+interface ApiBudgetsRouteChildren {
+  ApiBudgetsBudgetIdCheckRoute: typeof ApiBudgetsBudgetIdCheckRoute
+}
+
+const ApiBudgetsRouteChildren: ApiBudgetsRouteChildren = {
+  ApiBudgetsBudgetIdCheckRoute: ApiBudgetsBudgetIdCheckRoute,
+}
+
+const ApiBudgetsRouteWithChildren = ApiBudgetsRoute._addFileChildren(
+  ApiBudgetsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
@@ -772,6 +823,7 @@ const rootRouteChildren: RootRouteChildren = {
   TestSeedAiUsageRoute: TestSeedAiUsageRoute,
   TestSetPlanRoute: TestSetPlanRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  ApiBudgetsRoute: ApiBudgetsRouteWithChildren,
   ApiExportDataRoute: ApiExportDataRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
 }

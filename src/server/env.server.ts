@@ -11,9 +11,12 @@ import { z } from "zod";
 
 export const DEV_SESSION_SECRET = "dev-session-secret-change-in-production-min-32-chars";
 
+export const DEV_INTERNAL_API_KEY = "dev-internal-api-key";
+
 const envSchema = z.object({
   NODE_ENV: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
+  INTERNAL_API_KEY: z.string().optional(),
   AI_PROVIDER: z.string().optional(),
   AI_API_KEY: z.string().optional(),
   AI_BASE_URL: z.string().optional(),
@@ -47,6 +50,8 @@ export interface ValidatedEnv {
   /** CAPTCHA hook flag for registration — ships disabled. */
   captchaEnabled: boolean;
   sessionSecret: string;
+  /** Shared secret of the internal API routes the Python worker calls. */
+  internalApiKey: string;
   email: {
     /** "console" logs emails to stdout (dev); "test" captures them in memory
      * for E2E assertions; "resend" sends via the Resend API. */
@@ -97,7 +102,8 @@ export interface ValidatedEnv {
  * `env` export runs it against process.env at startup.
  *
  * Fails closed in production: refuses to boot when SESSION_SECRET is unset,
- * shorter than 32 characters, or still the well-known dev fallback.
+ * shorter than 32 characters, or still the well-known dev fallback, and when
+ * INTERNAL_API_KEY is unset.
  */
 export function validateEnv(raw: Record<string, string | undefined>): ValidatedEnv {
   const parsed = envSchema.parse(raw);
@@ -216,11 +222,20 @@ export function validateEnv(raw: Record<string, string | undefined>): ValidatedE
     throw new Error(`LOG_LEVEL must be one of ${LOG_LEVELS.join(", ")}, got: ${logLevel}`);
   }
 
+  let internalApiKey = parsed.INTERNAL_API_KEY;
+  if (!internalApiKey) {
+    if (isProduction) {
+      throw new Error("INTERNAL_API_KEY must be set in production. Refusing to boot.");
+    }
+    internalApiKey = DEV_INTERNAL_API_KEY;
+  }
+
   return {
     isProduction,
     isTestMode,
     captchaEnabled: parsed.CAPTCHA_ENABLED === "1",
     sessionSecret,
+    internalApiKey,
     email: {
       provider: emailProvider,
       resendApiKey: parsed.RESEND_API_KEY,
