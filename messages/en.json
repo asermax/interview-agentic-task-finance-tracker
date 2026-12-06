@@ -457,5 +457,7 @@
   "import_raw_amount": "amount: {value}",
   "import_raw_description": "desc: {value}",
   "import_status_column": "Status",
-  "import_invalid_value": "invalid"
+  "import_invalid_value": "invalid",
+  "email_budget_over_subject": "You went over your {categoryName} budget — Finance Tracker",
+  "email_budget_over_body": "Your spending in {categoryName} for {month} went over its monthly limit.\n\nLimit: {limit}\nSpent: {spent}\nOver by: {overBy}\n\nSee your budgets: {link}"
 }

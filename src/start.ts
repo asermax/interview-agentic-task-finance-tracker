@@ -38,6 +38,16 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next }) => {
   return next();
 });
 
+// Starts the over-budget email worker on the first request, in every mode
+// with a connection pool, TEST_MODE included. Separate from the maintenance
+// middleware, which never arms in TEST_MODE. Dynamic import for the same
+// client-bundle reason as above; no-op after the first call.
+const budgetEmailWorkerMiddleware = createMiddleware().server(async ({ next }) => {
+  const { ensureBudgetEmailWorker } = await import("#/server/budget-email-worker.server");
+  ensureBudgetEmailWorker();
+  return next();
+});
+
 // Rejects state-changing requests that are provably cross-site (CSRF).
 // sameSite=lax session cookies are the primary defense; this backstops them
 // with Sec-Fetch-Site / Origin checks on every non-GET request.
@@ -63,6 +73,7 @@ export const startInstance = createStart(() => ({
   requestMiddleware: [
     requestContextMiddleware,
     maintenanceMiddleware,
+    budgetEmailWorkerMiddleware,
     csrfMiddleware,
     securityHeadersMiddleware,
   ],
