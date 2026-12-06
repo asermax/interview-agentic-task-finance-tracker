@@ -180,6 +180,65 @@ export const reCategorize = async (
   await expect(page.getByTestId("recategorize-result")).toBeVisible();
 };
 
+export const createSettledBudget = async (
+  page: Page,
+  category: string,
+  limit: string,
+  currency?: string,
+) => {
+  await page.goto("/budgets");
+  await addBudget(page, { category, limit, currency });
+  await waitUntilChecked(page, category);
+};
+
+export const categoryRow = (page: Page, name: string) =>
+  page.getByTestId("category-row").filter({ has: page.getByText(name, { exact: true }) });
+
+export const moveCategory = async (page: Page, name: string, parent: string | null) => {
+  await page.goto("/categories");
+  await categoryRow(page, name).getByTestId("edit-category").click();
+
+  const dialog = page.getByRole("dialog");
+
+  await dialog
+    .getByLabel("Parent Category")
+    .selectOption(parent == null ? { value: "" } : { label: parent });
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const renameCategory = async (page: Page, name: string, newName: string) => {
+  await page.goto("/categories");
+  await categoryRow(page, name).getByTestId("edit-category").click();
+
+  const dialog = page.getByRole("dialog");
+
+  await dialog.getByLabel("Name").fill(newName);
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const addCategory = async (page: Page, name: string) => {
+  await page.goto("/categories");
+  await page.getByRole("button", { name: "Add Category" }).click();
+
+  const dialog = page.getByRole("dialog");
+
+  await dialog.getByLabel("Name").fill(name);
+  await dialog.getByRole("button", { name: "Create Category" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const openDeleteCategory = async (page: Page, name: string) => {
+  await page.goto("/categories");
+  await categoryRow(page, name).getByTestId("delete-category").click();
+
+  return page.getByRole("alertdialog", { name: "Delete Category" });
+};
+
 export const openAddBudget = async (page: Page) => {
   await page.getByRole("banner").getByRole("button", { name: "Add Budget" }).click();
 

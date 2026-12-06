@@ -75,6 +75,18 @@ function buildCategoryTree(categories: CategoryRow[]): CategoryNode[] {
   return roots;
 }
 
+function findCategoryNode(nodes: CategoryNode[], id: string): CategoryNode | undefined {
+  for (const node of nodes) {
+    const found = node.id === id ? node : findCategoryNode(node.children, id);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+function collectNodeIds(node: CategoryNode): string[] {
+  return [node.id, ...node.children.flatMap(collectNodeIds)];
+}
+
 function getTopLevelCategories(categories: CategoryRow[]): CategoryRow[] {
   return categories.filter((c) => c.parent_id === null);
 }
@@ -309,6 +321,7 @@ function DeleteConfirm({
   categoryName,
   transactionCount,
   childCount,
+  budgetCount,
   reassignOptions,
   error,
   onConfirm,
@@ -318,6 +331,7 @@ function DeleteConfirm({
   categoryName: string;
   transactionCount: number;
   childCount: number;
+  budgetCount: number;
   reassignOptions: CategoryRow[];
   error: string | null;
   onConfirm: (reassignToCategoryId: string | null) => void;
@@ -346,6 +360,11 @@ function DeleteConfirm({
         {hasChildren && (
           <div className="p-2 rounded-md bg-amber-500/10 text-amber-600 text-xs">
             {m.delete_will_remove_children({ n: childCount })}
+          </div>
+        )}
+        {budgetCount > 0 && (
+          <div className="p-2 rounded-md bg-amber-500/10 text-amber-600 text-xs">
+            {m.delete_will_remove_budgets({ n: budgetCount })}
           </div>
         )}
         {hasTransactions ? (
@@ -447,6 +466,12 @@ function CategoriesPage() {
   // Build tree
   const tree = buildCategoryTree(categories);
   const topLevelCategories = getTopLevelCategories(categories);
+
+  const deletingNode = deleteConfirmId ? findCategoryNode(tree, deleteConfirmId) : undefined;
+  const deletedCategoryIds = new Set(deletingNode ? collectNodeIds(deletingNode) : []);
+  const budgetCount = categories
+    .filter((c) => deletedCategoryIds.has(c.id))
+    .reduce((sum, c) => sum + c.budget_count, 0);
 
   // Handle add
   const handleAdd = () => {
@@ -628,7 +653,8 @@ function CategoriesPage() {
         categoryName={categories.find((c) => c.id === deleteConfirmId)?.name ?? ""}
         transactionCount={categories.find((c) => c.id === deleteConfirmId)?.transaction_count ?? 0}
         childCount={categories.find((c) => c.id === deleteConfirmId)?.child_count ?? 0}
-        reassignOptions={categories.filter((c) => c.id !== deleteConfirmId)}
+        budgetCount={budgetCount}
+        reassignOptions={categories.filter((c) => !deletedCategoryIds.has(c.id))}
         error={deleteError}
         onConfirm={handleDeleteConfirm}
         onCancel={() => {

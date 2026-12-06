@@ -4,6 +4,7 @@ import {
   addExpense,
   budgetCard,
   createRule,
+  createSettledBudget,
   deleteExpense,
   editExpenseAmount,
   expectSpentEventually,
@@ -12,23 +13,12 @@ import {
   reCategorize,
   scanAndSaveReceipt,
   undoImport,
-  waitUntilChecked,
 } from "./helpers/budgets";
 
 //
 // What the transaction writes do to the budgets: every save, edit and delete
 // that changes what a budget counts wakes the worker, and the card shows the
 // new total once its check has run.
-
-const createSettledBudget = async (
-  page: import("./fixtures").Page,
-  category: string,
-  limit: string,
-) => {
-  await page.goto("/budgets");
-  await addBudget(page, { category, limit });
-  await waitUntilChecked(page, category);
-};
 
 test.describe("Budgets: transaction writes", () => {
   test("counts a new categorised expense in its budget", async ({
