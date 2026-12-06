@@ -28,9 +28,33 @@ describe("startup migrations", () => {
       sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`,
     );
     const names = new Set((result.rows as Array<{ table_name: string }>).map((t) => t.table_name));
-    for (const table of ["users", "accounts", "transactions", "receipts"]) {
+    for (const table of ["users", "accounts", "transactions", "receipts", "budgets"]) {
       expect(names.has(table), table).toBe(true);
     }
+
+    const indexes = await db.execute(
+      sql`SELECT indexname, indexdef FROM pg_indexes WHERE tablename IN ('budgets', 'transactions')`,
+    );
+    const indexDefs = new Map(
+      (indexes.rows as Array<{ indexname: string; indexdef: string }>).map((i) => [
+        i.indexname,
+        i.indexdef,
+      ]),
+    );
+    expect(indexDefs.get("budgets_user_category_currency_idx")).toMatch(
+      /UNIQUE INDEX .*\(user_id, category_id, currency\)/,
+    );
+    expect(indexDefs.get("transactions_user_category_date_idx")).toMatch(
+      /\(user_id, category_id, date\) INCLUDE \(account_id, amount_minor\)/,
+    );
+
+    const queues = await db.execute(
+      sql`SELECT queue_name, cleanup_ttl::text AS cleanup_ttl FROM absurd.queues ORDER BY queue_name`,
+    );
+    expect(queues.rows).toEqual([
+      { queue_name: "budget-emails", cleanup_ttl: "30 days" },
+      { queue_name: "budget-events", cleanup_ttl: "30 days" },
+    ]);
 
     // Second run applies nothing and does not throw.
     const applied = async () => {

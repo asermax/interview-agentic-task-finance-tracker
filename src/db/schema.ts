@@ -8,7 +8,9 @@ import {
   timestamp,
   doublePrecision,
   serial,
+  boolean,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const auth_token_type = pgEnum("auth_token_type", ["verify_email", "password_reset"]);
@@ -133,6 +135,39 @@ export const transactions = pgTable(
     // user + date; imports look rows up per account.
     index("transactions_user_date_idx").on(t.user_id, t.date),
     index("transactions_account_idx").on(t.account_id),
+    // transactions_user_category_date_idx (user_id, category_id, date) INCLUDE
+    // (account_id, amount_minor) backs the budget spend sum. Drizzle cannot
+    // express INCLUDE, so it lives in drizzle/0005_absurd.sql.
+  ],
+);
+
+// Monthly spending limit on one category (counting every descendant) in one
+// currency. No foreign keys: deletes are explicit, like categories.parent_id.
+// month, spent_minor, over_budget_notification_sent and checked_at belong to
+// the budget check; updated_at is stamped by saves.
+export const budgets = pgTable(
+  "budgets",
+  {
+    id: text("id").primaryKey(),
+    user_id: text("user_id").notNull(),
+    category_id: text("category_id").notNull(),
+    currency: text("currency").notNull(),
+    limit_minor: integer("limit_minor").notNull(),
+    month: text("month"),
+    spent_minor: integer("spent_minor").notNull().default(0),
+    over_budget_notification_sent: boolean("over_budget_notification_sent")
+      .notNull()
+      .default(false),
+    created_at: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    checked_at: timestamp("checked_at", { withTimezone: true, mode: "date" }),
+  },
+  (t) => [
+    uniqueIndex("budgets_user_category_currency_idx").on(t.user_id, t.category_id, t.currency),
   ],
 );
 
