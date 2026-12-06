@@ -36,6 +36,13 @@ export type SpendingRow = Pick<
   "account_id" | "category_id" | "date" | "amount_minor"
 >;
 
+export const SPENDING_COLUMNS = {
+  account_id: schema.transactions.account_id,
+  category_id: schema.transactions.category_id,
+  date: schema.transactions.date,
+  amount_minor: schema.transactions.amount_minor,
+};
+
 type NonSpendingEntry = Exclude<BudgetEntry, { kind: "spending" }>;
 
 type EmittedChange =

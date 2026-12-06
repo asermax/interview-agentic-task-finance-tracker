@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
 import { isEmailVerified, requireUserId } from "#/server/session.server";
+import { SPENDING_COLUMNS, writeWithBudgetEvent } from "#/server/budget-events.server";
 import { categorizeDescription, isAIVisible } from "#/server/ai.server";
 import { checkSpendCap } from "#/server/ai-usage.server";
 import { formatMinor, parseAmountToMinor } from "#/lib/money";
@@ -1025,45 +1026,54 @@ async function* streamConfirmImport(
   const errors = errorRows.length;
 
   if (insertRows.length > 0) {
-    await db.insert(schema.import_batches).values({
-      id: batchId,
-      user_id: userId,
-      account_id: data.accountId,
-      filename: data.filename,
-      row_count: insertRows.length,
-    });
-    await db.insert(schema.transactions).values(insertRows);
-
-    if (aiRulesToCreate.length > 0) {
-      const aiRulesInsert = aiRulesToCreate.map((rule) => ({
-        id: crypto.randomUUID(),
+    await writeWithBudgetEvent(userId, async (tx, emit) => {
+      await tx.insert(schema.import_batches).values({
+        id: batchId,
         user_id: userId,
-        pattern: rule.pattern,
-        match_type: rule.match_type,
-        category_id: rule.category_id,
-        priority: rule.priority,
-        source: "ai" as const,
-      }));
-      await db.insert(schema.categorization_rules).values(aiRulesInsert);
+        account_id: data.accountId,
+        filename: data.filename,
+        row_count: insertRows.length,
+      });
 
-      for (const rule of aiRulesToCreate) {
-        yield {
-          type: "newRule",
-          current: aiRulesToCreate.indexOf(rule) + 1,
-          total: aiRulesToCreate.length,
-          row: {
-            rowIndex: 0,
-            date: "",
-            amountMinor: 0,
-            description: rule.pattern,
-          },
-          rule: {
+      const inserted = await tx
+        .insert(schema.transactions)
+        .values(insertRows)
+        .returning(SPENDING_COLUMNS);
+
+      emit.spending([], inserted);
+
+      if (aiRulesToCreate.length > 0) {
+        await tx.insert(schema.categorization_rules).values(
+          aiRulesToCreate.map((rule) => ({
+            id: crypto.randomUUID(),
+            user_id: userId,
             pattern: rule.pattern,
             match_type: rule.match_type,
-            category_name: rule.category_name,
-          },
-        };
+            category_id: rule.category_id,
+            priority: rule.priority,
+            source: "ai" as const,
+          })),
+        );
       }
+    });
+
+    for (const rule of aiRulesToCreate) {
+      yield {
+        type: "newRule",
+        current: aiRulesToCreate.indexOf(rule) + 1,
+        total: aiRulesToCreate.length,
+        row: {
+          rowIndex: 0,
+          date: "",
+          amountMinor: 0,
+          description: rule.pattern,
+        },
+        rule: {
+          pattern: rule.pattern,
+          match_type: rule.match_type,
+          category_name: rule.category_name,
+        },
+      };
     }
   }
 
@@ -1122,55 +1132,65 @@ export const deleteImportBatch = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const userId = await requireUserId();
 
-    const batch = await db
-      .select({ id: schema.import_batches.id })
-      .from(schema.import_batches)
-      .where(
-        and(eq(schema.import_batches.id, data.batchId), eq(schema.import_batches.user_id, userId)),
-      )
-      .limit(1);
-    if (batch.length === 0) {
-      return { error: "Import batch not found" };
-    }
-
-    const batchTransactions = await db
-      .select({ id: schema.transactions.id })
-      .from(schema.transactions)
-      .where(
-        and(
-          eq(schema.transactions.user_id, userId),
-          eq(schema.transactions.import_batch_id, data.batchId),
-        ),
-      );
-    const transactionIds = batchTransactions.map((t) => t.id);
-
-    if (transactionIds.length > 0) {
-      const associatedReceipts = await db
-        .select({ id: schema.receipts.id })
-        .from(schema.receipts)
-        .where(inArray(schema.receipts.transaction_id, transactionIds));
-      const receiptIds = associatedReceipts.map((r) => r.id);
-      if (receiptIds.length > 0) {
-        await db
-          .delete(schema.receipt_items)
-          .where(inArray(schema.receipt_items.receipt_id, receiptIds));
-        await db.delete(schema.receipts).where(inArray(schema.receipts.id, receiptIds));
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      const batch = await tx
+        .select({ id: schema.import_batches.id })
+        .from(schema.import_batches)
+        .where(
+          and(
+            eq(schema.import_batches.id, data.batchId),
+            eq(schema.import_batches.user_id, userId),
+          ),
+        )
+        .limit(1);
+      if (batch.length === 0) {
+        return { error: "Import batch not found" };
       }
-      await db
-        .delete(schema.transactions)
+
+      const batchTransactions = await tx
+        .select({ id: schema.transactions.id, ...SPENDING_COLUMNS })
+        .from(schema.transactions)
         .where(
           and(
             eq(schema.transactions.user_id, userId),
             eq(schema.transactions.import_batch_id, data.batchId),
           ),
         );
-    }
+      const transactionIds = batchTransactions.map((t) => t.id);
 
-    await db
-      .delete(schema.import_batches)
-      .where(
-        and(eq(schema.import_batches.id, data.batchId), eq(schema.import_batches.user_id, userId)),
-      );
+      if (transactionIds.length > 0) {
+        const associatedReceipts = await tx
+          .select({ id: schema.receipts.id })
+          .from(schema.receipts)
+          .where(inArray(schema.receipts.transaction_id, transactionIds));
+        const receiptIds = associatedReceipts.map((r) => r.id);
+        if (receiptIds.length > 0) {
+          await tx
+            .delete(schema.receipt_items)
+            .where(inArray(schema.receipt_items.receipt_id, receiptIds));
+          await tx.delete(schema.receipts).where(inArray(schema.receipts.id, receiptIds));
+        }
+        await tx
+          .delete(schema.transactions)
+          .where(
+            and(
+              eq(schema.transactions.user_id, userId),
+              eq(schema.transactions.import_batch_id, data.batchId),
+            ),
+          );
+      }
 
-    return { success: true, deletedTransactions: transactionIds.length };
+      await tx
+        .delete(schema.import_batches)
+        .where(
+          and(
+            eq(schema.import_batches.id, data.batchId),
+            eq(schema.import_batches.user_id, userId),
+          ),
+        );
+
+      emit.spending(batchTransactions, []);
+
+      return { success: true, deletedTransactions: transactionIds.length };
+    });
   });

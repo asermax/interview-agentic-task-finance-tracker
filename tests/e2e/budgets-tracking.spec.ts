@@ -8,6 +8,9 @@ import {
   deleteExpense,
   editExpenseAmount,
   expectSpentEventually,
+  importCsvRows,
+  monthOffsetUtc,
+  undoImport,
   waitUntilChecked,
 } from "./helpers/budgets";
 
@@ -119,5 +122,123 @@ test.describe("Budgets: transaction writes", () => {
 
     await expectSpentEventually(page, "Groceries", "12.00 PLN");
     await expect(page.getByTestId("budget-updating")).toBeHidden();
+  });
+});
+
+test.describe("Budgets: CSV import", () => {
+  const thisMonth = (day: string) => monthOffsetUtc(0) + "-" + day;
+  const nextMonth = (day: string) => monthOffsetUtc(1) + "-" + day;
+
+  test("counts imported expenses dated this month in the budget", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "500");
+
+    await importCsvRows(page, [
+      { date: thisMonth("01"), amount: "-10.00", description: "Market one", category: "Groceries" },
+      { date: thisMonth("02"), amount: "-20.00", description: "Market two", category: "Groceries" },
+      {
+        date: thisMonth("03"),
+        amount: "-30.50",
+        description: "Market three",
+        category: "Groceries",
+      },
+    ]);
+
+    await expectSpentEventually(page, "Groceries", "60.50 PLN");
+  });
+
+  test("counts only this month's rows of an import that spans two months", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "500");
+
+    await importCsvRows(page, [
+      { date: thisMonth("01"), amount: "-15.00", description: "Market now", category: "Groceries" },
+      {
+        date: thisMonth("02"),
+        amount: "-25.00",
+        description: "Market soon",
+        category: "Groceries",
+      },
+      {
+        date: nextMonth("05"),
+        amount: "-100.00",
+        description: "Market later",
+        category: "Groceries",
+      },
+    ]);
+
+    await expectSpentEventually(page, "Groceries", "40.00 PLN");
+  });
+
+  test("leaves the budget unchanged for rows dated next month only", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "500");
+
+    await importCsvRows(
+      page,
+      [
+        {
+          date: nextMonth("05"),
+          amount: "-100.00",
+          description: "Market later",
+          category: "Groceries",
+        },
+      ],
+      "later.csv",
+    );
+    await page.goto("/budgets");
+
+    await expect(budgetCard(page, "Groceries").getByTestId("budget-spent")).toHaveText("0.00 PLN");
+
+    await importCsvRows(
+      page,
+      [
+        {
+          date: thisMonth("01"),
+          amount: "-7.00",
+          description: "Market now",
+          category: "Groceries",
+        },
+      ],
+      "now.csv",
+    );
+
+    await expectSpentEventually(page, "Groceries", "7.00 PLN");
+  });
+
+  test("lowers the spent when an import of budgeted expenses is undone", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "500");
+    await importCsvRows(
+      page,
+      [
+        {
+          date: thisMonth("01"),
+          amount: "-10.00",
+          description: "Market one",
+          category: "Groceries",
+        },
+        {
+          date: thisMonth("02"),
+          amount: "-20.00",
+          description: "Market two",
+          category: "Groceries",
+        },
+      ],
+      "undo-me.csv",
+    );
+    await expectSpentEventually(page, "Groceries", "30.00 PLN");
+
+    await undoImport(page, "undo-me.csv");
+
+    await expectSpentEventually(page, "Groceries", "0.00 PLN");
   });
 });

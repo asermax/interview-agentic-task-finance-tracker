@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, desc, count, gte, lte, ilike, isNull, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
-import { writeWithBudgetEvent } from "#/server/budget-events.server";
+import { SPENDING_COLUMNS, writeWithBudgetEvent } from "#/server/budget-events.server";
 import { ownedEntityExists } from "#/server/ownership.server";
 import { requireUserId } from "#/server/session.server";
 
@@ -78,13 +78,6 @@ const deleteTransactionSchema = z.object({
 const getTransactionByIdSchema = z.object({
   id: z.string(),
 });
-
-const SPENDING_COLUMNS = {
-  account_id: schema.transactions.account_id,
-  category_id: schema.transactions.category_id,
-  date: schema.transactions.date,
-  amount_minor: schema.transactions.amount_minor,
-};
 
 type SortField = z.infer<typeof sortSchema>["field"];
 

@@ -76,6 +76,45 @@ export const deleteExpense = async (page: Page, description: string) => {
   await expect(page.getByTestId("transaction-row").filter({ hasText: description })).toBeHidden();
 };
 
+export interface CsvRow {
+  date: string;
+  amount: string;
+  description: string;
+  category: string;
+}
+
+export const importCsvRows = async (page: Page, rows: CsvRow[], filename = "budget-import.csv") => {
+  const csv = [
+    "Date,Amount,Description,Category",
+    ...rows.map((row) => [row.date, row.amount, row.description, row.category].join(",")),
+  ].join("\n");
+
+  await page.goto("/import");
+  await page.getByTestId("file-input").setInputFiles({
+    name: filename,
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv),
+  });
+  await page.getByTestId("continue-to-account").click();
+  await page.getByRole("combobox", { name: "Account" }).selectOption({ label: "Main (PLN)" });
+  await page.getByTestId("continue-to-preview").click();
+  await page.getByRole("button", { name: "Confirm Import" }).click();
+
+  await expect(page.getByTestId("import-summary")).toBeVisible();
+};
+
+export const undoImport = async (page: Page, filename: string) => {
+  await page.goto("/import");
+  await page
+    .getByTestId("import-history-row")
+    .filter({ hasText: filename })
+    .getByTestId("undo-import")
+    .click();
+  await page.getByTestId("undo-confirm-button").click();
+
+  await expect(page.getByTestId("undo-confirm")).toBeHidden();
+};
+
 export const openAddBudget = async (page: Page) => {
   await page.getByRole("banner").getByRole("button", { name: "Add Budget" }).click();
 
