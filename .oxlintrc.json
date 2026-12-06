@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc"],
-  "ignorePatterns": [".opencode", ".agents", "lat.md", ".pi"],
+  "ignorePatterns": [".opencode", ".agents", "lat.md", ".pi", ".scratch"],
   "categories": {
     "correctness": "error"
   },
