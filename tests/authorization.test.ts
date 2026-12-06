@@ -68,6 +68,12 @@ describe("cross-tenant authorization", () => {
     for (const entity of entities) {
       expect.soft(await ownedEntityExists(entity, userA, ids[entity]), entity).toBe(true);
     }
+
+    await db.transaction(async (tx) => {
+      for (const entity of entities) {
+        expect.soft(await ownedEntityExists(entity, userA, ids[entity], tx), entity).toBe(true);
+      }
+    });
   });
 
   it("another user's rows are indistinguishable from missing", async () => {
@@ -75,6 +81,13 @@ describe("cross-tenant authorization", () => {
       expect.soft(await ownedEntityExists(entity, userB, ids[entity]), entity).toBe(false);
       expect.soft(await ownedEntityExists(entity, userB, "no-such-id"), entity).toBe(false);
     }
+
+    await db.transaction(async (tx) => {
+      for (const entity of entities) {
+        expect.soft(await ownedEntityExists(entity, userB, ids[entity], tx), entity).toBe(false);
+        expect.soft(await ownedEntityExists(entity, userB, "no-such-id", tx), entity).toBe(false);
+      }
+    });
   });
 });
 

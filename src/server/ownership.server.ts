@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db, schema } from "#/db/client.server";
+import { db as defaultDb, schema, type DbExecutor } from "#/db/client.server";
 
 //
 // Shared ownership checks for every user-scoped entity type. The rule for all
@@ -26,6 +26,7 @@ export async function ownedEntityExists(
   entity: OwnedEntity,
   userId: string,
   id: string,
+  db: DbExecutor = defaultDb,
 ): Promise<boolean> {
   const table = OWNED_TABLES[entity];
   const rows = await db

@@ -1,14 +1,14 @@
 import { sql } from "drizzle-orm";
 import { db } from "../../src/db/client.server.ts";
 
-export interface TaskRow {
+export type TaskRow = {
   task_name: string;
   params: Record<string, unknown>;
   idempotency_key: string | null;
   max_attempts: number | null;
   retry_strategy: unknown;
   state: string;
-}
+};
 
 export async function listTasks(queue: string): Promise<TaskRow[]> {
   const result = await db.execute<TaskRow>(sql`
