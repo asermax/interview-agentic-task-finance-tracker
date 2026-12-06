@@ -10,6 +10,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 COPY project.inlang ./project.inlang
 COPY messages ./messages
+COPY patches ./patches
 # Dev deps are required for the build; NODE_ENV is set by the build script
 # itself, not here, so pnpm doesn't skip them.
 RUN pnpm install --frozen-lockfile

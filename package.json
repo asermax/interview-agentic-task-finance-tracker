@@ -8,7 +8,7 @@
   "scripts": {
     "postinstall": "pnpm run i18n:compile",
     "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy url baseLocale",
-    "dev": "vite dev --port 3000 --host 127.0.0.1",
+    "dev": "PGLITE_SOCKET_PORT=5499 vite dev --port 3000 --host 127.0.0.1",
     "build": "NODE_ENV=production vite build && node scripts/copy-pglite-assets.mjs",
     "start": "node .output/server/index.mjs",
     "preview": "pnpm run build && pnpm run start",
@@ -27,7 +27,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1084.0",
-    "@electric-sql/pglite": "^0.5.4",
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1",
     "@faker-js/faker": "^10.3.0",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@sentry/node": "^10.65.0",
@@ -41,6 +42,7 @@
     "@tanstack/react-start": "latest",
     "@tanstack/react-table": "latest",
     "@tanstack/router-plugin": "^1.167.35",
+    "absurd-sdk": "0.5.1",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -96,6 +98,14 @@
       "esbuild",
       "lightningcss",
       "better-sqlite3"
-    ]
+    ],
+    "patchedDependencies": {
+      "@electric-sql/pglite-socket@0.3.1": "patches/@electric-sql__pglite-socket@0.3.1.patch"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "@electric-sql/pglite": "0.6"
+      }
+    }
   }
 }
