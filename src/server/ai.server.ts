@@ -120,6 +120,9 @@ export async function checkAIBackendHealth(): Promise<"ok" | "error" | "unconfig
   }
 }
 
+/** A transaction description containing this makes the fake AI categorization fail. */
+const FAKE_CATEGORIZE_FAILURE_MARKER = "AI_FAKE_FAIL";
+
 function getFakeSuggestion(description: string): {
   category: string;
   pattern: string;
@@ -335,6 +338,11 @@ export async function categorizeDescription(
 > {
   if (env.ai.fake) {
     await recordFakeUsage(meta);
+
+    if (description.includes(FAKE_CATEGORIZE_FAILURE_MARKER)) {
+      return { success: false, error: new Error("Fake AI categorization failure") };
+    }
+
     const suggested = getFakeSuggestion(description);
     const match = categories.find((c) => c.name.toLowerCase() === suggested.category.toLowerCase());
     if (match) {

@@ -28,7 +28,7 @@ export const budgetCard = (page: Page, category: string) =>
 
 export const addExpense = async (
   page: Page,
-  options: { amount: string; category: string; description?: string; date?: string },
+  options: { amount: string; category?: string; description?: string; date?: string },
 ) => {
   await page.goto("/transactions");
   await page.getByRole("banner").getByRole("button", { name: "Add Transaction" }).click();
@@ -39,7 +39,10 @@ export const addExpense = async (
   await dialog.getByLabel("Description").fill(options.description ?? "Budget expense");
   await dialog.getByRole("spinbutton", { name: "Amount", exact: true }).fill(options.amount);
   await dialog.getByLabel("Account").selectOption({ label: "Main (PLN)" });
-  await dialog.getByLabel("Category").selectOption({ label: options.category });
+  if (options.category != null) {
+    await dialog.getByLabel("Category").selectOption({ label: options.category });
+  }
+
   await dialog.getByRole("button", { name: "Create Transaction" }).click();
 
   await expect(dialog).toBeHidden();
@@ -133,6 +136,48 @@ export const scanAndSaveReceipt = async (page: Page) => {
   await page.getByTestId("save-receipt-btn").click();
 
   await expect(page.getByText("Receipt saved successfully")).toBeVisible();
+};
+
+export const createRule = async (
+  page: Page,
+  options: { pattern: string; category: string; apply?: "only_uncategorized" | "overwrite_all" },
+) => {
+  await page.goto("/categorization");
+  await page.getByTestId("add-rule").click();
+
+  const form = page.getByTestId("rule-form");
+
+  await form.getByTestId("rule-pattern").fill(options.pattern);
+  await form.getByRole("combobox", { name: "Category" }).selectOption({ label: options.category });
+  await form.getByTestId("rule-save").click();
+
+  if (options.apply === "overwrite_all") {
+    await page.getByTestId("impact-overwrite").click();
+  } else if (options.apply === "only_uncategorized") {
+    await page.getByTestId("impact-only-uncat").click();
+  }
+
+  await expect(form).toBeHidden();
+};
+
+export const reCategorize = async (
+  page: Page,
+  options: { mode: "only_uncategorized" | "overwrite_all"; useAi: boolean },
+) => {
+  await page.goto("/categorization");
+  await page.getByTestId("re-categorize-btn").click();
+
+  const modal = page.getByTestId("recategorize-modal");
+
+  await modal
+    .getByTestId(
+      options.mode === "overwrite_all" ? "recat-mode-overwrite" : "recat-mode-uncategorized",
+    )
+    .check();
+  await modal.getByTestId("recat-use-ai").setChecked(options.useAi);
+  await modal.getByTestId("recategorize-run").click();
+
+  await expect(page.getByTestId("recategorize-result")).toBeVisible();
 };
 
 export const openAddBudget = async (page: Page) => {

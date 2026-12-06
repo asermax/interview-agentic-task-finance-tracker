@@ -1,11 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
 import { isEmailVerified, requireUserId } from "#/server/session.server";
 import { matchRule, type RuleRow } from "#/server/imports.functions";
 import { categorizeDescription, isAIVisible } from "#/server/ai.server";
 import { checkSpendCap } from "#/server/ai-usage.server";
+import {
+  SPENDING_COLUMNS,
+  writeWithBudgetEvent,
+  type SpendingRow,
+} from "#/server/budget-events.server";
+
+const CHANGE_CHUNK_SIZE = 1000;
 
 const transactionCountsSchema = z.object({
   mode: z.enum(["only_uncategorized", "overwrite_all"]),
@@ -228,53 +235,63 @@ export const applyRuleToExisting = createServerFn({ method: "POST" })
   .inputValidator(applyRuleSchema)
   .handler(async ({ data }) => {
     const userId = await requireUserId();
-    const ruleRows = await db
-      .select({
-        id: schema.categorization_rules.id,
-        pattern: schema.categorization_rules.pattern,
-        match_type: schema.categorization_rules.match_type,
-        category_id: schema.categorization_rules.category_id,
-        priority: schema.categorization_rules.priority,
-      })
-      .from(schema.categorization_rules)
-      .where(
-        and(
-          eq(schema.categorization_rules.id, data.ruleId),
-          eq(schema.categorization_rules.user_id, userId),
-        ),
-      )
-      .limit(1);
-    if (ruleRows.length === 0) {
-      return { error: "Rule not found" };
-    }
-    const rule = ruleRows[0];
 
-    const conditions = [eq(schema.transactions.user_id, userId)];
-    if (data.mode === "only_uncategorized") {
-      conditions.push(isNull(schema.transactions.category_id));
-    }
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      const ruleRows = await tx
+        .select({
+          id: schema.categorization_rules.id,
+          pattern: schema.categorization_rules.pattern,
+          match_type: schema.categorization_rules.match_type,
+          category_id: schema.categorization_rules.category_id,
+          priority: schema.categorization_rules.priority,
+        })
+        .from(schema.categorization_rules)
+        .where(
+          and(
+            eq(schema.categorization_rules.id, data.ruleId),
+            eq(schema.categorization_rules.user_id, userId),
+          ),
+        )
+        .limit(1);
+      if (ruleRows.length === 0) {
+        return { error: "Rule not found" };
+      }
+      const rule = ruleRows[0];
 
-    const candidates = await db
-      .select({
-        id: schema.transactions.id,
-        description: schema.transactions.description,
-        category_id: schema.transactions.category_id,
-      })
-      .from(schema.transactions)
-      .where(and(...conditions));
+      const conditions = [eq(schema.transactions.user_id, userId)];
+      if (data.mode === "only_uncategorized") {
+        conditions.push(isNull(schema.transactions.category_id));
+      }
 
-    let updated = 0;
-    for (const t of candidates) {
-      const matched = matchRule(t.description ?? "", [rule]);
-      if (!matched) continue;
-      if (t.category_id === rule.category_id) continue;
-      await db
-        .update(schema.transactions)
-        .set({ category_id: rule.category_id })
-        .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)));
-      updated++;
-    }
-    return { success: true, updated };
+      const candidates = await tx
+        .select({
+          description: schema.transactions.description,
+          id: schema.transactions.id,
+          ...SPENDING_COLUMNS,
+        })
+        .from(schema.transactions)
+        .where(and(...conditions))
+        .for("update");
+
+      const before: SpendingRow[] = [];
+      const after: SpendingRow[] = [];
+      for (const t of candidates) {
+        const matched = matchRule(t.description ?? "", [rule]);
+        if (!matched) continue;
+        if (t.category_id === rule.category_id) continue;
+        const [changed] = await tx
+          .update(schema.transactions)
+          .set({ category_id: rule.category_id })
+          .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)))
+          .returning(SPENDING_COLUMNS);
+        before.push(t);
+        after.push(changed);
+      }
+
+      emit.spending(before, after);
+
+      return { success: true, updated: after.length };
+    });
   });
 
 export const reorderCategorizationRules = createServerFn({ method: "POST" })
@@ -381,12 +398,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
     // suggestions only land after the loop, so they can't short-circuit it).
     const aiMemo = new Map<string, string | null>();
 
-    const applyCategory = async (txnId: string, categoryId: string) => {
-      await db
-        .update(schema.transactions)
-        .set({ category_id: categoryId })
-        .where(and(eq(schema.transactions.id, txnId), eq(schema.transactions.user_id, userId)));
-    };
+    const changes: { id: string; categoryId: string }[] = [];
 
     for (const t of candidates) {
       const desc = t.description ?? "";
@@ -396,10 +408,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         if (t.category_id === matched.category_id) {
           skipped++;
         } else {
-          await db
-            .update(schema.transactions)
-            .set({ category_id: matched.category_id })
-            .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)));
+          changes.push({ id: t.id, categoryId: matched.category_id });
           updated++;
         }
         continue;
@@ -410,7 +419,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         if (aiMemo.has(memoKey)) {
           const memoCategoryId = aiMemo.get(memoKey);
           if (memoCategoryId) {
-            await applyCategory(t.id, memoCategoryId);
+            changes.push({ id: t.id, categoryId: memoCategoryId });
             updated++;
             aiCategorized++;
           } else {
@@ -435,7 +444,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
               category_id: matchedCategory.id,
             });
             aiMemo.set(memoKey, matchedCategory.id);
-            await applyCategory(t.id, matchedCategory.id);
+            changes.push({ id: t.id, categoryId: matchedCategory.id });
             updated++;
             aiCategorized++;
           } else {
@@ -450,18 +459,56 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
       }
     }
 
-    if (aiRulesToCreate.length > 0) {
-      const aiRulesInsert = aiRulesToCreate.map((rule) => ({
-        id: crypto.randomUUID(),
-        user_id: userId,
-        pattern: rule.pattern,
-        match_type: rule.match_type,
-        category_id: rule.category_id,
-        priority: 50,
-        source: "ai" as const,
-      }));
-      await db.insert(schema.categorization_rules).values(aiRulesInsert);
-    }
+    await writeWithBudgetEvent(userId, async (tx, emit) => {
+      const before: (SpendingRow & { id: string })[] = [];
+      for (let start = 0; start < changes.length; start += CHANGE_CHUNK_SIZE) {
+        before.push(
+          ...(await tx
+            .select({ id: schema.transactions.id, ...SPENDING_COLUMNS })
+            .from(schema.transactions)
+            .where(
+              and(
+                eq(schema.transactions.user_id, userId),
+                inArray(
+                  schema.transactions.id,
+                  changes.slice(start, start + CHANGE_CHUNK_SIZE).map((change) => change.id),
+                ),
+              ),
+            )
+            .for("update")),
+        );
+      }
+
+      const existingIds = new Set(before.map((row) => row.id));
+      const after: SpendingRow[] = [];
+      for (const change of changes) {
+        if (!existingIds.has(change.id)) continue;
+        const [changed] = await tx
+          .update(schema.transactions)
+          .set({ category_id: change.categoryId })
+          .where(
+            and(eq(schema.transactions.id, change.id), eq(schema.transactions.user_id, userId)),
+          )
+          .returning(SPENDING_COLUMNS);
+        after.push(changed);
+      }
+
+      if (aiRulesToCreate.length > 0) {
+        await tx.insert(schema.categorization_rules).values(
+          aiRulesToCreate.map((rule) => ({
+            id: crypto.randomUUID(),
+            user_id: userId,
+            pattern: rule.pattern,
+            match_type: rule.match_type,
+            category_id: rule.category_id,
+            priority: 50,
+            source: "ai" as const,
+          })),
+        );
+      }
+
+      emit.spending(before, after);
+    });
 
     return { updated, aiCategorized, skipped };
   });

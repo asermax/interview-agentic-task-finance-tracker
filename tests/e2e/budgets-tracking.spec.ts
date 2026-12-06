@@ -3,11 +3,13 @@ import {
   addBudget,
   addExpense,
   budgetCard,
+  createRule,
   deleteExpense,
   editExpenseAmount,
   expectSpentEventually,
   importCsvRows,
   monthOffsetUtc,
+  reCategorize,
   scanAndSaveReceipt,
   undoImport,
   waitUntilChecked,
@@ -282,5 +284,110 @@ test.describe("Budgets: receipt save", () => {
         .getByTestId("view-receipt"),
     ).toBeVisible();
     await expect(page.getByTestId("transaction-row")).toHaveCount(1);
+  });
+});
+
+test.describe("Budgets: rules and re-categorisation", () => {
+  test("counts uncategorised expenses in the budget once a rule categorises them", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Transport", "200");
+    await addExpense(page, { amount: "10.00", description: "Zzz widget one" });
+    await addExpense(page, { amount: "15.00", description: "Zzz widget two" });
+
+    await createRule(page, { pattern: "Zzz widget", category: "Transport" });
+
+    await expectSpentEventually(page, "Transport", "25.00 PLN");
+  });
+
+  test("moves spending between budgets when a rule overwrites the category", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+    await addBudget(page, { category: "Groceries", limit: "200" });
+    await addBudget(page, { category: "Transport", limit: "200" });
+    await addExpense(page, { amount: "30.00", category: "Groceries", description: "Zzz gadget" });
+    await expectSpentEventually(page, "Groceries", "30.00 PLN");
+
+    await createRule(page, {
+      pattern: "Zzz gadget",
+      category: "Transport",
+      apply: "overwrite_all",
+    });
+
+    await expectSpentEventually(page, "Transport", "30.00 PLN");
+    await expectSpentEventually(page, "Groceries", "0.00 PLN");
+  });
+
+  test("leaves the budgets unchanged when a rule matches nothing that needs a change", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Transport", "200");
+    await addExpense(page, { amount: "12.00", category: "Transport", description: "Zzz gizmo" });
+    await expectSpentEventually(page, "Transport", "12.00 PLN");
+
+    await createRule(page, { pattern: "Zzz gizmo", category: "Transport" });
+    await page.waitForTimeout(3000);
+
+    await expectSpentEventually(page, "Transport", "12.00 PLN");
+  });
+
+  test("counts expenses the AI categorises into the budget", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Entertainment", "200");
+    await addExpense(page, { amount: "10.00", description: "Zzz alpha" });
+    await addExpense(page, { amount: "20.00", description: "Zzz beta" });
+
+    await reCategorize(page, { mode: "only_uncategorized", useAi: true });
+
+    await expectSpentEventually(page, "Entertainment", "30.00 PLN");
+  });
+
+  test("updates the other rows and leaves the failed one uncategorised when one AI call fails", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Entertainment", "200");
+    await addExpense(page, { amount: "10.00", description: "Zzz alpha" });
+    await addExpense(page, { amount: "20.00", description: "Zzz beta AI_FAKE_FAIL" });
+
+    await reCategorize(page, { mode: "only_uncategorized", useAi: true });
+
+    await expectSpentEventually(page, "Entertainment", "10.00 PLN");
+
+    await page.goto("/transactions");
+
+    await expect(
+      page.getByTestId("transaction-row").filter({ hasText: "Zzz alpha" }),
+    ).toContainText("Entertainment");
+    await expect(
+      page.getByTestId("transaction-row").filter({ hasText: "Zzz beta AI_FAKE_FAIL" }),
+    ).not.toContainText("Entertainment");
+  });
+
+  test("moves spending between budgets when re-categorising with overwrite and rules only", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+    await addBudget(page, { category: "Groceries", limit: "200" });
+    await addBudget(page, { category: "Transport", limit: "200" });
+    await addExpense(page, { amount: "40.00", category: "Groceries", description: "Zzz parcel" });
+    await expectSpentEventually(page, "Groceries", "40.00 PLN");
+
+    const rule = await page.request.post("/test-add-rule", {
+      data: { pattern: "Zzz parcel", categoryName: "Transport" },
+    });
+    expect(rule.ok()).toBe(true);
+
+    await reCategorize(page, { mode: "overwrite_all", useAi: false });
+
+    await expectSpentEventually(page, "Transport", "40.00 PLN");
+    await expectSpentEventually(page, "Groceries", "0.00 PLN");
   });
 });
