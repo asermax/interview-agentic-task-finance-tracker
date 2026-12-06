@@ -1,0 +1,123 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test, expect } from "./fixtures";
+import {
+  addBudget,
+  addExpense,
+  budgetCard,
+  deleteExpense,
+  editExpenseAmount,
+  expectSpentEventually,
+  waitUntilChecked,
+} from "./helpers/budgets";
+
+//
+// What the transaction writes do to the budgets: every save, edit and delete
+// that changes what a budget counts wakes the worker, and the card shows the
+// new total once its check has run.
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const receiptImage = path.join(__dirname, "fixtures", "images", "receipt-test.png");
+
+const createSettledBudget = async (
+  page: import("./fixtures").Page,
+  category: string,
+  limit: string,
+) => {
+  await page.goto("/budgets");
+  await addBudget(page, { category, limit });
+  await waitUntilChecked(page, category);
+};
+
+test.describe("Budgets: transaction writes", () => {
+  test("counts a new categorised expense in its budget", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+
+    await addExpense(page, { amount: "25.50", category: "Groceries" });
+
+    await expectSpentEventually(page, "Groceries", "25.50 PLN");
+    await expect(budgetCard(page, "Groceries").getByTestId("budget-updating")).toBeHidden();
+  });
+
+  test("counts an expense in a subcategory in the budget of its parent", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Housing", "500");
+
+    await addExpense(page, { amount: "40.00", category: "— Utilities" });
+
+    await expectSpentEventually(page, "Housing", "40.00 PLN");
+  });
+
+  test("shows the new total after a budgeted expense's amount is edited", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+    await addExpense(page, { amount: "20.00", category: "Groceries", description: "Weekly shop" });
+    await expectSpentEventually(page, "Groceries", "20.00 PLN");
+
+    await editExpenseAmount(page, "Weekly shop", "35.00");
+
+    await expectSpentEventually(page, "Groceries", "35.00 PLN");
+  });
+
+  test("lowers the spent when a budgeted expense is deleted", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+    await addExpense(page, { amount: "20.00", category: "Groceries", description: "Weekly shop" });
+    await expectSpentEventually(page, "Groceries", "20.00 PLN");
+
+    await deleteExpense(page, "Weekly shop");
+
+    await expectSpentEventually(page, "Groceries", "0.00 PLN");
+  });
+
+  test("deletes a budgeted expense with its receipt and lowers the spent", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+    await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
+    await expectSpentEventually(page, "Groceries", "36.99 PLN");
+
+    await page.goto("/receipts/scan");
+    await page.getByTestId("file-input").setInputFiles(receiptImage);
+    await expect(page.getByTestId("store-name-input")).toHaveValue("FAKE_STORE");
+    await expect(page.getByText("Matching transaction found")).toBeVisible();
+    await page.getByTestId("save-receipt-btn").click();
+    await expect(page.getByText("Receipt saved successfully")).toBeVisible();
+
+    await page.goto("/transactions");
+    await expect(
+      page
+        .getByTestId("transaction-row")
+        .filter({ hasText: "Receipt shop" })
+        .getByTestId("view-receipt"),
+    ).toBeVisible();
+
+    await deleteExpense(page, "Receipt shop");
+
+    await expect(page.getByTestId("view-receipt")).toBeHidden();
+    await expectSpentEventually(page, "Groceries", "0.00 PLN");
+  });
+
+  test("shows the new spent without an updating pill when Budgets is opened after saving an expense", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+
+    await addExpense(page, { amount: "12.00", category: "Groceries" });
+    await page.getByRole("link", { name: "Budgets" }).click();
+
+    await expectSpentEventually(page, "Groceries", "12.00 PLN");
+    await expect(page.getByTestId("budget-updating")).toBeHidden();
+  });
+});

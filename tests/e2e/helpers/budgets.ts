@@ -35,6 +35,47 @@ export const addExpense = async (
   await expect(dialog).toBeHidden();
 };
 
+export const expectSpentEventually = async (page: Page, category: string, spent: string) => {
+  await expect(async () => {
+    await page.goto("/budgets");
+    await expect(budgetCard(page, category).getByTestId("budget-spent")).toHaveText(spent, {
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: SETTLE_TIMEOUT, intervals: [500, 1_000] });
+};
+
+export const editExpenseAmount = async (page: Page, description: string, amount: string) => {
+  await page.goto("/transactions");
+  await page
+    .getByTestId("transaction-row")
+    .filter({ hasText: description })
+    .getByTestId("edit-transaction")
+    .click();
+
+  const dialog = page.getByRole("dialog", { name: "Edit Transaction" });
+
+  await dialog.getByRole("spinbutton", { name: "Amount", exact: true }).fill(amount);
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const deleteExpense = async (page: Page, description: string) => {
+  await page.goto("/transactions");
+  await page
+    .getByTestId("transaction-row")
+    .filter({ hasText: description })
+    .getByTestId("delete-transaction")
+    .click();
+
+  const confirm = page.getByRole("alertdialog", { name: "Delete Transaction" });
+
+  await confirm.getByRole("button", { name: "Delete" }).click();
+
+  await expect(confirm).toBeHidden();
+  await expect(page.getByTestId("transaction-row").filter({ hasText: description })).toBeHidden();
+};
+
 export const openAddBudget = async (page: Page) => {
   await page.getByRole("banner").getByRole("button", { name: "Add Budget" }).click();
 

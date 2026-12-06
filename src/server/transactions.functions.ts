@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, desc, count, gte, lte, ilike, isNull, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
+import { writeWithBudgetEvent } from "#/server/budget-events.server";
 import { ownedEntityExists } from "#/server/ownership.server";
 import { requireUserId } from "#/server/session.server";
 
@@ -77,6 +78,13 @@ const deleteTransactionSchema = z.object({
 const getTransactionByIdSchema = z.object({
   id: z.string(),
 });
+
+const SPENDING_COLUMNS = {
+  account_id: schema.transactions.account_id,
+  category_id: schema.transactions.category_id,
+  date: schema.transactions.date,
+  amount_minor: schema.transactions.amount_minor,
+};
 
 type SortField = z.infer<typeof sortSchema>["field"];
 
@@ -243,39 +251,44 @@ export const createTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const userId = await requireUserId();
 
-    // Validate account exists and belongs to user
-    if (!(await ownedEntityExists("account", userId, data.accountId))) {
-      return { error: "Account does not exist" };
-    }
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      if (!(await ownedEntityExists("account", userId, data.accountId, tx))) {
+        return { error: "Account does not exist" };
+      }
 
-    // Validate category exists and belongs to user (if provided)
-    if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId))) {
-      return { error: "Category does not exist" };
-    }
+      if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId, tx))) {
+        return { error: "Category does not exist" };
+      }
 
-    const id = crypto.randomUUID();
-    await db.insert(schema.transactions).values({
-      id,
-      user_id: userId,
-      account_id: data.accountId,
-      date: data.date,
-      amount_minor: data.amountMinor,
-      description: data.description || null,
-      category_id: data.categoryId || null,
-      source: data.source,
-      source_ref: data.sourceRef || null,
+      const id = crypto.randomUUID();
+      const [inserted] = await tx
+        .insert(schema.transactions)
+        .values({
+          id,
+          user_id: userId,
+          account_id: data.accountId,
+          date: data.date,
+          amount_minor: data.amountMinor,
+          description: data.description || null,
+          category_id: data.categoryId || null,
+          source: data.source,
+          source_ref: data.sourceRef || null,
+        })
+        .returning(SPENDING_COLUMNS);
+
+      emit.spending([], [inserted]);
+
+      return {
+        id,
+        account_id: data.accountId,
+        date: data.date,
+        amount_minor: data.amountMinor,
+        description: data.description || null,
+        category_id: data.categoryId || null,
+        source: data.source,
+        source_ref: data.sourceRef || null,
+      };
     });
-
-    return {
-      id,
-      account_id: data.accountId,
-      date: data.date,
-      amount_minor: data.amountMinor,
-      description: data.description || null,
-      category_id: data.categoryId || null,
-      source: data.source,
-      source_ref: data.sourceRef || null,
-    };
   });
 
 export const updateTransaction = createServerFn({ method: "POST" })
@@ -283,55 +296,63 @@ export const updateTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const userId = await requireUserId();
 
-    // Check transaction exists and belongs to user
-    if (!(await ownedEntityExists("transaction", userId, data.id))) {
-      return { error: "Transaction not found" };
-    }
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      const [before] = await tx
+        .select(SPENDING_COLUMNS)
+        .from(schema.transactions)
+        .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)))
+        .for("update");
 
-    // Validate account exists and belongs to user (if changing)
-    if (data.accountId && !(await ownedEntityExists("account", userId, data.accountId))) {
-      return { error: "Account does not exist" };
-    }
+      if (before == null) {
+        return { error: "Transaction not found" };
+      }
 
-    // Validate category exists and belongs to user (if changing to a non-null value)
-    if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId))) {
-      return { error: "Category does not exist" };
-    }
+      if (data.accountId && !(await ownedEntityExists("account", userId, data.accountId, tx))) {
+        return { error: "Account does not exist" };
+      }
 
-    const updateData: Record<string, unknown> = {};
+      if (data.categoryId && !(await ownedEntityExists("category", userId, data.categoryId, tx))) {
+        return { error: "Category does not exist" };
+      }
 
-    if (data.accountId !== undefined) {
-      updateData.account_id = data.accountId;
-    }
-    if (data.date !== undefined) {
-      updateData.date = data.date;
-    }
-    if (data.amountMinor !== undefined) {
-      updateData.amount_minor = data.amountMinor;
-    }
-    if (data.description !== undefined) {
-      updateData.description = data.description || null;
-    }
-    if (data.categoryId !== undefined) {
-      updateData.category_id = data.categoryId || null;
-    }
-    if (data.source !== undefined) {
-      updateData.source = data.source;
-    }
-    if (data.sourceRef !== undefined) {
-      updateData.source_ref = data.sourceRef || null;
-    }
+      const updateData: Record<string, unknown> = {};
 
-    if (Object.keys(updateData).length === 0) {
+      if (data.accountId !== undefined) {
+        updateData.account_id = data.accountId;
+      }
+      if (data.date !== undefined) {
+        updateData.date = data.date;
+      }
+      if (data.amountMinor !== undefined) {
+        updateData.amount_minor = data.amountMinor;
+      }
+      if (data.description !== undefined) {
+        updateData.description = data.description || null;
+      }
+      if (data.categoryId !== undefined) {
+        updateData.category_id = data.categoryId || null;
+      }
+      if (data.source !== undefined) {
+        updateData.source = data.source;
+      }
+      if (data.sourceRef !== undefined) {
+        updateData.source_ref = data.sourceRef || null;
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        return { success: true };
+      }
+
+      const [after] = await tx
+        .update(schema.transactions)
+        .set(updateData)
+        .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)))
+        .returning(SPENDING_COLUMNS);
+
+      emit.spending([before], [after]);
+
       return { success: true };
-    }
-
-    await db
-      .update(schema.transactions)
-      .set(updateData)
-      .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)));
-
-    return { success: true };
+    });
   });
 
 export const deleteTransaction = createServerFn({ method: "POST" })
@@ -339,26 +360,34 @@ export const deleteTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const userId = await requireUserId();
 
-    // Check transaction exists and belongs to user
-    if (!(await ownedEntityExists("transaction", userId, data.id))) {
-      return { error: "Transaction not found" };
-    }
+    return writeWithBudgetEvent(userId, async (tx, emit) => {
+      const [before] = await tx
+        .select(SPENDING_COLUMNS)
+        .from(schema.transactions)
+        .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)))
+        .for("update");
 
-    // Find receipts for this transaction, then delete their items, then receipts
-    const associatedReceipts = await db
-      .select({ id: schema.receipts.id })
-      .from(schema.receipts)
-      .where(eq(schema.receipts.transaction_id, data.id));
+      if (before == null) {
+        return { error: "Transaction not found" };
+      }
 
-    for (const r of associatedReceipts) {
-      await db.delete(schema.receipt_items).where(eq(schema.receipt_items.receipt_id, r.id));
-    }
+      const associatedReceipts = await tx
+        .select({ id: schema.receipts.id })
+        .from(schema.receipts)
+        .where(eq(schema.receipts.transaction_id, data.id));
 
-    await db.delete(schema.receipts).where(eq(schema.receipts.transaction_id, data.id));
+      for (const r of associatedReceipts) {
+        await tx.delete(schema.receipt_items).where(eq(schema.receipt_items.receipt_id, r.id));
+      }
 
-    await db
-      .delete(schema.transactions)
-      .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)));
+      await tx.delete(schema.receipts).where(eq(schema.receipts.transaction_id, data.id));
 
-    return { success: true };
+      await tx
+        .delete(schema.transactions)
+        .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)));
+
+      emit.spending([before], []);
+
+      return { success: true };
+    });
   });
