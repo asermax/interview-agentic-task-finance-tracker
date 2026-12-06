@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Declared once: the app's webServer and the Python worker's webServer (added
+// next to it) read the same port, URL and key.
+export const APP_URL = "http://127.0.0.1:3000";
+export const SOCKET_PORT = "5498";
+export const INTERNAL_API_KEY = "e2e-internal-api-key";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -11,7 +17,7 @@ export default defineConfig({
   workers: process.env.CI ? 4 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: APP_URL,
     trace: "on-first-retry",
   },
   projects: [
@@ -37,20 +43,24 @@ export default defineConfig({
     // TanStack Start, so E2E builds the app and runs the real prod server
     // — the same code path real users hit.
     command: "pnpm run preview",
-    url: "http://127.0.0.1:3000",
+    url: APP_URL,
     env: {
       // Build needs NODE_ENV=production so React Compiler emits prod JSX;
       // the runtime checks TEST_MODE=1 to switch the DB to in-memory PGlite
       // and enable the test-only endpoints. Decoupled so the prod bundle is
       // the real one users hit.
       TEST_MODE: "1",
-      HOST: "127.0.0.1",
-      PORT: "3000",
+      HOST: new URL(APP_URL).hostname,
+      PORT: new URL(APP_URL).port,
       AI_FAKE: "1",
       AI_API_KEY: "test-key",
       // Email links inside captured test emails must point at the same
       // origin the browser drives.
-      APP_BASE_URL: "http://127.0.0.1:3000",
+      APP_BASE_URL: APP_URL,
+      // The app serves its in-memory PGlite on this port, and queries it
+      // through it, so the Python worker can connect to the same database.
+      PGLITE_SOCKET_PORT: SOCKET_PORT,
+      INTERNAL_API_KEY,
     },
     stdout: "pipe",
     stderr: "pipe",

@@ -15,6 +15,7 @@ import { Route as TestSeedAiUsageRouteImport } from './routes/test-seed-ai-usage
 import { Route as TestRunSweepRouteImport } from './routes/test-run-sweep'
 import { Route as TestEmailsRouteImport } from './routes/test-emails'
 import { Route as TestCreateUserRouteImport } from './routes/test-create-user'
+import { Route as TestBudgetMonthRouteImport } from './routes/test-budget-month'
 import { Route as TestBackdateRouteImport } from './routes/test-backdate'
 import { Route as TestAddRuleRouteImport } from './routes/test-add-rule'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -74,6 +75,11 @@ const TestEmailsRoute = TestEmailsRouteImport.update({
 const TestCreateUserRoute = TestCreateUserRouteImport.update({
   id: '/test-create-user',
   path: '/test-create-user',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestBudgetMonthRoute = TestBudgetMonthRouteImport.update({
+  id: '/test-budget-month',
+  path: '/test-budget-month',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TestBackdateRoute = TestBackdateRouteImport.update({
@@ -241,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/test-add-rule': typeof TestAddRuleRoute
   '/test-backdate': typeof TestBackdateRoute
+  '/test-budget-month': typeof TestBudgetMonthRoute
   '/test-create-user': typeof TestCreateUserRoute
   '/test-emails': typeof TestEmailsRoute
   '/test-run-sweep': typeof TestRunSweepRoute
@@ -278,6 +285,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/test-add-rule': typeof TestAddRuleRoute
   '/test-backdate': typeof TestBackdateRoute
+  '/test-budget-month': typeof TestBudgetMonthRoute
   '/test-create-user': typeof TestCreateUserRoute
   '/test-emails': typeof TestEmailsRoute
   '/test-run-sweep': typeof TestRunSweepRoute
@@ -317,6 +325,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/test-add-rule': typeof TestAddRuleRoute
   '/test-backdate': typeof TestBackdateRoute
+  '/test-budget-month': typeof TestBudgetMonthRoute
   '/test-create-user': typeof TestCreateUserRoute
   '/test-emails': typeof TestEmailsRoute
   '/test-run-sweep': typeof TestRunSweepRoute
@@ -356,6 +365,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test-add-rule'
     | '/test-backdate'
+    | '/test-budget-month'
     | '/test-create-user'
     | '/test-emails'
     | '/test-run-sweep'
@@ -393,6 +403,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test-add-rule'
     | '/test-backdate'
+    | '/test-budget-month'
     | '/test-create-user'
     | '/test-emails'
     | '/test-run-sweep'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test-add-rule'
     | '/test-backdate'
+    | '/test-budget-month'
     | '/test-create-user'
     | '/test-emails'
     | '/test-run-sweep'
@@ -470,6 +482,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TestAddRuleRoute: typeof TestAddRuleRoute
   TestBackdateRoute: typeof TestBackdateRoute
+  TestBudgetMonthRoute: typeof TestBudgetMonthRoute
   TestCreateUserRoute: typeof TestCreateUserRoute
   TestEmailsRoute: typeof TestEmailsRoute
   TestRunSweepRoute: typeof TestRunSweepRoute
@@ -523,6 +536,13 @@ declare module '@tanstack/react-router' {
       path: '/test-create-user'
       fullPath: '/test-create-user'
       preLoaderRoute: typeof TestCreateUserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/test-budget-month': {
+      id: '/test-budget-month'
+      path: '/test-budget-month'
+      fullPath: '/test-budget-month'
+      preLoaderRoute: typeof TestBudgetMonthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/test-backdate': {
@@ -817,6 +837,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TestAddRuleRoute: TestAddRuleRoute,
   TestBackdateRoute: TestBackdateRoute,
+  TestBudgetMonthRoute: TestBudgetMonthRoute,
   TestCreateUserRoute: TestCreateUserRoute,
   TestEmailsRoute: TestEmailsRoute,
   TestRunSweepRoute: TestRunSweepRoute,
