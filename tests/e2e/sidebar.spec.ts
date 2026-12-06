@@ -11,10 +11,20 @@ test.describe("Sidebar Navigation", () => {
     await expect(page.getByRole("link", { name: "Categories" })).toBeVisible();
   });
 
+  test("sidebar lists Budgets right after Categories", async ({ page }) => {
+    const labels = await page.getByRole("navigation").getByRole("link").allTextContents();
+
+    expect(labels.indexOf("Budgets")).toBe(labels.indexOf("Categories") + 1);
+  });
+
   test("sidebar navigation links work correctly", async ({ page }) => {
     await page.getByRole("link", { name: "Categories" }).click();
     await expect(page).toHaveURL("/categories");
     await expect(page.getByRole("heading", { name: "Categories", exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Budgets" }).click();
+    await expect(page).toHaveURL("/budgets");
+    await expect(page.getByRole("heading", { name: "Budgets", exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(page).toHaveURL("/dashboard");
@@ -30,6 +40,7 @@ test.describe("Sidebar Navigation", () => {
 
     await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Categories" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Budgets" })).toBeVisible();
 
     await page.getByRole("button", { name: "Close sidebar" }).click();
 

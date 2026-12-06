@@ -1,0 +1,88 @@
+import { expect, type Page } from "../fixtures";
+import { INTERNAL_API_KEY } from "../../../playwright.config";
+
+export const SETTLE_TIMEOUT = 20_000;
+
+export const todayUtc = (): string => new Date().toISOString().slice(0, 10);
+
+export const monthOffsetUtc = (offset: number): string => {
+  const now = new Date();
+
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1))
+    .toISOString()
+    .slice(0, 7);
+};
+
+export const budgetCard = (page: Page, category: string) =>
+  page.getByTestId("budget-card").filter({ hasText: category });
+
+export const addExpense = async (
+  page: Page,
+  options: { amount: string; category: string; description?: string; date?: string },
+) => {
+  await page.goto("/transactions");
+  await page.getByRole("banner").getByRole("button", { name: "Add Transaction" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "New Transaction" });
+
+  await dialog.getByLabel("Date").fill((options.date ?? todayUtc()) + "T12:00");
+  await dialog.getByLabel("Description").fill(options.description ?? "Budget expense");
+  await dialog.getByRole("spinbutton", { name: "Amount", exact: true }).fill(options.amount);
+  await dialog.getByLabel("Account").selectOption({ label: "Main (PLN)" });
+  await dialog.getByLabel("Category").selectOption({ label: options.category });
+  await dialog.getByRole("button", { name: "Create Transaction" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const openAddBudget = async (page: Page) => {
+  await page.getByRole("banner").getByRole("button", { name: "Add Budget" }).click();
+
+  return page.getByRole("dialog", { name: "Add Budget" });
+};
+
+export const addBudget = async (
+  page: Page,
+  options: { category: string; limit: string; currency?: string },
+) => {
+  const dialog = await openAddBudget(page);
+
+  await dialog.getByLabel("Category").selectOption({ label: options.category });
+
+  if (options.currency != null) {
+    await dialog.getByLabel("Currency").fill(options.currency);
+  }
+
+  await dialog.getByLabel("Monthly limit").fill(options.limit);
+  await dialog.getByRole("button", { name: "Create Budget" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const editBudgetLimit = async (page: Page, category: string, limit: string) => {
+  await budgetCard(page, category).getByTestId("edit-budget").click();
+
+  const dialog = page.getByRole("dialog", { name: "Edit Budget" });
+
+  await dialog.getByLabel("Monthly limit").fill(limit);
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+
+  await expect(dialog).toBeHidden();
+};
+
+export const waitUntilChecked = async (page: Page, category: string) => {
+  await expect(budgetCard(page, category).getByTestId("budget-updating")).toBeHidden({
+    timeout: SETTLE_TIMEOUT,
+  });
+};
+
+export const onlyBudgetIdOf = async (page: Page, userId: string): Promise<string> => {
+  const response = await page.request.get("/api/budgets?userId=" + userId, {
+    headers: { "x-internal-api-key": INTERNAL_API_KEY },
+  });
+  const { budgets } = (await response.json()) as { budgets: { id: string }[] };
+
+  expect(budgets).toHaveLength(1);
+
+  return budgets[0]!.id;
+};
