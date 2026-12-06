@@ -181,7 +181,8 @@ export async function getSpendingSankeyInternal(
     .from(schema.transactions)
     .innerJoin(schema.accounts, eq(schema.transactions.account_id, schema.accounts.id))
     .leftJoin(schema.categories, eq(schema.transactions.category_id, schema.categories.id))
-    .where(and(whereClause, sql`${schema.transactions.amount_minor} < 0`));
+    .where(and(whereClause, sql`${schema.transactions.amount_minor} < 0`))
+    .orderBy(schema.transactions.date, schema.transactions.id);
 
   // 3. Get receipts for these transactions
   const transactionIds = transactions.map((t) => t.id);
