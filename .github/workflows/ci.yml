@@ -1,9 +1,9 @@
 #
 # PRs: full check (typecheck, lint, unit, E2E against the production build).
-# Merges to main: same check, then build and push the Docker image to GHCR
-# tagged with the commit SHA. Deployment pulls a SHA-tagged image — see
-# docs/runbooks/deploy.md; the deploy step itself is added once a hosting
-# provider is provisioned.
+# Merges to main: same check, then build and push the Docker images (the app
+# and the Python worker) to GHCR tagged with the commit SHA. Deployment pulls
+# SHA-tagged images — see docs/runbooks/deploy.md; the deploy step itself is
+# added once a hosting provider is provisioned.
 
 name: CI
 
@@ -23,6 +23,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pipx install poetry==2.5.2
+      - run: poetry install
+        working-directory: worker
       - run: pnpm exec playwright install chromium --with-deps
       - run: pnpm run check:e2e
       - uses: actions/upload-artifact@v4
@@ -33,10 +39,17 @@ jobs:
           retention-days: 7
 
   docker:
-    # Publish an image only for code that passed the full check on main.
+    # Publish the images only for code that passed the full check on main.
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - image: ghcr.io/${{ github.repository }}
+            context: .
+          - image: ghcr.io/${{ github.repository }}-worker
+            context: worker
     permissions:
       contents: read
       packages: write
@@ -50,13 +63,13 @@ jobs:
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ matrix.image }}
           tags: |
             type=sha,prefix=
             type=raw,value=latest
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

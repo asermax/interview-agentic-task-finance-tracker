@@ -7,7 +7,7 @@ This repo is using `pnpm` for dependency control. Do not use `npm` for any comma
 After every piece of work, do a round of self-verification and fixing to keep the codebase in good shape.
 
 - **During development, run `pnpm run check` as often as you need.** It runs the typecheck, lint and unit tests, and finishes in under a minute.
-- **At the end of a feature, run `pnpm run check:e2e` once, on its own.** It runs `check` and then the Playwright E2E suite against a production build. It is required before a feature is considered done. It needs port 3000 free, so stop any dev server first, and don't run it in parallel with other commands.
+- **At the end of a feature, run `pnpm run check:e2e` once, on its own.** It runs `check`, `check:worker` and then the Playwright E2E suite against a production build, with the Python worker running next to the app. It is required before a feature is considered done. It needs ports 3000 and 5498 free (and 5499 if `pnpm run dev` is up), so stop any dev server first, and don't run it in parallel with other commands.
 
 Individual commands are still available if you need them:
 
@@ -15,6 +15,8 @@ Individual commands are still available if you need them:
 - For Linting, use `pnpm run lint`
 - For unit tests, run `pnpm run test`
 - For E2E tests only, run `pnpm run test:e2e`
+- For the Python worker in `worker/`, run `pnpm run check:worker` (ruff check, ruff format --check, ty check and pytest). It needs `cd worker && poetry install` once, and the worker's pytest suite starts the app's socket host, so run `pnpm install` first.
+- To run the worker next to `pnpm run dev`, use `pnpm run dev:worker` in another terminal (it connects to the dev socket on port 5499).
 
 ## Documentation reference
 
