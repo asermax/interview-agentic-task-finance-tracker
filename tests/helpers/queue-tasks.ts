@@ -1,5 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "../../src/db/client.server.ts";
+import {
+  BUDGET_TASKS,
+  spawnTask,
+  type BudgetTask,
+  type BudgetTaskParams,
+} from "../../src/server/queue.server.ts";
 
 export type TaskRow = {
   task_name: string;
@@ -57,4 +64,88 @@ export async function finishTasks(
   await db.execute(
     sql`update ${tasks} set state = 'completed' where params->>'userId' in (${ids})`,
   );
+}
+
+export const TASK_STATES = [
+  "pending",
+  "running",
+  "sleeping",
+  "completed",
+  "failed",
+  "cancelled",
+] as const;
+
+export type TaskState = (typeof TASK_STATES)[number];
+
+/**
+ * Spawns a task and moves it to the given state the way Absurd leaves it: a
+ * checkpoint for every task that started, a wait registration for a sleeping
+ * one, and the terminal timestamp Absurd's cleanup reads backdated by daysAgo.
+ */
+export async function seedTaskInState<T extends BudgetTask>(
+  task: T,
+  params: BudgetTaskParams[T],
+  state: TaskState,
+  daysAgo = 0,
+): Promise<void> {
+  const { queue } = BUDGET_TASKS[task];
+  const key = randomUUID();
+  const tasks = sql`absurd.${sql.identifier(`t_${queue}`)}`;
+  const runs = sql`absurd.${sql.identifier(`r_${queue}`)}`;
+  const checkpoints = sql`absurd.${sql.identifier(`c_${queue}`)}`;
+  const waits = sql`absurd.${sql.identifier(`w_${queue}`)}`;
+  const finishedAt = sql`now() - make_interval(days => ${daysAgo})`;
+
+  await db.transaction((tx) => spawnTask(tx, task, params, key));
+
+  await db.execute(sql`
+    update ${runs} r
+       set state = ${state},
+           completed_at = case when ${state} = 'completed' then ${finishedAt} end,
+           failed_at = case when ${state} = 'failed' then ${finishedAt} end
+      from ${tasks} t
+     where t.idempotency_key = ${key} and r.run_id = t.last_attempt_run
+  `);
+  await db.execute(sql`
+    update ${tasks}
+       set state = ${state},
+           cancelled_at = case when ${state} = 'cancelled' then ${finishedAt} end
+     where idempotency_key = ${key}
+  `);
+
+  if (state === "pending") {
+    return;
+  }
+
+  await db.execute(sql`
+    insert into ${checkpoints} (task_id, checkpoint_name, state)
+    select task_id, 'step', '{}'::jsonb from ${tasks} where idempotency_key = ${key}
+  `);
+
+  if (state === "sleeping") {
+    await db.execute(sql`
+      insert into ${waits} (task_id, run_id, step_name, event_name)
+      select task_id, last_attempt_run, 'step', 'event' from ${tasks} where idempotency_key = ${key}
+    `);
+  }
+}
+
+export async function seedTasksInEveryState(userId: string): Promise<void> {
+  for (const state of TASK_STATES) {
+    await seedTaskInState("budgetsAffected", { userId, entries: null }, state);
+    await seedTaskInState(
+      "overBudgetEmail",
+      {
+        userId,
+        budgetId: `${userId}-budget`,
+        to: `${userId}@example.com`,
+        categoryName: "Groceries",
+        month: "2026-07",
+        currency: "PLN",
+        limitMinor: 5000,
+        spentMinor: 6000,
+      },
+      state,
+    );
+  }
 }

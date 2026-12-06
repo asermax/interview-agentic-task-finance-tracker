@@ -53,6 +53,8 @@ test.describe("Data export", () => {
     expect(json.accounts.map((a: { name: string }) => a.name)).toContain("Main");
     expect(files["transactions.csv"]).toBeDefined();
     expect(files["categories.csv"]).toBeDefined();
+    expect(files["budgets.csv"]).toBeDefined();
+    expect(json.budgets).toEqual([]);
   });
 
   test("rejects unauthenticated export requests", async ({ page, unauthUser }) => {

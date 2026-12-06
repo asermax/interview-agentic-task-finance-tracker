@@ -6,6 +6,7 @@ import { m } from "#/paraglide/messages";
 import { sendEmail } from "#/server/email.server";
 import { env } from "#/server/env.server";
 import { getLogger } from "#/server/logger.server";
+import { cleanupFinishedTasks, deleteUserTasks } from "#/server/queue.server";
 import { deleteStripeCustomer } from "#/server/stripe.server";
 import { storage } from "#/server/storage.server";
 
@@ -74,6 +75,7 @@ export async function collectUserExport(userId: string) {
     .select()
     .from(schema.import_batches)
     .where(eq(schema.import_batches.user_id, userId));
+  const budgets = await db.select().from(schema.budgets).where(eq(schema.budgets.user_id, userId));
   const receipts = await db
     .select()
     .from(schema.receipts)
@@ -111,6 +113,7 @@ export async function collectUserExport(userId: string) {
     transactions,
     rules,
     importBatches,
+    budgets,
     receipts,
     receiptItems,
     aiUsage,
@@ -139,6 +142,7 @@ export async function buildExportZip(userId: string): Promise<Uint8Array> {
         transactions: data.transactions,
         categorizationRules: data.rules,
         importBatches: data.importBatches,
+        budgets: data.budgets,
         receipts: data.receipts.map(({ image_path, ...receipt }) => ({
           ...receipt,
           image_file: image_path ? `receipts/${receipt.id}${imageExt(image_path)}` : null,
@@ -206,6 +210,19 @@ export async function buildExportZip(userId: string): Promise<Uint8Array> {
         data.categories.find((c) => c.id === r.category_id)?.name,
         r.priority,
         r.source,
+      ]),
+    ),
+  );
+  files["budgets.csv"] = strToU8(
+    toCsv(
+      ["id", "category", "currency", "limit", "limit_minor", "created_at"],
+      data.budgets.map((b) => [
+        b.id,
+        data.categories.find((c) => c.id === b.category_id)?.name,
+        b.currency,
+        formatMinor(b.limit_minor),
+        b.limit_minor,
+        b.created_at?.toISOString(),
       ]),
     ),
   );
@@ -292,10 +309,12 @@ export async function hardDeleteUser(userId: string): Promise<void> {
       .where(eq(schema.categorization_rules.user_id, userId));
     await tx.delete(schema.ai_usage).where(eq(schema.ai_usage.user_id, userId));
     await tx.delete(schema.subscriptions).where(eq(schema.subscriptions.user_id, userId));
+    await tx.delete(schema.budgets).where(eq(schema.budgets.user_id, userId));
     await tx.delete(schema.accounts).where(eq(schema.accounts.user_id, userId));
     await tx.delete(schema.categories).where(eq(schema.categories.user_id, userId));
     await tx.delete(schema.auth_tokens).where(eq(schema.auth_tokens.user_id, userId));
     await tx.delete(schema.sessions).where(eq(schema.sessions.user_id, userId));
+    await deleteUserTasks(tx, userId);
     await tx.delete(schema.users).where(eq(schema.users.id, userId));
   });
 
@@ -365,12 +384,14 @@ export async function sweepExpiredDeletions(now: Date = new Date()): Promise<num
   return expired.length;
 }
 
-/** One compliance pass: expired deletions, then expired AI raw responses. */
+/** One compliance pass: expired deletions, expired AI raw responses, then finished queue tasks. */
 export async function runComplianceSweep(now: Date = new Date()): Promise<{
   deletedUsers: number;
   purgedAiResponses: number;
+  deletedTasks: number;
 }> {
   const deletedUsers = await sweepExpiredDeletions(now);
   const purgedAiResponses = await purgeExpiredAiRawResponses(now);
-  return { deletedUsers, purgedAiResponses };
+  const deletedTasks = await cleanupFinishedTasks();
+  return { deletedUsers, purgedAiResponses, deletedTasks };
 }
