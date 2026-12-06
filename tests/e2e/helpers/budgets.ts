@@ -1,7 +1,17 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, type Page } from "../fixtures";
 import { INTERNAL_API_KEY } from "../../../playwright.config";
 
 export const SETTLE_TIMEOUT = 20_000;
+
+const RECEIPT_IMAGE = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "fixtures",
+  "images",
+  "receipt-test.png",
+);
 
 export const todayUtc = (): string => new Date().toISOString().slice(0, 10);
 
@@ -113,6 +123,16 @@ export const undoImport = async (page: Page, filename: string) => {
   await page.getByTestId("undo-confirm-button").click();
 
   await expect(page.getByTestId("undo-confirm")).toBeHidden();
+};
+
+export const scanAndSaveReceipt = async (page: Page) => {
+  await page.goto("/receipts/scan");
+  await page.getByTestId("file-input").setInputFiles(RECEIPT_IMAGE);
+  await expect(page.getByTestId("store-name-input")).toHaveValue("FAKE_STORE");
+
+  await page.getByTestId("save-receipt-btn").click();
+
+  await expect(page.getByText("Receipt saved successfully")).toBeVisible();
 };
 
 export const openAddBudget = async (page: Page) => {

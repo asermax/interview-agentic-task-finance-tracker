@@ -1,5 +1,3 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test, expect } from "./fixtures";
 import {
   addBudget,
@@ -10,6 +8,7 @@ import {
   expectSpentEventually,
   importCsvRows,
   monthOffsetUtc,
+  scanAndSaveReceipt,
   undoImport,
   waitUntilChecked,
 } from "./helpers/budgets";
@@ -18,9 +17,6 @@ import {
 // What the transaction writes do to the budgets: every save, edit and delete
 // that changes what a budget counts wakes the worker, and the card shows the
 // new total once its check has run.
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const receiptImage = path.join(__dirname, "fixtures", "images", "receipt-test.png");
 
 const createSettledBudget = async (
   page: import("./fixtures").Page,
@@ -90,12 +86,7 @@ test.describe("Budgets: transaction writes", () => {
     await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
 
-    await page.goto("/receipts/scan");
-    await page.getByTestId("file-input").setInputFiles(receiptImage);
-    await expect(page.getByTestId("store-name-input")).toHaveValue("FAKE_STORE");
-    await expect(page.getByText("Matching transaction found")).toBeVisible();
-    await page.getByTestId("save-receipt-btn").click();
-    await expect(page.getByText("Receipt saved successfully")).toBeVisible();
+    await scanAndSaveReceipt(page);
 
     await page.goto("/transactions");
     await expect(
@@ -240,5 +231,56 @@ test.describe("Budgets: CSV import", () => {
     await undoImport(page, "undo-me.csv");
 
     await expectSpentEventually(page, "Groceries", "0.00 PLN");
+  });
+});
+
+test.describe("Budgets: receipt save", () => {
+  test("counts a receipt that creates a transaction as an expense in the budget", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+
+    await scanAndSaveReceipt(page);
+
+    await expectSpentEventually(page, "Groceries", "36.99 PLN");
+  });
+
+  test("lists a transaction created from a receipt as an expense with a minus sign", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await scanAndSaveReceipt(page);
+
+    await page.goto("/transactions");
+
+    const row = page.getByTestId("transaction-row").filter({ hasText: "FAKE_STORE" });
+
+    await expect(row).toContainText("− 36.99");
+    await expect(row).not.toContainText("+ 36.99");
+  });
+
+  test("leaves the budget unchanged when a receipt is linked to an existing expense", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await createSettledBudget(page, "Groceries", "100");
+    await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
+    await expectSpentEventually(page, "Groceries", "36.99 PLN");
+
+    await scanAndSaveReceipt(page);
+    await page.waitForTimeout(3000);
+
+    await expectSpentEventually(page, "Groceries", "36.99 PLN");
+
+    await page.goto("/transactions");
+
+    await expect(
+      page
+        .getByTestId("transaction-row")
+        .filter({ hasText: "Receipt shop" })
+        .getByTestId("view-receipt"),
+    ).toBeVisible();
+    await expect(page.getByTestId("transaction-row")).toHaveCount(1);
   });
 });
