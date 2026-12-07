@@ -1,20 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { budgetQuerySchema, findBudgets } from "#/server/budgets.server";
-import { rejectUnlessInternal } from "#/server/internal-auth.server";
+import { internalApiKeyMiddleware } from "#/server/internal-auth.server";
 
 //
 // API route for the Python worker: the budgets matching its filters, with
-// no paging. Authenticated by the x-internal-api-key header; the CSRF check
-// already lets through requests without browser headers.
+// no paging. Its middleware checks the x-internal-api-key header for this
+// route and every route under /api/budgets; the CSRF check already lets
+// through requests without browser headers.
 export const Route = createFileRoute("/api/budgets")({
   server: {
+    middleware: [internalApiKeyMiddleware],
     handlers: {
       GET: async ({ request }) => {
-        const rejection = rejectUnlessInternal(request);
-        if (rejection != null) {
-          return rejection;
-        }
-
         const searchParams = new URL(request.url).searchParams;
         const parsedQuery = budgetQuerySchema.safeParse({
           userId: searchParams.get("userId") ?? undefined,

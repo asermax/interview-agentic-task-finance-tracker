@@ -1,19 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { checkBudget } from "#/server/budgets.server";
-import { rejectUnlessInternal } from "#/server/internal-auth.server";
 
 //
 // API route for the Python worker: recomputes one budget. 404 when the
-// budget is gone, which the worker treats as done.
+// budget is gone, which the worker treats as done. The parent /api/budgets
+// route's middleware checks the x-internal-api-key header.
 export const Route = createFileRoute("/api/budgets/$budgetId/check")({
   server: {
     handlers: {
-      POST: async ({ request, params }) => {
-        const rejection = rejectUnlessInternal(request);
-        if (rejection != null) {
-          return rejection;
-        }
-
+      POST: async ({ params }) => {
         const checkBudgetResult = await checkBudget(params.budgetId);
 
         if (checkBudgetResult == null) {
