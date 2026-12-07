@@ -1,5 +1,6 @@
 #
-# PRs: full check (typecheck, lint, unit, E2E against the production build).
+# PRs: full check (typecheck, lint, unit, the worker's lint, types and tests, E2E
+# with the worker against the production build).
 # Merges to main: same check, then build and push the Docker images (the app
 # and the Python worker) to GHCR tagged with the commit SHA. Deployment pulls
 # SHA-tagged images — see docs/runbooks/deploy.md; the deploy step itself is
@@ -29,7 +30,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.13.13"
-      - run: uv sync
+      - run: uv sync --locked
         working-directory: worker
       - run: pnpm exec playwright install chromium --with-deps
       - run: pnpm run check:e2e
