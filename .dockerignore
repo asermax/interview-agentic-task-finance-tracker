@@ -4,6 +4,7 @@ node_modules
 .tanstack
 .git
 .github
+worker
 data
 test-results
 playwright-report
