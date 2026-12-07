@@ -26,8 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pipx install poetry==2.5.2
-      - run: poetry install
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.13"
+      - run: uv sync
         working-directory: worker
       - run: pnpm exec playwright install chromium --with-deps
       - run: pnpm run check:e2e

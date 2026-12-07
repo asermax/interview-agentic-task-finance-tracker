@@ -3,14 +3,16 @@
 # (DATABASE_URL, APP_URL, INTERNAL_API_KEY).
 
 FROM python:3.13-slim
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
 WORKDIR /app
-RUN pip install --no-cache-dir poetry==2.5.2
-ENV POETRY_VIRTUALENVS_CREATE=false \
-    POETRY_NO_INTERACTION=1 \
+ENV UV_NO_DEV=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
-COPY pyproject.toml poetry.lock ./
-RUN poetry install --only main --no-root
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-install-project
 COPY src ./src
-RUN poetry install --only main
+RUN uv sync --locked --no-editable
 USER nobody
 CMD ["budget-worker"]

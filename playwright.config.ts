@@ -70,7 +70,7 @@ export default defineConfig({
       reuseExistingServer: false, // We don't want to reuse existing server to avoid writing to the live database! Agents: ask the user to close the server if it's open.
     },
     {
-      command: "poetry run budget-worker",
+      command: "uv run budget-worker",
       cwd: "worker",
       wait: { stdout: /budget worker ready/ },
       env: {
