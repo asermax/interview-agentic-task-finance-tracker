@@ -352,16 +352,15 @@ function DeleteConfirm({
             {m.delete_category_confirm({ name: categoryName })}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {hasChildren && (
-          <div className="p-2 rounded-md bg-amber-500/10 text-amber-600 text-xs">
-            {m.delete_will_remove_children({ n: childCount })}
+        {hasChildren || budgetCount > 0 ? (
+          <div
+            data-testid="delete-category-warnings"
+            className="p-2 rounded-md bg-amber-500/10 text-amber-600 text-xs space-y-1"
+          >
+            {hasChildren ? <p>{m.delete_will_remove_children({ n: childCount })}</p> : null}
+            {budgetCount > 0 ? <p>{m.delete_will_remove_budgets({ n: budgetCount })}</p> : null}
           </div>
-        )}
-        {budgetCount > 0 && (
-          <div className="p-2 rounded-md bg-amber-500/10 text-amber-600 text-xs">
-            {m.delete_will_remove_budgets({ n: budgetCount })}
-          </div>
-        )}
+        ) : null}
         {hasTransactions ? (
           <>
             <p className="text-xs text-muted-foreground">

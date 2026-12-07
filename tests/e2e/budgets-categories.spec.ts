@@ -33,7 +33,11 @@ test.describe("Budgets: category delete", () => {
 
     const dialog = await openDeleteCategory(page, "Groceries");
 
-    await expect(dialog.getByText("This will also delete 2 budget(s).")).toBeVisible();
+    const warnings = dialog.getByTestId("delete-category-warnings");
+
+    await expect(warnings).toHaveCount(1);
+    await expect(warnings).toContainText("sub-category/sub-categories");
+    await expect(warnings).toContainText("This will also delete 2 budget(s).");
 
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(dialog).toBeHidden();
@@ -53,6 +57,7 @@ test.describe("Budgets: category delete", () => {
     const dialog = await openDeleteCategory(page, "Plain category");
 
     await expect(dialog.getByText(/budget\(s\)/)).toBeHidden();
+    await expect(dialog.getByTestId("delete-category-warnings")).toBeHidden();
   });
 
   test("lowers the parent's budget when a subcategory is deleted and its expenses left uncategorised", async ({
