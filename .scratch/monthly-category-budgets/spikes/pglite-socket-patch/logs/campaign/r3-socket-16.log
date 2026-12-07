@@ -1,0 +1,84 @@
+[node 15:16:25.797] python worker pid 51133
+[py   12:16:25.903] worker starting, poll_interval=0.25
+[node 15:16:25.927] PASS M1 sdk commit {"tx1":1}
+[node 15:16:25.934] PASS M1 sdk rollback {"rbId":2}
+[node 15:16:25.940] PASS M1 drizzle commit {"tx2":3}
+[node 15:16:25.946] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-4' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InvalidSqlStatementName('unnamed prepared statement does not exist')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[py   12:16:26.900] spawned email 01a24bed-8490-7fff-ac75-d5da9940e7a1 again -> 01a24bed-8490-7fff-ac75-d5da9940e7a1
+[py   12:16:26.933] spawned email 01a24bed-84b3-7000-9636-5e66dd899874 again -> 01a24bed-84b3-7000-9636-5e66dd899874
+[absurd] task execution failed: error: unnamed prepared statement does not exist
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.queryWithTaskStateCheck (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:83:20)
+    at async TaskContext.persistCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:184:9)
+    at async TaskContext.completeStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:134:9)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:100:16)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 106,
+  severity: 'ERROR',
+  code: '26000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1784',
+  routine: 'exec_bind_message'
+}
+[absurd] task execution failed: error: unnamed prepared statement does not exist
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async completeTaskRun (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:896:9)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:823:17)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 106,
+  severity: 'ERROR',
+  code: '26000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1784',
+  routine: 'exec_bind_message'
+}
+[py   12:16:27.003] spawned email 01a24bed-84f8-7fff-8317-35796a5bf815 again -> 01a24bed-84f8-7fff-8317-35796a5bf815
+[py   12:16:27.309] spawned email 01a24bed-862b-7000-a67a-e3060be6600b again -> 01a24bed-862b-7000-a67a-e3060be6600b
+[py   12:16:27.616] spawned email 01a24bed-875c-7fff-badf-8fdd7b0d8ecf again -> 01a24bed-875c-7fff-badf-8fdd7b0d8ecf
+[node 15:17:28.189] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bed-8490-7fff-ac75-d5da9940e7a1"}
+[node 15:17:28.189] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:17:28.246] worker stopped
+RESULT_JSON {"seed":16,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[{"id":"b2","emails":2,"over":true}],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":6,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":false,"flakyAttempts":"1,2,3","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"worker did not finish task within claim interval","n":1},{"q":"node","m":"unnamed prepared statement does not exist","n":2}],"transactionsCommitted":57,"problems":["email-count-wrong","flaky-retry-wrong"]},"latency":{"pyPickupP50":161,"pyPickupP95":254,"pyPickupMax":263,"n":56,"nodeEmailP50":175,"nodeEmailMax":253},"pyReadyMs":116,"burstMs":1572,"deliberateRollbacks":6,"drainMs":59164,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":63857},"unhandled":[],"failedChecks":[],"durationMs":63874}

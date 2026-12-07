@@ -1,0 +1,2 @@
+[node 15:29:48.817] python worker pid 60829
+RESULT_JSON {"seed":29,"nodeClient":"inproc","step":"wait-python-ready","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"killed-by-outer-timeout","step":"wait-python-ready"},"checks":{},"integrity":{},"latency":{},"durationMs":2126}

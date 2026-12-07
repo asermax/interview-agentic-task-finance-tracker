@@ -1,0 +1,204 @@
+[236053   0.06s] w1 run attempt=1 mode=seq lease_left=29.99
+[236053   2.65s] w1 phase done attempt=1 in 2.587s failures=[]
+{
+ "round": "a0_seq",
+ "wall_secs_until_terminal": 2.66,
+ "task": [
+  "completed",
+  1,
+  {
+   "secs": 2.587,
+   "attempt": 1,
+   "failures": {}
+  }
+ ],
+ "runs": [
+  [
+   1,
+   "completed",
+   "w1",
+   null,
+   null
+  ]
+ ],
+ "checkpoints (name, owner attempt)": [
+  [
+   "check:b1",
+   1
+  ],
+  [
+   "check:b2",
+   1
+  ],
+  [
+   "check:b3",
+   1
+  ],
+  [
+   "check:b4",
+   1
+  ],
+  [
+   "check:b5",
+   1
+  ]
+ ],
+ "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [
+  [
+   "b1",
+   1,
+   1,
+   "w1",
+   "29.99",
+   "0.501",
+   "ok"
+  ],
+  [
+   "b2",
+   1,
+   1,
+   "w1",
+   "29.99",
+   "0.5",
+   "ok"
+  ],
+  [
+   "b3",
+   1,
+   1,
+   "w1",
+   "30",
+   "0.501",
+   "ok"
+  ],
+  [
+   "b4",
+   1,
+   1,
+   "w1",
+   "29.99",
+   "0.5",
+   "ok"
+  ],
+  [
+   "b5",
+   1,
+   1,
+   "w1",
+   "29.99",
+   "0.501",
+   "ok"
+  ],
+  [
+   "__phase__",
+   1,
+   0,
+   "w1",
+   "30",
+   "2.587",
+   "{}"
+  ]
+ ]
+}
+[236053   3.77s] w1 run attempt=1 mode=gather lease_left=29.99
+[236053   4.32s] w1 phase done attempt=1 in 0.546s failures=[]
+{
+ "round": "a1_gather",
+ "wall_secs_until_terminal": 0.62,
+ "task": [
+  "completed",
+  1,
+  {
+   "secs": 0.546,
+   "attempt": 1,
+   "failures": {}
+  }
+ ],
+ "runs": [
+  [
+   1,
+   "completed",
+   "w1",
+   null,
+   null
+  ]
+ ],
+ "checkpoints (name, owner attempt)": [
+  [
+   "check:b1",
+   1
+  ],
+  [
+   "check:b2",
+   1
+  ],
+  [
+   "check:b3",
+   1
+  ],
+  [
+   "check:b4",
+   1
+  ],
+  [
+   "check:b5",
+   1
+  ]
+ ],
+ "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [
+  [
+   "b1",
+   1,
+   1,
+   "w1",
+   "29.99",
+   "0.501",
+   "ok"
+  ],
+  [
+   "b2",
+   1,
+   1,
+   "w1",
+   "29.98",
+   "0.5",
+   "ok"
+  ],
+  [
+   "b3",
+   1,
+   1,
+   "w1",
+   "29.98",
+   "0.5",
+   "ok"
+  ],
+  [
+   "b4",
+   1,
+   1,
+   "w1",
+   "29.98",
+   "0.501",
+   "ok"
+  ],
+  [
+   "b5",
+   1,
+   1,
+   "w1",
+   "29.98",
+   "0.5",
+   "ok"
+  ],
+  [
+   "__phase__",
+   1,
+   0,
+   "w1",
+   "30",
+   "0.546",
+   "{}"
+  ]
+ ]
+}

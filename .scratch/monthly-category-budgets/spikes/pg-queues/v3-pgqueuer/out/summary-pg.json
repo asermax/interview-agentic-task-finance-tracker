@@ -1,0 +1,157 @@
+{
+  "run": "pg",
+  "schemaInstall": {
+    "install": {
+      "args": ["install"],
+      "code": 0,
+      "timedOut": false,
+      "ms": 575,
+      "out": "Installed PgQueuer schema (durability=durable)."
+    },
+    "verify": {
+      "code": 0,
+      "timedOut": false,
+      "ms": 576,
+      "out": "All required PgQueuer database objects are present."
+    }
+  },
+  "worker": {
+    "pid": 155150,
+    "python_reported_pid": "155150",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "log": "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/out/worker-pg.log",
+    "listener_warnings": 0
+  },
+  "assertions": {
+    "1_commit_enqueued_and_handled": true,
+    "1_rollback_drops_both": true,
+    "2_spent_updated_and_flagged": true,
+    "2_dedupe_skip_while_queued": true,
+    "2_dedupe_allows_after_completion": true,
+    "3_node_consumer_one_email_b1": true,
+    "4_two_schedulers_one_run_per_trigger": true,
+    "4_month_done_collapses_to_one": true,
+    "5_retry_then_success": true,
+    "worker_clean_exit": true
+  },
+  "results": {
+    "dedupe_node": {
+      "first_insert_ids": ["4"],
+      "second_insert_ids": [],
+      "queued_rows_with_key": 1,
+      "insert_after_completion_ids": ["6"],
+      "emails_for_key": 2
+    },
+    "dedupe_python": ["[1]", "[None]", "raise-mode: DuplicateJobError ['py:demo']"],
+    "m1_commit": {
+      "transactionId": 1,
+      "jobId": "7",
+      "e2e_ms": 213
+    },
+    "m1_rollback": {
+      "error": "forced rollback",
+      "transactions_rows": 0,
+      "queue_rows": 0,
+      "brb_budget": {
+        "spent": "0",
+        "over_notified": false
+      }
+    },
+    "over_budget": {
+      "budget": {
+        "spent": "140",
+        "limit_amount": "100",
+        "over_notified": true
+      },
+      "emails_b1": 1,
+      "email_latency_ms": [
+        {
+          "job_ref": "pgq:11",
+          "ms": "105"
+        }
+      ]
+    },
+    "retry": {
+      "attempts": [
+        {
+          "attempt": 0,
+          "ms_since_previous": null
+        },
+        {
+          "attempt": 1,
+          "ms_since_previous": "522"
+        }
+      ],
+      "log": ["queued", "picked", "queued", "picked", "successful"]
+    },
+    "monthly": {
+      "monthly_runs": [
+        {
+          "month": "2026-12",
+          "job_ref": "schedule:1"
+        },
+        {
+          "month": "2026-12",
+          "job_ref": "schedule:1"
+        }
+      ],
+      "month_done": [
+        {
+          "month": "2026-12"
+        }
+      ],
+      "schedules": [
+        {
+          "id": "1",
+          "expression": "0 0 1 * *",
+          "entrypoint": "monthly-recompute",
+          "status": "queued",
+          "next_run": "2027-01-01 00:00:00.000234+00",
+          "last_run": "2026-12-06 01:29:48.342999+00"
+        }
+      ]
+    },
+    "pickups": [
+      {
+        "entrypoint": "transaction-changed",
+        "job_id": "7",
+        "ms": "141"
+      },
+      {
+        "entrypoint": "transaction-changed",
+        "job_id": "9",
+        "ms": "19"
+      },
+      {
+        "entrypoint": "transaction-changed",
+        "job_id": "10",
+        "ms": "22"
+      }
+    ],
+    "queue_left": [
+      {
+        "entrypoint": "py-dedupe-demo",
+        "status": "queued",
+        "dedupe_key": "py:demo"
+      }
+    ],
+    "consumer_errors": []
+  },
+  "timings": {
+    "db_ready": 31,
+    "schema_installed": 1193,
+    "worker_ready": 1807,
+    "dedupe_first_email": 2033,
+    "dedupe_second_email": 2245,
+    "m1_commit_done": 2256,
+    "m1_commit_handled": 2462,
+    "b1_spent_140": 5091,
+    "b1_email": 5195,
+    "retry_done": 6932,
+    "monthly_done": 6937,
+    "worker_stopped": 7300
+  }
+}

@@ -1,0 +1,10 @@
+[236391   0.04s] started worker wA pid 236400
+[236400   0.03s] wA run attempt=1 mode=gather lease_left=3.98
+[236391   2.05s] killed wA pid 236400
+[236391   2.05s] started worker wB pid 236417
+[236417   3.01s] wB run attempt=2 mode=gather lease_left=3.99
+[236417   6.03s] wB phase done attempt=2 in 3.018s failures=[]
+round: "a3_kill"
+at_kill: {"task": ["running", 1, null], "runs": [[1, "running", "wA", null, null]], "checkpoints (name, owner attempt)": [["check:b1", 1], ["check:b2", 1], ["check:b3", 1]], "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [["b1", 1, 1, "wA", "3.98", "0.301", "ok"], ["b2", 1, 1, "wA", "3.98", "0.601", "ok"], ["b3", 1, 1, "wA", "3.98", "0.903", "ok"]]}
+final: {"task": ["completed", 2, {"secs": 3.018, "attempt": 2, "failures": {}}], "runs": [[1, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"], [2, "completed", "wB", null, null]], "checkpoints (name, owner attempt)": [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 2], ["check:b5", 2]], "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [["b1", 1, 1, "wA", "3.98", "0.301", "ok"], ["b2", 1, 1, "wA", "3.98", "0.601", "ok"], ["b3", 1, 1, "wA", "3.98", "0.903", "ok"], ["b4", 2, 1, "wB", "3.99", "2.503", "ok"], ["b5", 2, 1, "wB", "3.99", "3.001", "ok"], ["__phase__", 2, 0, "wB", "4", "3.018", "{}"]]}
+

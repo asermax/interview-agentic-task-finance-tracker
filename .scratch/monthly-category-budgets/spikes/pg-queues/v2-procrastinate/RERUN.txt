@@ -1,0 +1,24 @@
+# Variant V2: Procrastinate 3.12 (Python worker) + raw SQL from Node
+# Requires: Node 26, pnpm, poetry 2.x, uv-managed CPython 3.13, postgres:17 container on 127.0.0.1:55499 for MODE=pg
+
+cd /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v2-procrastinate
+
+# Node side (exact versions are pinned in package.json / pnpm-lock.yaml)
+pnpm install --frozen-lockfile
+
+# Python side (poetry.toml sets virtualenvs.in-project = true -> ./.venv)
+poetry env use /home/agus/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+poetry install
+
+# Local dev path: in-process PGlite 0.6.1 + pglite-socket on 127.0.0.1:55412, Node uses the PGlite instance directly
+MODE=pglite NODE_CLIENT=inproc LOG_DIR=/tmp node run.mjs
+
+# Same, but Node also talks to PGlite through the socket with node-postgres (all clients serialized by the socket queue)
+MODE=pglite NODE_CLIENT=socket LOG_DIR=/tmp node run.mjs
+
+# Production path: real Postgres 17 (drops and recreates schema "public" in database v2)
+MODE=pg DATABASE_URL=postgresql://postgres:spike@127.0.0.1:55499/v2 LOG_DIR=/tmp node run.mjs
+
+# run.mjs installs the Procrastinate schema itself by running: .venv/bin/procrastinate --app=worker.app schema --apply
+# (PYTHONPATH=. and PROCRASTINATE_DSN set), spawns ".venv/bin/python worker.py run" and stops it with SIGTERM by PID.
+# Outputs: LOG_DIR/summary-<mode>-<client>.json and LOG_DIR/worker-<mode>-<client>.log

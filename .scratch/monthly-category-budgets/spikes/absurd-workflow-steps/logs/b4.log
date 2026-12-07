@@ -1,0 +1,20 @@
+[236879   0.04s] wA run attempt=1 mode=gather lease_left=2.98
+[236870   0.54s] workers 236879 236886
+[236886   3.01s] wB run attempt=2 mode=gather lease_left=2.99
+[236879   8.42s] wA run attempt=3 mode=gather lease_left=2.99
+round: "b4nohb"
+task: ["failed", 3, null]
+runs: [[1, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"], [2, "failed", "wB", "$ClaimTimeout", "worker did not finish task within claim interval"], [3, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "wA", "2.97", "0.301", "ok"], ["b2", 1, 1, "wA", "2.97", "0.301", "ok"], ["b3", 1, 1, "wA", "2.97", "0.301", "error"], ["b3", 1, 2, "wA", "2", "0.3", "error"], ["b3", 2, 1, "wB", "2.99", "0.3", "error"], ["b3", 1, 3, "wA", "-0.32", "0.301", "error"], ["b3", 2, 2, "wB", "1.67", "0.3", "error"], ["b3", 2, 3, "wB", "-0.64", "0.3", "error"], ["b3", 1, 4, "wA", "-4.64", "0.3", "ok"], ["b3", 3, 1, "wA", "2.99", "0.301", "error"], ["b3", 3, 2, "wA", "1.68", "0.301", "error"], ["b3", 2, 4, "wB", "-4.96", "0.3", "ok"], ["b3", 3, 3, "wA", "-0.64", "0.3", "error"]]
+
+[236983   0.03s] wA run attempt=1 mode=gather lease_left=2.99
+[236870  15.58s] workers 236983 236991
+[236991   6.71s] wB run attempt=2 mode=gather lease_left=2.99
+[236983  14.37s] wA run attempt=3 mode=gather lease_left=2.99
+round: "b4hb"
+task: ["failed", 3, null]
+runs: [[1, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"], [2, "failed", "wB", "$ClaimTimeout", "worker did not finish task within claim interval"], [3, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "wA", "2.98", "0.301", "ok"], ["b2", 1, 1, "wA", "2.98", "0.301", "ok"], ["b3", 1, 1, "wA", "2.98", "0.301", "error"], ["b3", 1, 2, "wA", "2", "0.3", "error"], ["b3", 1, 3, "wA", "0.99", "0.3", "error"], ["b3", 2, 1, "wB", "2.99", "0.3", "error"], ["b3", 1, 4, "wA", "-1.01", "0.301", "ok"], ["b3", 2, 2, "wB", "2", "0.3", "error"], ["b3", 2, 3, "wB", "0.99", "0.3", "error"], ["b3", 3, 1, "wA", "2.99", "0.3", "error"], ["b3", 2, 4, "wB", "-1.01", "0.3", "ok"], ["b3", 3, 2, "wA", "1.99", "0.3", "error"], ["b3", 3, 3, "wA", "0.99", "0.301", "error"], ["b3", 3, 4, "wA", "-1.01", "0.301", "ok"]]
+

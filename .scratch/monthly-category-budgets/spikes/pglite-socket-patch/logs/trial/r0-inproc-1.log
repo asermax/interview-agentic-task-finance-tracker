@@ -1,0 +1,13 @@
+[node 14:56:01.587] python worker pid 35191
+[py   11:56:01.695] worker starting, poll_interval=0.25
+[node 14:56:01.804] PASS M1 sdk commit {"tx1":1}
+[node 14:56:01.807] PASS M1 sdk rollback {"rbId":2}
+[node 14:56:01.810] PASS M1 drizzle commit {"tx2":3}
+[node 14:56:01.814] PASS M1 drizzle rollback {"rbId":4}
+[py   11:56:02.393] spawned email 01a24bda-d554-7fff-8a57-a1c0cae48dc6 again -> 01a24bda-d554-7fff-8a57-a1c0cae48dc6
+[py   11:56:03.175] spawned email 01a24bda-d864-7fff-ae46-44a7c84c31ab again -> 01a24bda-d864-7fff-ae46-44a7c84c31ab
+[py   11:56:03.553] spawned email 01a24bda-d9df-7000-8df8-2150de1d9157 again -> 01a24bda-d9df-7000-8df8-2150de1d9157
+[node 14:56:05.160] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bda-d554-7fff-8a57-a1c0cae48dc6"}
+[node 14:56:05.160] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   11:56:05.353] worker stopped
+RESULT_JSON {"seed":1,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b4","spent":72,"txSum":78}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch"]},"latency":{"pyPickupP50":153,"pyPickupP95":243,"pyPickupMax":252,"n":57,"nodeEmailP50":160,"nodeEmailMax":174},"pyReadyMs":204,"burstMs":1539,"deliberateRollbacks":6,"drainMs":302,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5545},"unhandled":[],"failedChecks":[],"durationMs":5789}

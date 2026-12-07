@@ -1,0 +1,14 @@
+[node 15:14:23.349] python worker pid 49772
+[py   12:14:23.517] worker starting, poll_interval=0.25
+[node 15:14:23.594] PASS M1 sdk commit {"tx1":1}
+[node 15:14:23.602] PASS M1 sdk rollback {"rbId":2}
+[node 15:14:23.610] PASS M1 drizzle commit {"tx2":3}
+[node 15:14:23.616] PASS M1 drizzle rollback {"rbId":4}
+[py   12:14:24.018] spawned email 01a24beb-a48c-7fff-ae2b-276537c281ca again -> 01a24beb-a48c-7fff-ae2b-276537c281ca
+[py   12:14:25.251] spawned email 01a24beb-a95c-7fff-b631-a8b1e30ed64f again -> 01a24beb-a95c-7fff-b631-a8b1e30ed64f
+[py   12:14:26.465] spawned email 01a24beb-ae1c-7fff-9183-2e9f8d3a7178 again -> 01a24beb-ae1c-7fff-9183-2e9f8d3a7178
+[py   12:14:26.781] spawned email 01a24beb-af58-7fff-b634-17e17c2f4ea0 again -> 01a24beb-af58-7fff-b634-17e17c2f4ea0
+[py   12:14:27.066] spawned email 01a24beb-b077-7000-a5c7-69bed52014f2 again -> 01a24beb-b077-7000-a5c7-69bed52014f2
+[node 15:15:23.829] RUN_ERROR during burst Query read timeout
+[py   12:15:23.907] worker stopped
+RESULT_JSON {"seed":14,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"unnamed prepared statement does not exist","n":2}],"transactionsCommitted":56,"problems":[]},"latency":{"pyPickupP50":169,"pyPickupP95":241,"pyPickupMax":260,"n":56,"nodeEmailP50":166,"nodeEmailMax":232},"pyReadyMs":220,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62474},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":82481}

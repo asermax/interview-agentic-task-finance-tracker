@@ -1,0 +1,34 @@
+[node 15:27:38.243] python worker pid 59185
+[py   12:27:38.354] worker starting, poll_interval=0.25
+[node 15:27:38.380] PASS M1 sdk commit {"tx1":1}
+[node 15:27:38.385] PASS M1 sdk rollback {"rbId":2}
+[node 15:27:38.390] PASS M1 drizzle commit {"tx2":3}
+[node 15:27:38.394] PASS M1 drizzle rollback {"rbId":4}
+[node 15:27:38.628] node worker error bind message supplies 4 parameters, but prepared statement "" requires 3
+Task exception was never retrieved
+future: <Task finished name='Task-3' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InternalError('got no result from the query')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.InternalError: got no result from the query
+[py   12:27:39.385] spawned email 01a24bf7-c774-7fff-922f-764076059a10 again -> 01a24bf7-c774-7fff-922f-764076059a10
+[node 15:27:39.388] node worker error portal "" does not exist
+[py   12:27:39.441] spawned email 01a24bf7-c7af-7000-b539-9fc4b8cdab7d again -> 01a24bf7-c7af-7000-b539-9fc4b8cdab7d
+[py   12:27:39.783] spawned email 01a24bf7-c904-7fff-a48d-fc625d210a92 again -> 01a24bf7-c904-7fff-a48d-fc625d210a92
+[py   12:27:40.099] spawned email 01a24bf7-ca40-7fff-90d3-3bb7874fd9c5 again -> 01a24bf7-ca40-7fff-90d3-3bb7874fd9c5
+[py   12:27:40.112] spawned email 01a24bf7-ca4e-7000-a0a4-63539978cfe4 again -> 01a24bf7-ca4e-7000-a0a4-63539978cfe4
+[node 15:28:40.565] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf7-c774-7fff-922f-764076059a10"}
+[node 15:28:40.566] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:28:40.743] worker stopped
+RESULT_JSON {"seed":26,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 4 parameters, but prepared statement \"\" requires 3","portal \"\" does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":5,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"budget","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":159,"pyPickupP95":255,"pyPickupMax":256,"n":56,"nodeEmailP50":139,"nodeEmailMax":270},"pyReadyMs":119,"burstMs":1822,"deliberateRollbacks":6,"drainMs":58846,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64232},"unhandled":[],"failedChecks":[],"durationMs":64444}

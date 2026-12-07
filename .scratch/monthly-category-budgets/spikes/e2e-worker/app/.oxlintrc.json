@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "ignorePatterns": [".opencode", ".agents", "lat.md", ".pi"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "builtin": true
+  },
+  "overrides": [
+    {
+      "files": ["src/components/**", "src/lib/**", "src/routes/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tanstack/react-start/server",
+                "message": "Server-only module: import it from a *.functions.ts server function instead (AGENTS.md, server function rule)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["**/*.server", "**/*.server.ts"],
+                "message": "Server-only module: import it from a *.functions.ts server function instead (AGENTS.md, server function rule)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.tsx"],
+      "plugins": ["react"],
+      "rules": {
+        "react/jsx-no-literals": [
+          "error",
+          {
+            "noStrings": true,
+            "ignoreProps": true,
+            "restrictedAttributes": ["placeholder", "aria-label", "title", "alt"],
+            "allowedStrings": [
+              " ",
+              "·",
+              "—",
+              "→",
+              "›",
+              "↑",
+              "↓",
+              "×",
+              "✕",
+              "*",
+              "/",
+              ":",
+              "(",
+              ")",
+              "+",
+              "−",
+              "∞",
+              "0",
+              "..."
+            ]
+          }
+        ],
+        "react-hooks/exhaustive-deps": "off",
+        "react/set-state-in-effect": "off",
+        "react/static-components": "off",
+        "react/immutability": "off"
+      }
+    }
+  ],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ]
+  }
+}

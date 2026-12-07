@@ -1,0 +1,14 @@
+[node 15:27:30.814] python worker pid 59092
+[py   12:27:31.054] worker starting, poll_interval=0.25
+[node 15:27:31.173] PASS M1 sdk commit {"tx1":1}
+[node 15:27:31.184] PASS M1 sdk rollback {"rbId":2}
+[node 15:27:31.193] PASS M1 drizzle commit {"tx2":3}
+[node 15:27:31.199] PASS M1 drizzle rollback {"rbId":4}
+[py   12:27:31.855] spawned email 01a24bf7-aa0b-7000-b839-3a67ced3b090 again -> 01a24bf7-aa0b-7000-b839-3a67ced3b090
+[py   12:27:32.197] spawned email 01a24bf7-ab64-7000-bab1-f32593da5d61 again -> 01a24bf7-ab64-7000-bab1-f32593da5d61
+[py   12:27:32.212] spawned email 01a24bf7-ab71-7fff-8d23-0eaf62c10067 again -> 01a24bf7-ab71-7fff-8d23-0eaf62c10067
+[py   12:27:32.530] spawned email 01a24bf7-acb0-7fff-b9c3-b9d929e170bb again -> 01a24bf7-acb0-7fff-b9c3-b9d929e170bb
+[node 15:27:34.518] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf7-aa0b-7000-b839-3a67ced3b090"}
+[node 15:27:34.519] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:27:34.609] worker stopped
+RESULT_JSON {"seed":25,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":120,"pyPickupP95":243,"pyPickupMax":257,"n":57,"nodeEmailP50":227,"nodeEmailMax":241},"pyReadyMs":325,"burstMs":1510,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5414},"unhandled":[],"failedChecks":[],"durationMs":5523}

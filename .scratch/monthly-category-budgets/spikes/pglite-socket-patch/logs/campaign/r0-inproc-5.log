@@ -1,0 +1,14 @@
+[node 15:05:30.862] python worker pid 42338
+[py   12:05:30.957] worker starting, poll_interval=0.25
+[node 15:05:30.987] PASS M1 sdk commit {"tx1":1}
+[node 15:05:30.990] PASS M1 sdk rollback {"rbId":2}
+[node 15:05:30.993] PASS M1 drizzle commit {"tx2":3}
+[node 15:05:30.995] PASS M1 drizzle rollback {"rbId":4}
+[py   12:05:31.677] spawned email 01a24be3-851c-7000-b21d-16ecf9c71154 again -> 01a24be3-851c-7000-b21d-16ecf9c71154
+[py   12:05:31.701] spawned email 01a24be3-8533-7000-9128-4822191e6b4f again -> 01a24be3-8533-7000-9128-4822191e6b4f
+[py   12:05:32.326] spawned email 01a24be3-87a3-7000-a5dd-5497c432cb26 again -> 01a24be3-87a3-7000-a5dd-5497c432cb26
+[py   12:05:32.630] spawned email 01a24be3-88d4-7fff-ab8b-e38261e38453 again -> 01a24be3-88d4-7fff-ab8b-e38261e38453
+[node 15:05:34.574] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be3-851c-7000-b21d-16ecf9c71154"}
+[node 15:05:34.574] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:05:34.669] worker stopped
+RESULT_JSON {"seed":5,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b3","spent":179,"txSum":210},{"id":"b6","spent":126,"txSum":162},{"id":"b8","spent":132,"txSum":163}],"emailWrong":[{"id":"b8","emails":1,"over":false}],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":2,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":false,"flakyAttempts":"1,2,3","failedRunReasons":[{"q":"budget","m":"bind message supplies 3 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"got no result from the query","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","tx-not-applied","email-task-count-wrong","flaky-retry-wrong"]},"latency":{"pyPickupP50":111,"pyPickupP95":258,"pyPickupMax":262,"n":57,"nodeEmailP50":157,"nodeEmailMax":197},"pyReadyMs":112,"burstMs":1467,"deliberateRollbacks":6,"drainMs":606,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5110},"unhandled":[],"failedChecks":[],"durationMs":5229}

@@ -1,0 +1,38 @@
+[node 15:14:26.772] python worker pid 49851
+[py   12:14:26.944] worker starting, poll_interval=0.25
+[node 15:14:27.028] PASS M1 sdk commit {"tx1":1}
+[node 15:14:27.035] PASS M1 sdk rollback {"rbId":2}
+[node 15:14:27.042] PASS M1 drizzle commit {"tx2":3}
+[node 15:14:27.049] PASS M1 drizzle rollback {"rbId":4}
+[py   12:14:27.388] spawned email 01a24beb-b1b9-7fff-9f46-8901bcea93a0 again -> 01a24beb-b1b9-7fff-9f46-8901bcea93a0
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 83, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 77, in main
+    await app.start_worker(worker_id="py-1", claim_timeout=60, concurrency=2, poll_interval=0.25)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2193, in start_worker
+    tasks = await self.claim_tasks(
+            ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2155, in claim_tasks
+    await cursor.execute(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[node 15:14:33.236] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24beb-b1b9-7fff-9f46-8901bcea93a0"}
+[node 15:14:33.236] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+RESULT_JSON {"seed":14,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"python-worker-exited","pendingTasks":34,"pyExited":{"code":1,"sig":null,"atMs":2856}},"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b1","spent":47,"txSum":199},{"id":"b2","spent":40,"txSum":52},{"id":"b3","spent":57,"txSum":105},{"id":"b4","spent":68,"txSum":186},{"id":"b5","spent":73,"txSum":163},{"id":"b6","spent":10,"txSum":110},{"id":"b7","spent":67,"txSum":213},{"id":"b8","spent":78,"txSum":114},{"id":"bflaky","spent":0,"txSum":10}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":1,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":34,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":1,"emailTasksWrongKey":0,"emailsTotal":1,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":24},{"q":"budget","state":"pending","n":34},{"q":"node","state":"completed","n":1}],"stuckTasks":34,"runsNotFinal":34,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","tx-not-applied","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":154,"pyPickupP95":223,"pyPickupMax":229,"n":22,"nodeEmailP50":142,"nodeEmailMax":142},"pyReadyMs":227,"burstMs":1678,"deliberateRollbacks":6,"drainMs":3003,"pyExitedBeforeShutdown":{"code":1,"sig":null,"atMs":2856},"pyExit":{"code":1,"sig":null,"atMs":2856},"unhandled":[],"failedChecks":[],"durationMs":8447}

@@ -1,0 +1,8 @@
+[project]
+name = "v2-procrastinate-spike"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["procrastinate (>=3.12,<3.13)", "psycopg[binary,pool] (>=3.3.9,<4.0.0)"]
+
+[tool.poetry]
+package-mode = false

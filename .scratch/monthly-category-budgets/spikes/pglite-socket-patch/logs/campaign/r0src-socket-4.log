@@ -1,0 +1,16 @@
+[node 15:03:07.798] python worker pid 40908
+[py   12:03:07.892] worker starting, poll_interval=0.25
+[node 15:03:07.923] PASS M1 sdk commit {"tx1":1}
+[node 15:03:07.928] PASS M1 sdk rollback {"rbId":2}
+[node 15:03:07.933] PASS M1 drizzle commit {"tx2":3}
+[node 15:03:07.936] PASS M1 drizzle rollback {"rbId":4}
+[py   12:03:08.872] spawned email 01a24be1-5746-7000-a9cf-74a3e1cb589e again -> 01a24be1-5746-7000-a9cf-74a3e1cb589e
+[node 15:03:08.937] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:03:09.209] spawned email 01a24be1-5898-7000-81db-b1dc14daae82 again -> 01a24be1-5898-7000-81db-b1dc14daae82
+[py   12:03:09.473] spawned email 01a24be1-599f-7000-a71b-613324677c80 again -> 01a24be1-599f-7000-a71b-613324677c80
+[py   12:03:09.485] spawned email 01a24be1-59ac-7000-a619-7e4ac27d5099 again -> 01a24be1-59ac-7000-a619-7e4ac27d5099
+[py   12:03:09.520] spawned email 01a24be1-59cf-7000-80ba-d3969e521125 again -> 01a24be1-59cf-7000-80ba-d3969e521125
+[node 15:04:10.996] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be1-5746-7000-a9cf-74a3e1cb589e"}
+[node 15:04:10.996] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:04:11.091] worker stopped
+RESULT_JSON {"seed":4,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":4,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":129,"pyPickupP95":256,"pyPickupMax":262,"n":57,"nodeEmailP50":247,"nodeEmailMax":60546},"pyReadyMs":111,"burstMs":1749,"deliberateRollbacks":6,"drainMs":59806,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64444},"unhandled":[],"failedChecks":[],"durationMs":64513}

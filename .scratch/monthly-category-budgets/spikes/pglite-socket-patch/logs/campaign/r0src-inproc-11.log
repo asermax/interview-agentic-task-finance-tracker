@@ -1,0 +1,14 @@
+[node 15:11:38.205] python worker pid 47028
+[py   12:11:38.366] worker starting, poll_interval=0.25
+[node 15:11:38.430] PASS M1 sdk commit {"tx1":1}
+[node 15:11:38.434] PASS M1 sdk rollback {"rbId":2}
+[node 15:11:38.440] PASS M1 drizzle commit {"tx2":3}
+[node 15:11:38.444] PASS M1 drizzle rollback {"rbId":4}
+[py   12:11:39.048] spawned email 01a24be9-2026-7000-9c98-44ac332f4637 again -> 01a24be9-2026-7000-9c98-44ac332f4637
+[py   12:11:39.390] spawned email 01a24be9-217c-7fff-84ff-7c485dd02c24 again -> 01a24be9-217c-7fff-84ff-7c485dd02c24
+[py   12:11:39.745] spawned email 01a24be9-22df-7000-a79e-757047c6e3ef again -> 01a24be9-22df-7000-a79e-757047c6e3ef
+[py   12:11:39.760] spawned email 01a24be9-22ee-7000-b6d2-a16cd10867e8 again -> 01a24be9-22ee-7000-b6d2-a16cd10867e8
+[node 15:11:41.784] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be9-2026-7000-9c98-44ac332f4637"}
+[node 15:11:41.785] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:11:41.856] worker stopped
+RESULT_JSON {"seed":11,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b3","spent":155,"txSum":159}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":1,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","tx-not-applied"]},"latency":{"pyPickupP50":142,"pyPickupP95":248,"pyPickupMax":258,"n":57,"nodeEmailP50":207,"nodeEmailMax":221},"pyReadyMs":205,"burstMs":1535,"deliberateRollbacks":6,"drainMs":301,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4987},"unhandled":[],"failedChecks":[],"durationMs":5095}

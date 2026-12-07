@@ -1,0 +1,1 @@
+/home/agus/workspace/asermax/claude-plugins/mahou/skills/program-design-with-canvas/mockups/component-cards.tsx

@@ -1,0 +1,17 @@
+                  id                  |   name    |               user_id                
+--------------------------------------+-----------+--------------------------------------
+ 0907eb14-045b-4cee-8eb4-484cc3e9b61d | Groceries | 95ecfd50-3944-466f-913f-0ade1530b912
+(1 row)
+                  id                  |             category_id              | limit_minor | spent_minor 
+--------------------------------------+--------------------------------------+-------------+-------------
+ a7c233ef-2e03-42da-ae7a-b144e771c39f | 0907eb14-045b-4cee-8eb4-484cc3e9b61d |       10000 |        3550
+(1 row)
+       description       |             category_id              
+-------------------------+--------------------------------------
+ A1 groceries            | 0907eb14-045b-4cee-8eb4-484cc3e9b61d
+ A10 second next month   | 0907eb14-045b-4cee-8eb4-484cc3e9b61d
+ A11 income next month   | 0907eb14-045b-4cee-8eb4-484cc3e9b61d
+ A16 today to later      | 0907eb14-045b-4cee-8eb4-484cc3e9b61d
+ A9 next month groceries | 0907eb14-045b-4cee-8eb4-484cc3e9b61d
+(5 rows)
+26

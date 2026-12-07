@@ -1,0 +1,32 @@
+edit 'A111 groceries key taken' from Val PLN to Val EUR
+
+budgets before:
+Food PLN 4050 2026-12-07 00:15:49.309+00
+Groceries EUR 0 2026-12-07 00:18:54.003+00
+Groceries PLN 4050 2026-12-07 00:15:49.315+00
+
+task:
+               task_id                |   state   |                                                                                                                                                params                                                                                                                                                 |                                                                            completed_payload                                                                            
+--------------------------------------+-----------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 01a24dde-7570-7fff-963a-2088dc85e715 | completed | {"userId": "95ecfd50-3944-466f-913f-0ade1530b912", "entries": [{"kind": "spending", "month": "2026-12", "currency": "PLN", "categoryId": "0907eb14-045b-4cee-8eb4-484cc3e9b61d"}, {"kind": "spending", "month": "2026-12", "currency": "EUR", "categoryId": "0907eb14-045b-4cee-8eb4-484cc3e9b61d"}]} | {"gone_budget_ids": [], "checked_budget_ids": ["148fe786-cf62-49fc-8300-00998d377f79", "530b2bc0-8ef8-4678-a0c7-129678dadcea", "a7c233ef-2e03-42da-ae7a-b144e771c39f"]}
+(1 row)
+checkpoints:
+              checkpoint_name               |                                                          state                                                           |         updated_at         
+--------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+----------------------------
+ resolve                                    | ["148fe786-cf62-49fc-8300-00998d377f79", "530b2bc0-8ef8-4678-a0c7-129678dadcea", "a7c233ef-2e03-42da-ae7a-b144e771c39f"] | 2026-12-07 00:19:14.475+00
+ check:148fe786-cf62-49fc-8300-00998d377f79 | {"gone": false, "month": "2026-12", "spentMinor": 3950, "overBudgetNotificationSent": true}                              | 2026-12-07 00:19:14.502+00
+ check:530b2bc0-8ef8-4678-a0c7-129678dadcea | {"gone": false, "month": "2026-12", "spentMinor": 100, "overBudgetNotificationSent": false}                              | 2026-12-07 00:19:14.504+00
+ check:a7c233ef-2e03-42da-ae7a-b144e771c39f | {"gone": false, "month": "2026-12", "spentMinor": 3950, "overBudgetNotificationSent": true}                              | 2026-12-07 00:19:14.506+00
+(4 rows)
+
+budgets after:
+Food PLN 3950 2026-12-07 00:19:14.492+00
+Groceries EUR 100 2026-12-07 00:19:14.496+00
+Groceries PLN 3950 2026-12-07 00:19:14.5+00
+
+app log (/api/budgets calls):
+2026-12-07T00:19:14.462Z GET /api/budgets 200 3ms
+2026-12-07T00:19:14.473Z GET /api/budgets 200 4ms
+2026-12-07T00:19:14.494Z POST /api/budgets/148fe786-cf62-49fc-8300-00998d377f79/check 200 6ms
+2026-12-07T00:19:14.498Z POST /api/budgets/530b2bc0-8ef8-4678-a0c7-129678dadcea/check 200 9ms
+2026-12-07T00:19:14.503Z POST /api/budgets/a7c233ef-2e03-42da-ae7a-b144e771c39f/check 200 14ms

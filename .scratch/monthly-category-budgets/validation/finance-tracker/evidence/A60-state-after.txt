@@ -1,0 +1,24 @@
+                  id                  |    name     |  parent   
+--------------------------------------+-------------+-----------
+ d15c3493-c554-4f91-9087-48b56c048f4f | Food        | 
+ 0907eb14-045b-4cee-8eb4-484cc3e9b61d | Groceries   | Food
+ b5815f80-a112-495f-b149-0e52dfba3388 | Travel      | 
+ 5842c250-ef91-4b6d-9c67-0dea55b3ba7d | Home        | 
+ 5803ab72-9afc-4738-ae91-5ee66ac774ac | Utilities   | Home
+ 3e420028-5ef1-49a6-8ba5-47effe872ddd | Electricity | Utilities
+ 00c3e5ce-c92b-4158-8074-5dd23b5c407f | Transport   | 
+ 20ad8ed8-7f4d-4f0c-846f-8e7f03d72eb0 | Fun         | 
+ 81dc33fe-09d7-4830-8a41-5727d3aa2a08 | Shopping    | 
+(9 rows)
+    name     |                  id                  
+-------------+--------------------------------------
+ Groceries   | a7c233ef-2e03-42da-ae7a-b144e771c39f
+ Travel      | 36acb92d-daf0-4930-be33-72beb99eab74
+ Electricity | 6ddad627-a1c9-4f3a-84c5-335106fad310
+(3 rows)
+   description    |             category_id              
+------------------+--------------------------------------
+ A60 home expense | 5842c250-ef91-4b6d-9c67-0dea55b3ba7d
+ A60 tmp expense  | 20ad8ed8-7f4d-4f0c-846f-8e7f03d72eb0
+(2 rows)
+25

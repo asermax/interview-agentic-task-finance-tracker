@@ -1,0 +1,15 @@
+[node 15:03:17.991] python worker pid 41013
+[py   12:03:18.086] worker starting, poll_interval=0.25
+[node 15:03:18.105] PASS M1 sdk commit {"tx1":1}
+[node 15:03:18.108] PASS M1 sdk rollback {"rbId":2}
+[node 15:03:18.111] PASS M1 drizzle commit {"tx2":3}
+[node 15:03:18.113] PASS M1 drizzle rollback {"rbId":4}
+[py   12:03:19.054] spawned email 01a24be1-7f0c-7fff-8692-88d5fdb69d6d again -> 01a24be1-7f0c-7fff-8692-88d5fdb69d6d
+[py   12:03:19.425] spawned email 01a24be1-8080-7000-b592-efe30c4dc7d1 again -> 01a24be1-8080-7000-b592-efe30c4dc7d1
+[py   12:03:19.436] spawned email 01a24be1-8089-7fff-a3b7-6f1231859796 again -> 01a24be1-8089-7fff-a3b7-6f1231859796
+[py   12:03:19.708] spawned email 01a24be1-819b-7000-8cf1-20f4d737a5ee again -> 01a24be1-819b-7000-8cf1-20f4d737a5ee
+[py   12:03:19.734] spawned email 01a24be1-81b4-7fff-82c2-5a72caa7a1e9 again -> 01a24be1-81b4-7fff-82c2-5a72caa7a1e9
+[node 15:03:21.645] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be1-7f0c-7fff-8692-88d5fdb69d6d"}
+[node 15:03:21.646] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:03:21.816] worker stopped
+RESULT_JSON {"seed":4,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b6","spent":90,"txSum":130}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":5,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":2},{"q":"budget","m":"got no result from the query","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch"]},"latency":{"pyPickupP50":132,"pyPickupP95":254,"pyPickupMax":262,"n":57,"nodeEmailP50":201,"nodeEmailMax":220},"pyReadyMs":103,"burstMs":1721,"deliberateRollbacks":6,"drainMs":304,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5032},"unhandled":[],"failedChecks":[],"durationMs":5138}

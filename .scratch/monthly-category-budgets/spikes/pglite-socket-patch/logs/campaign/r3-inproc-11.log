@@ -1,0 +1,15 @@
+[node 15:11:01.929] python worker pid 46747
+[py   12:11:02.039] worker starting, poll_interval=0.25
+[node 15:11:02.153] PASS M1 sdk commit {"tx1":1}
+[node 15:11:02.157] PASS M1 sdk rollback {"rbId":2}
+[node 15:11:02.162] PASS M1 drizzle commit {"tx2":3}
+[node 15:11:02.164] PASS M1 drizzle rollback {"rbId":4}
+[py   12:11:02.714] spawned email 01a24be8-9238-7000-abb6-e8f64cfc2ae0 again -> 01a24be8-9238-7000-abb6-e8f64cfc2ae0
+[py   12:11:03.376] spawned email 01a24be8-94cc-7fff-87de-b296f8dcca0e again -> 01a24be8-94cc-7fff-87de-b296f8dcca0e
+[py   12:11:03.396] spawned email 01a24be8-94e0-7fff-846b-3bac60ca8db5 again -> 01a24be8-94e0-7fff-846b-3bac60ca8db5
+[py   12:11:03.436] spawned email 01a24be8-9509-7fff-9d2d-088c13187db5 again -> 01a24be8-9509-7fff-9d2d-088c13187db5
+[py   12:11:03.714] spawned email 01a24be8-9620-7000-b11a-b89dee03ec7f again -> 01a24be8-9620-7000-b11a-b89dee03ec7f
+[node 15:11:05.499] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be8-9238-7000-abb6-e8f64cfc2ae0"}
+[node 15:11:05.499] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:11:05.522] worker stopped
+RESULT_JSON {"seed":11,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b1","spent":158,"txSum":165}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"got no result from the query","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch"]},"latency":{"pyPickupP50":115,"pyPickupP95":229,"pyPickupMax":260,"n":57,"nodeEmailP50":201,"nodeEmailMax":253},"pyReadyMs":206,"burstMs":1531,"deliberateRollbacks":6,"drainMs":301,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5079},"unhandled":[],"failedChecks":[],"durationMs":5250}

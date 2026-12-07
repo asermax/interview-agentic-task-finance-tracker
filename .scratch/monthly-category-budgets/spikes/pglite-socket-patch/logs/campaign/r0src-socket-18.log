@@ -1,0 +1,14 @@
+[node 15:19:01.679] python worker pid 52900
+[py   12:19:01.785] worker starting, poll_interval=0.25
+[node 15:19:01.812] PASS M1 sdk commit {"tx1":1}
+[node 15:19:01.816] PASS M1 sdk rollback {"rbId":2}
+[node 15:19:01.822] PASS M1 drizzle commit {"tx2":3}
+[node 15:19:01.827] PASS M1 drizzle rollback {"rbId":4}
+[py   12:19:02.453] spawned email 01a24bef-e431-7fff-bbc1-e1bbd12610c1 again -> 01a24bef-e431-7fff-bbc1-e1bbd12610c1
+[node 15:19:02.569] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:19:03.096] spawned email 01a24bef-e6b4-7fff-bbf2-47602cafaed8 again -> 01a24bef-e6b4-7fff-bbf2-47602cafaed8
+[py   12:19:03.723] spawned email 01a24bef-e928-7000-b371-5b1f326cc2f1 again -> 01a24bef-e928-7000-b371-5b1f326cc2f1
+[node 15:20:04.484] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bef-e431-7fff-bbc1-e1bbd12610c1"}
+[node 15:20:04.484] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:20:04.626] worker stopped
+RESULT_JSON {"seed":18,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":1,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"unnamed prepared statement does not exist","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":152,"pyPickupP95":243,"pyPickupMax":261,"n":57,"nodeEmailP50":246,"nodeEmailMax":60407},"pyReadyMs":116,"burstMs":1715,"deliberateRollbacks":6,"drainMs":59437,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64303},"unhandled":[],"failedChecks":[],"durationMs":64525}

@@ -1,0 +1,14 @@
+[node 15:21:48.600] python worker pid 54669
+[py   12:21:48.690] worker starting, poll_interval=0.25
+[node 15:21:48.727] PASS M1 sdk commit {"tx1":1}
+[node 15:21:48.732] PASS M1 sdk rollback {"rbId":2}
+[node 15:21:48.737] PASS M1 drizzle commit {"tx2":3}
+[node 15:21:48.741] PASS M1 drizzle rollback {"rbId":4}
+[node 15:21:48.979] node worker error unnamed prepared statement does not exist
+[py   12:21:49.655] spawned email 01a24bf2-7154-7000-8ba7-efcbb3eacc32 again -> 01a24bf2-7154-7000-8ba7-efcbb3eacc32
+[py   12:21:49.969] spawned email 01a24bf2-7290-7000-8d07-c47c7b8b6ceb again -> 01a24bf2-7290-7000-8d07-c47c7b8b6ceb
+[py   12:21:50.290] spawned email 01a24bf2-73d0-7fff-8ea7-0a2bf5c7deaa again -> 01a24bf2-73d0-7fff-8ea7-0a2bf5c7deaa
+[node 15:21:52.198] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf2-7154-7000-8ba7-efcbb3eacc32"}
+[node 15:21:52.198] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:21:52.386] worker stopped
+RESULT_JSON {"seed":20,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["unnamed prepared statement does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":1,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":137,"pyPickupP95":242,"pyPickupMax":254,"n":57,"nodeEmailP50":105,"nodeEmailMax":260},"pyReadyMs":112,"burstMs":1646,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5178},"unhandled":[],"failedChecks":[],"durationMs":5347}

@@ -1,0 +1,16 @@
+# V1 Absurd 0.5.1 — recreate environments and re-run
+# Schema: node/absurd-0.5.1.sql is the release asset absurd.sql from
+#   https://github.com/earendil-works/absurd/releases/tag/0.5.1 (absurdctl 0.5.1 on PyPI can also install it)
+
+cd /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v1-absurd/node && pnpm install --frozen-lockfile
+cd /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v1-absurd/py && poetry config virtualenvs.in-project true --local \
+  && poetry env use /home/agus/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13 \
+  && poetry install
+
+# local dev path: PGlite 0.6.1 in-process + pglite-socket 0.3.1 on 127.0.0.1:55411, Python worker over the socket
+cd /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v1-absurd/node && MODE=pglite node run.mjs
+
+# production path: real Postgres (throwaway container), node-postgres + psycopg
+docker run -d --name pgq-spike-pg17 -e POSTGRES_PASSWORD=spike -p 127.0.0.1:55499:5432 postgres:17
+docker exec pgq-spike-pg17 psql -U postgres -c "create database v1"
+cd /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v1-absurd/node && MODE=pg DATABASE_URL=postgresql://postgres:spike@127.0.0.1:55499/v1 node run.mjs

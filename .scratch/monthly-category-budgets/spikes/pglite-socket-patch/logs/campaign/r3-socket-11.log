@@ -1,0 +1,59 @@
+[node 15:10:59.784] python worker pid 46672
+[py   12:10:59.884] worker starting, poll_interval=0.25
+[node 15:10:59.916] PASS M1 sdk commit {"tx1":1}
+[node 15:10:59.921] PASS M1 sdk rollback {"rbId":2}
+[node 15:10:59.927] PASS M1 drizzle commit {"tx2":3}
+[node 15:10:59.932] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-22' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InvalidSqlStatementName('unnamed prepared statement does not exist')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[py   12:11:00.641] spawned email 01a24be8-8a1c-7000-8c05-2ce754d06e9c again -> 01a24be8-8a1c-7000-8c05-2ce754d06e9c
+[absurd] task execution failed: error: unnamed prepared statement does not exist
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.queryWithTaskStateCheck (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:83:20)
+    at async TaskContext.persistCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:184:9)
+    at async TaskContext.completeStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:134:9)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:100:16)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 106,
+  severity: 'ERROR',
+  code: '26000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1784',
+  routine: 'exec_bind_message'
+}
+[py   12:11:01.072] spawned email 01a24be8-8bcc-7fff-a3c9-18dc2e65f639 again -> 01a24be8-8bcc-7fff-a3c9-18dc2e65f639
+[py   12:11:01.939] spawned email 01a24be8-8f30-7000-a6e2-09a6596fe350 again -> 01a24be8-8f30-7000-a6e2-09a6596fe350
+[py   12:11:02.740] spawned email 01a24be8-9253-7000-b3d8-96fca6cc5867 again -> 01a24be8-9253-7000-b3d8-96fca6cc5867
+[py   12:11:02.747] spawned email 01a24be8-9259-7fff-9cbc-8aa57c7294a0 again -> 01a24be8-9259-7fff-9cbc-8aa57c7294a0
+[node 15:12:00.613] RUN_ERROR during burst Query read timeout
+[py   12:12:00.715] worker stopped
+RESULT_JSON {"seed":11,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[{"id":"b4","spent":162,"txSum":188}],"emailWrong":[{"id":"b7","emails":2,"over":true}],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":1,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":6,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":55},{"q":"budget","state":"running","n":1},{"q":"node","state":"completed","n":5}],"stuckTasks":1,"runsNotFinal":1,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[{"q":"budget","m":"bind message supplies 2 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1},{"q":"node","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":55,"problems":["spent-mismatch","email-count-wrong","tx-not-applied","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":142,"pyPickupP95":242,"pyPickupMax":255,"n":54,"nodeEmailP50":114,"nodeEmailMax":212},"pyReadyMs":113,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62117},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":82130}

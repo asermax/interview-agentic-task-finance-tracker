@@ -1,0 +1,16 @@
+[node 15:08:31.447] python worker pid 44822
+[py   12:08:31.552] worker starting, poll_interval=0.25
+[node 15:08:31.665] PASS M1 sdk commit {"tx1":1}
+[node 15:08:31.669] PASS M1 sdk rollback {"rbId":2}
+[node 15:08:31.673] PASS M1 drizzle commit {"tx2":3}
+[node 15:08:31.679] PASS M1 drizzle rollback {"rbId":4}
+[py   12:08:32.270] spawned email 01a24be6-468c-7000-ab7f-e9eb996cb3ba again -> 01a24be6-468c-7000-ab7f-e9eb996cb3ba
+[py   12:08:32.872] spawned email 01a24be6-48e6-7000-b470-3229930ccf82 again -> 01a24be6-48e6-7000-b470-3229930ccf82
+[py   12:08:32.898] spawned email 01a24be6-4900-7000-8c7c-d20797ffe1aa again -> 01a24be6-4900-7000-8c7c-d20797ffe1aa
+[py   12:08:32.905] spawned email 01a24be6-4906-7000-9686-e33e403c2630 again -> 01a24be6-4906-7000-9686-e33e403c2630
+[py   12:08:32.954] spawned email 01a24be6-4938-7fff-bb2b-0a9cff552b34 again -> 01a24be6-4938-7fff-bb2b-0a9cff552b34
+[py   12:08:33.230] spawned email 01a24be6-4a4c-7000-94ae-879e118d4abf again -> 01a24be6-4a4c-7000-94ae-879e118d4abf
+[node 15:08:34.972] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be6-468c-7000-ab7f-e9eb996cb3ba"}
+[node 15:08:34.973] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:08:35.039] worker stopped
+RESULT_JSON {"seed":9,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":6,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":1,"emailTasks":6,"emailTasksWrongKey":0,"emailsTotal":6,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":6}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":124,"pyPickupP95":226,"pyPickupMax":248,"n":57,"nodeEmailP50":151,"nodeEmailMax":249},"pyReadyMs":203,"burstMs":1476,"deliberateRollbacks":6,"drainMs":315,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5031},"unhandled":[],"failedChecks":[],"durationMs":5223}

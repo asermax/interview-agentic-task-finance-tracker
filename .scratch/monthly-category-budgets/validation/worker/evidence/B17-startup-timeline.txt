@@ -1,0 +1,16 @@
+T0 2026-12-07T00:24:19.152Z
++0.0s worker started; output: "> cd worker && DATABASE_URL=postgres://postgres@127.0.0.1:5499/postgres APP_URL=http://127.0.0.1:3000 INTERNAL_API_KEY=dev-internal-api-key poetry run budget-worker"
++6.1s worker output before app start: ["> finance-tracker@ dev:worker /home/agus/workspace/random/interview-agentic-task-finance-tracker","> cd worker && DATABASE_URL=postgres://postgres@127.0.0.1:5499/postgres APP_URL=http://127.0.0.1:3000 INTERNAL_API_KEY=dev-internal-api-key poetry run budget-worker"]
++10.1s pnpm dev started (task bnux8e7uj)
++11.7s first /health/ready 200 seen by the poller
++11.7s worker printed "budget worker ready"
+
+app log /health/ready:
+2026-12-07T00:24:30.831Z 200
+2026-12-07T00:24:30.835Z 200
+
+worker output:
+> finance-tracker@ dev:worker /home/agus/workspace/random/interview-agentic-task-finance-tracker
+> cd worker && DATABASE_URL=postgres://postgres@127.0.0.1:5499/postgres APP_URL=http://127.0.0.1:3000 INTERNAL_API_KEY=dev-internal-api-key poetry run budget-worker
+
+budget worker ready

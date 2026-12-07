@@ -1,0 +1,29 @@
+[node 15:00:36.943] python worker pid 38654
+[py   12:00:37.052] worker starting, poll_interval=0.25
+[node 15:00:37.082] PASS M1 sdk commit {"tx1":1}
+[node 15:00:37.088] PASS M1 sdk rollback {"rbId":2}
+[node 15:00:37.093] PASS M1 drizzle commit {"tx2":3}
+[node 15:00:37.098] PASS M1 drizzle rollback {"rbId":4}
+[py   12:00:37.759] spawned email 01a24bdf-08fc-7fff-bb4f-e3654627bcb6 again -> 01a24bdf-08fc-7fff-bb4f-e3654627bcb6
+Task exception was never retrieved
+future: <Task finished name='Task-27' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 3 parameters, but prepared statement "" requires 4')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:00:38.578] spawned email 01a24bdf-0c2f-7000-af71-0384548aa955 again -> 01a24bdf-0c2f-7000-af71-0384548aa955
+[node 15:00:38.899] node worker error portal "" does not exist
+[node 15:01:37.893] RUN_ERROR during burst Query read timeout
+[py   12:01:37.925] worker stopped
+RESULT_JSON {"seed":1,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":["portal \"\" does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[{"id":"b3","spent":113,"txSum":149}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":2,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":1,"appliedWithoutTx":0,"handlerReexecutions":11,"emailTasks":2,"emailTasksWrongKey":0,"emailsTotal":2,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":56},{"q":"budget","state":"running","n":1},{"q":"node","state":"completed","n":2}],"stuckTasks":1,"runsNotFinal":1,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 6","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":3},{"q":"budget","m":"unnamed prepared statement does not exist","n":6}],"transactionsCommitted":56,"problems":["spent-mismatch","tx-not-applied","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":97,"pyPickupP95":239,"pyPickupMax":263,"n":54,"nodeEmailP50":97,"nodeEmailMax":97},"pyReadyMs":120,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62564},"unhandled":[],"failedChecks":[],"durationMs":62632}

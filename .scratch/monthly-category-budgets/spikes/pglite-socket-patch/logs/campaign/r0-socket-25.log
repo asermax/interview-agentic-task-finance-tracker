@@ -1,0 +1,33 @@
+[node 15:26:25.369] python worker pid 58100
+[py   12:26:25.462] worker starting, poll_interval=0.25
+[node 15:26:25.502] PASS M1 sdk commit {"tx1":1}
+[node 15:26:25.508] PASS M1 sdk rollback {"rbId":2}
+[node 15:26:25.514] PASS M1 drizzle commit {"tx2":3}
+[node 15:26:25.517] PASS M1 drizzle rollback {"rbId":4}
+[py   12:26:26.213] spawned email 01a24bf6-a9a3-7000-8271-37e353354802 again -> 01a24bf6-a9a3-7000-8271-37e353354802
+[node 15:26:26.267] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[node 15:26:26.267] node worker error portal "" does not exist
+Task exception was never retrieved
+future: <Task finished name='Task-38' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InternalError('got no result from the query')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.InternalError: got no result from the query
+[py   12:26:26.578] spawned email 01a24bf6-ab0e-7000-affb-0ef3c2945c1d again -> 01a24bf6-ab0e-7000-affb-0ef3c2945c1d
+[py   12:26:26.594] spawned email 01a24bf6-ab20-7000-bdf6-71a719ca7b63 again -> 01a24bf6-ab20-7000-bdf6-71a719ca7b63
+[py   12:26:26.968] spawned email 01a24bf6-ac96-7000-ae0e-9172fa125a16 again -> 01a24bf6-ac96-7000-ae0e-9172fa125a16
+[node 15:27:28.648] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf6-a9a3-7000-8271-37e353354802"}
+[node 15:27:28.648] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:27:28.847] worker stopped
+RESULT_JSON {"seed":25,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4","portal \"\" does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[{"id":"b6","emails":2,"over":true}],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":6,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"budget","m":"worker did not finish task within claim interval","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":2}],"transactionsCommitted":57,"problems":["email-count-wrong"]},"latency":{"pyPickupP50":157,"pyPickupP95":250,"pyPickupMax":255,"n":55,"nodeEmailP50":211,"nodeEmailMax":60487},"pyReadyMs":111,"burstMs":1527,"deliberateRollbacks":6,"drainMs":60098,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64804},"unhandled":[],"failedChecks":[],"durationMs":65038}

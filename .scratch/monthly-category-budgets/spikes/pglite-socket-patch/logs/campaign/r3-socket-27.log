@@ -1,0 +1,95 @@
+[node 15:28:48.686] python worker pid 60078
+[py   12:28:48.824] worker starting, poll_interval=0.25
+[node 15:28:48.925] PASS M1 sdk commit {"tx1":1}
+[node 15:28:48.933] PASS M1 sdk rollback {"rbId":2}
+[node 15:28:48.942] PASS M1 drizzle commit {"tx2":3}
+[node 15:28:48.954] PASS M1 drizzle rollback {"rbId":4}
+[py   12:28:49.232] spawned email 01a24bf8-d84c-7fff-b283-6d471a89bd03 again -> 01a24bf8-d84c-7fff-b283-6d471a89bd03
+[node 15:28:49.427] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+Task exception was never retrieved
+future: <Task finished name='Task-34' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 4 parameters, but prepared statement "" requires 2')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2299, in _execute_task
+    JsonValue, await registration["handler"](task["params"], ctx)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 32, in transaction_changed
+    return await apply_transaction(side, tx_id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 42, in apply_transaction
+    raise RuntimeError("deliberate failure on attempt 1")
+RuntimeError: deliberate failure on attempt 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2308, in _execute_task
+    await _fail_task_run_async(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 387, in _fail_task_run_async
+    await conn.cursor().execute(
+    ...<7 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 4 parameters, but prepared statement "" requires 2
+[py   12:28:50.059] spawned email 01a24bf8-db87-7000-88f8-9341de6e07be again -> 01a24bf8-db87-7000-88f8-9341de6e07be
+[py   12:28:50.084] spawned email 01a24bf8-dba0-7fff-8e42-7ca2cd4d74ca again -> 01a24bf8-dba0-7fff-8e42-7ca2cd4d74ca
+[py   12:28:50.115] spawned email 01a24bf8-dbc0-7000-9885-a004d785f67b again -> 01a24bf8-dbc0-7000-9885-a004d785f67b
+[py   12:28:50.290] spawned email 01a24bf8-dc6f-7000-9068-0ffcdf552aa8 again -> 01a24bf8-dc6f-7000-9068-0ffcdf552aa8
+[absurd] task execution failed: error: invalid input syntax for type integer: "send"
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.lookupCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:174:24)
+    at async TaskContext.beginStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:111:23)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:95:24)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 147,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "unnamed portal parameter $3 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'numutils.c',
+  line: '617',
+  routine: 'pg_strtoint32_safe'
+}
+[absurd] task execution failed: error: bind message supplies 3 parameters, but prepared statement "" requires 4
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.lookupCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:174:24)
+    at async TaskContext.beginStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:111:23)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:95:24)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 137,
+  severity: 'ERROR',
+  code: '08P01',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1843',
+  routine: 'exec_bind_message'
+}
+RESULT_JSON {"seed":27,"nodeClient":"socket","step":"drain","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":{"kind":"killed-by-outer-timeout","step":"drain"},"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{},"latency":{},"pyReadyMs":216,"burstMs":1520,"deliberateRollbacks":6,"durationMs":60950}
+[py   12:29:48.412] worker stopped

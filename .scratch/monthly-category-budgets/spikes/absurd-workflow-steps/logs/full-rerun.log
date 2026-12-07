@@ -1,0 +1,127 @@
+[237555   0.07s] w1 run attempt=1 mode=seq lease_left=29.99
+[237555   2.67s] w1 phase done attempt=1 in 2.593s failures=[]
+round: "a0_seq"
+wall_secs_until_terminal: 2.66
+task: ["completed", 1, {"secs": 2.593, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 1], ["check:b5", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.5", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.5", "ok"], ["b5", 1, 1, "w1", "29.99", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "2.593", "{}"]]
+
+[237555   3.79s] w1 run attempt=1 mode=gather lease_left=29.99
+[237555   4.33s] w1 phase done attempt=1 in 0.537s failures=[]
+round: "a1_gather"
+wall_secs_until_terminal: 0.61
+task: ["completed", 1, {"secs": 0.537, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 1], ["check:b5", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.5", "ok"], ["b5", 1, 1, "w1", "29.99", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "0.537", "{}"]]
+
+[237555   5.46s] w1 run attempt=1 mode=gather lease_left=29.99
+[237555   6.10s] w1 phase done attempt=1 in 0.635s failures=[]
+round: "a1b_gather20"
+wall_secs_until_terminal: 0.71
+task: ["completed", 1, {"secs": 0.635, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 1], ["check:b5", 1], ["check:b6", 1], ["check:b7", 1], ["check:b8", 1], ["check:b9", 1], ["check:b10", 1], ["check:b11", 1], ["check:b12", 1], ["check:b13", 1], ["check:b14", 1], ["check:b15", 1], ["check:b16", 1], ["check:b17", 1], ["check:b18", 1], ["check:b19", 1], ["check:b20", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.5", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.501", "ok"], ["b5", 1, 1, "w1", "29.99", "0.5", "ok"], ["b6", 1, 1, "w1", "29.99", "0.501", "ok"], ["b7", 1, 1, "w1", "29.98", "0.5", "ok"], ["b8", 1, 1, "w1", "29.98", "0.501", "ok"], ["b9", 1, 1, "w1", "29.98", "0.501", "ok"], ["b10", 1, 1, "w1", "29.98", "0.5", "ok"], ["b11", 1, 1, "w1", "29.98", "0.501", "ok"], ["b12", 1, 1, "w1", "29.98", "0.5", "ok"], ["b13", 1, 1, "w1", "29.98", "0.501", "ok"], ["b14", 1, 1, "w1", "29.98", "0.501", "ok"], ["b15", 1, 1, "w1", "29.98", "0.5", "ok"], ["b16", 1, 1, "w1", "29.98", "0.501", "ok"], ["b17", 1, 1, "w1", "29.98", "0.501", "ok"], ["b18", 1, 1, "w1", "29.98", "0.5", "ok"], ["b19", 1, 1, "w1", "29.98", "0.5", "ok"], ["b20", 1, 1, "w1", "29.98", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "0.635", "{}"]]
+
+[237555   7.23s] w1 run attempt=1 mode=gather lease_left=29.99
+[237555   7.78s] w1 phase done attempt=1 in 0.545s failures=[]
+[237555   7.84s] w1 run attempt=2 mode=gather lease_left=29.99
+[237555   7.85s] w1 phase done attempt=2 in 0.0s failures=[]
+round: "a2_gather_fail_after"
+wall_secs_until_terminal: 0.68
+task: ["completed", 2, {"secs": 0.0, "attempt": 2, "failures": {}}]
+runs: [[1, "failed", "w1", "RuntimeError", "forced failure after the steps"], [2, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 1], ["check:b5", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.502", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.501", "ok"], ["b5", 1, 1, "w1", "29.99", "0.5", "ok"], ["__phase__", 1, 0, "w1", "30", "0.545", "{}"], ["__phase__", 2, 0, "w1", "29.99", "0", "{}"]]
+
+[237555   8.96s] started worker wA pid 237640
+[237640   0.03s] wA run attempt=1 mode=gather lease_left=3.98
+[237555  10.96s] killed wA pid 237640
+[237555  10.96s] started worker wB pid 237672
+[237672   3.10s] wB run attempt=2 mode=gather lease_left=3.99
+[237672   6.13s] wB phase done attempt=2 in 3.019s failures=[]
+round: "a3_kill"
+at_kill: {"task": ["running", 1, null], "runs": [[1, "running", "wA", null, null]], "checkpoints (name, owner attempt)": [["check:b1", 1], ["check:b2", 1], ["check:b3", 1]], "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [["b1", 1, 1, "wA", "3.98", "0.301", "ok"], ["b2", 1, 1, "wA", "3.98", "0.601", "ok"], ["b3", 1, 1, "wA", "3.98", "0.901", "ok"]]}
+final: {"task": ["completed", 2, {"secs": 3.019, "attempt": 2, "failures": {}}], "runs": [[1, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"], [2, "completed", "wB", null, null]], "checkpoints (name, owner attempt)": [["check:b1", 1], ["check:b2", 1], ["check:b3", 1], ["check:b4", 2], ["check:b5", 2]], "step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome)": [["b1", 1, 1, "wA", "3.98", "0.301", "ok"], ["b2", 1, 1, "wA", "3.98", "0.601", "ok"], ["b3", 1, 1, "wA", "3.98", "0.901", "ok"], ["b4", 2, 1, "wB", "3.99", "2.503", "ok"], ["b5", 2, 1, "wB", "3.99", "3.001", "ok"], ["__phase__", 2, 0, "wB", "4", "3.019", "{}"]]}
+
+[237555  17.38s] w1 run attempt=1 mode=onestep lease_left=29.99
+[237555  17.92s] w1 phase done attempt=1 in 0.535s failures=[]
+[237555  17.98s] w1 run attempt=2 mode=onestep lease_left=29.99
+[237555  17.98s] w1 phase done attempt=2 in 0.0s failures=[]
+round: "a4_onestep_fail_after"
+wall_secs_until_terminal: 0.67
+task: ["completed", 2, {"secs": 0.0, "attempt": 2, "failures": {}}]
+runs: [[1, "failed", "w1", "RuntimeError", "forced failure after the steps"], [2, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:all", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.502", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.501", "ok"], ["b5", 1, 1, "w1", "29.99", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "0.535", "{}"], ["__phase__", 2, 0, "w1", "29.99", "0", "{}"]]
+
+[237555  19.10s] w1 run attempt=1 mode=seq lease_left=29.99
+[237555  21.69s] w1 phase done attempt=1 in 2.588s failures=['b3']
+round: "b1a_catch_complete"
+wall_secs_until_terminal: 2.66
+task: ["completed", 1, {"secs": 2.588, "attempt": 1, "failures": {"b3": "StepError('b3 failed (attempt 1, call 1)')"}}]
+runs: [[1, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b4", 1], ["check:b5", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "30", "0.5", "error"], ["b4", 1, 1, "w1", "29.48", "0.5", "ok"], ["b5", 1, 1, "w1", "30", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "2.588", "{\"b3\": \"StepError('b3 failed (attempt 1, call 1)')\"}"]]
+
+[237555  22.83s] w1 run attempt=1 mode=gather_rx lease_left=29.99
+[237555  23.37s] w1 phase done attempt=1 in 0.534s failures=['b3']
+[237555  23.44s] w1 run attempt=2 mode=gather_rx lease_left=29.99
+[237555  23.96s] w1 phase done attempt=2 in 0.519s failures=[]
+round: "b1b_gather_rx_raise_at_end"
+wall_secs_until_terminal: 1.2
+task: ["completed", 2, {"secs": 0.519, "attempt": 2, "failures": {}}]
+runs: [[1, "failed", "w1", "RuntimeError", "steps failed: ['b3']"], [2, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b4", 1], ["check:b5", 1], ["check:b3", 2]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "29.99", "0.501", "error"], ["b4", 1, 1, "w1", "29.99", "0.5", "ok"], ["b5", 1, 1, "w1", "29.98", "0.5", "ok"], ["__phase__", 1, 0, "w1", "30", "0.534", "{\"b3\": \"StepError('b3 failed (attempt 1, call 1)')\"}"], ["b3", 2, 1, "w1", "29.99", "0.501", "ok"], ["__phase__", 2, 0, "w1", "30", "0.519", "{}"]]
+
+[237555  25.08s] w1 run attempt=1 mode=gather lease_left=29.99
+[237555  27.24s] w1 phase done attempt=1 in 2.156s failures=[]
+round: "b2_inner_retry"
+wall_secs_until_terminal: 2.22
+task: ["completed", 1, {"secs": 2.156, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b4", 1], ["check:b5", 1], ["check:b3", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.501", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "29.99", "0.5", "error"], ["b4", 1, 1, "w1", "29.99", "0.501", "ok"], ["b5", 1, 1, "w1", "29.99", "0.5", "ok"], ["b3", 1, 2, "w1", "29.81", "0.501", "error"], ["b3", 1, 3, "w1", "28.9", "0.501", "ok"], ["__phase__", 1, 0, "w1", "30", "2.156", "{}"]]
+
+[237555  28.36s] w1 run attempt=1 mode=seq lease_left=29.99
+[237555  29.97s] w1 run attempt=2 mode=seq lease_left=29.99
+[237555  31.52s] w1 phase done attempt=2 in 1.546s failures=[]
+round: "b3a_seq_let_fail"
+wall_secs_until_terminal: 3.22
+task: ["completed", 2, {"secs": 1.546, "attempt": 2, "failures": {}}]
+runs: [[1, "failed", "w1", "StepError", "b3 failed (attempt 1, call 1)"], [2, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 2], ["check:b4", 2], ["check:b5", 2]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "w1", "29.99", "0.5", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b3", 1, 1, "w1", "30", "0.5", "error"], ["b3", 2, 1, "w1", "29.99", "0.501", "ok"], ["b4", 2, 1, "w1", "30", "0.501", "ok"], ["b5", 2, 1, "w1", "29.99", "0.501", "ok"], ["__phase__", 2, 0, "w1", "30", "1.546", "{}"]]
+
+[237555  32.63s] w1 run attempt=1 mode=gather lease_left=29.99
+[237555  32.81s] w1 run attempt=2 mode=gather lease_left=29.99
+[237555  33.34s] w1 phase done attempt=2 in 0.528s failures=[]
+round: "b3b_gather_let_fail"
+wall_secs_until_terminal: 0.78
+task: ["completed", 2, {"secs": 0.528, "attempt": 2, "failures": {}}]
+runs: [[1, "failed", "w1", "StepError", "b3 failed (attempt 1, call 1)"], [2, "completed", "w1", null, null]]
+checkpoints (name, owner attempt): [["check:b3", 2], ["check:b1", 2], ["check:b2", 2], ["check:b4", 2], ["check:b5", 2]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b3", 1, 1, "w1", "29.99", "0.101", "error"], ["b3", 2, 1, "w1", "29.99", "0.101", "ok"], ["b1", 1, 1, "w1", "29.99", "0.502", "ok"], ["b2", 1, 1, "w1", "29.99", "0.501", "ok"], ["b4", 1, 1, "w1", "29.99", "0.5", "ok"], ["b5", 1, 1, "w1", "29.99", "0.501", "ok"], ["b1", 2, 1, "w1", "29.99", "0.501", "ok"], ["b2", 2, 1, "w1", "29.99", "0.5", "ok"], ["b4", 2, 1, "w1", "29.99", "0.501", "ok"], ["b5", 2, 1, "w1", "29.99", "0.5", "ok"], ["__phase__", 2, 0, "w1", "30", "0.528", "{}"]]
+
+[237842   0.02s] wA run attempt=1 mode=gather lease_left=2.99
+[237555  34.96s] workers 237842 237851
+[237851   2.99s] wB run attempt=2 mode=gather lease_left=2.99
+[237842   8.39s] wA run attempt=3 mode=gather lease_left=2.99
+round: "b4nohb"
+task: ["failed", 3, null]
+runs: [[1, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"], [2, "failed", "wB", "$ClaimTimeout", "worker did not finish task within claim interval"], [3, "failed", "wA", "$ClaimTimeout", "worker did not finish task within claim interval"]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "wA", "2.99", "0.3", "ok"], ["b2", 1, 1, "wA", "2.99", "0.3", "ok"], ["b3", 1, 1, "wA", "2.99", "0.301", "error"], ["b3", 1, 2, "wA", "2", "0.301", "error"], ["b3", 2, 1, "wB", "2.99", "0.3", "error"], ["b3", 1, 3, "wA", "-0.32", "0.3", "error"], ["b3", 2, 2, "wB", "1.67", "0.3", "error"], ["b3", 2, 3, "wB", "-0.64", "0.3", "error"], ["b3", 1, 4, "wA", "-4.64", "0.3", "ok"], ["b3", 3, 1, "wA", "2.99", "0.3", "error"], ["b3", 3, 2, "wA", "1.68", "0.3", "error"], ["b3", 2, 4, "wB", "-4.95", "0.301", "ok"], ["b3", 3, 3, "wA", "-0.64", "0.3", "error"]]
+
+[238053   0.03s] wA run attempt=1 mode=gather lease_left=2.99
+[237555  50.02s] workers 238053 238059
+[238053   8.32s] wA phase done attempt=1 in 8.282s failures=[]
+round: "b4hb"
+task: ["completed", 1, {"secs": 8.282, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "wA", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "wA", "2.99", "0.301", "ok"], ["b2", 1, 1, "wA", "2.99", "0.301", "ok"], ["b3", 1, 1, "wA", "2.98", "0.301", "error"], ["b3", 1, 2, "wA", "3", "0.3", "error"], ["b3", 1, 3, "wA", "2.99", "0.3", "error"], ["b3", 1, 4, "wA", "2.99", "0.3", "ok"], ["__phase__", 1, 0, "wA", "3", "8.282", "{}"]]
+

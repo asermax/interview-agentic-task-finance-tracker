@@ -1,0 +1,15 @@
+[node 15:17:29.998] python worker pid 51876
+[py   12:17:30.105] worker starting, poll_interval=0.25
+[node 15:17:30.222] PASS M1 sdk commit {"tx1":1}
+[node 15:17:30.225] PASS M1 sdk rollback {"rbId":2}
+[node 15:17:30.228] PASS M1 drizzle commit {"tx2":3}
+[node 15:17:30.230] PASS M1 drizzle rollback {"rbId":4}
+[py   12:17:30.837] spawned email 01a24bee-7e53-7000-817c-0012d7554966 again -> 01a24bee-7e53-7000-817c-0012d7554966
+[py   12:17:31.136] spawned email 01a24bee-7f7e-7000-95bd-66da90eefc69 again -> 01a24bee-7f7e-7000-95bd-66da90eefc69
+[py   12:17:31.153] spawned email 01a24bee-7f8f-7000-8c1b-25a05fd47f6a again -> 01a24bee-7f8f-7000-8c1b-25a05fd47f6a
+[py   12:17:31.482] spawned email 01a24bee-80d8-7fff-9414-c5c80789aac7 again -> 01a24bee-80d8-7fff-9414-c5c80789aac7
+[py   12:17:31.801] spawned email 01a24bee-8218-7000-9140-ac9527f3f68c again -> 01a24bee-8218-7000-9140-ac9527f3f68c
+[node 15:17:33.582] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bee-7e53-7000-817c-0012d7554966"}
+[node 15:17:33.582] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:17:33.605] worker stopped
+RESULT_JSON {"seed":16,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"got no result from the query","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":131,"pyPickupP95":255,"pyPickupMax":260,"n":57,"nodeEmailP50":117,"nodeEmailMax":229},"pyReadyMs":205,"burstMs":1544,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4820},"unhandled":[],"failedChecks":[],"durationMs":5006}

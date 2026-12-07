@@ -1,0 +1,262 @@
+TLC2 Version 2026.11.06.222357 (rev: d8fb231)
+Running breadth-first search Model-Checking with fp 52 and seed 6220312959653310580 with 1 worker on 16 cores with 910MB heap and 64MB offheap memory [pid: 225950] (Linux 7.3.6-arch1-2 amd64, Arch Linux 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/tla-notifications/model/BudgetChecks.tla
+Parsing file /tmp/tlc-17780617784623696156/Naturals.tla (jar:file:/home/agus/.vscode/extensions/tlaplus.vscode-ide-2026.11.62235/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-17780617784623696156/FiniteSets.tla (jar:file:/home/agus/.vscode/extensions/tlaplus.vscode-ide-2026.11.62235/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-17780617784623696156/TLC.tla (jar:file:/home/agus/.vscode/extensions/tlaplus.vscode-ide-2026.11.62235/tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-17780617784623696156/Sequences.tla (jar:file:/home/agus/.vscode/extensions/tlaplus.vscode-ide-2026.11.62235/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module BudgetChecks
+Linting of module BudgetChecks
+Starting... (2026-12-06 16:26:54)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 16:26:55.
+Progress(10) at 2026-12-06 16:26:58: 58,552 states generated (58,552 s/min), 16,467 distinct states found (16,467 ds/min), 7,173 states left on queue.
+Error: Invariant Sanity_NeverFlagInMonth2 is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ month = 1
+/\ clock = 1
+/\ txMonth = (t1 :> 0 @@ t2 :> 0)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 2: <MonthAdvances line 54, col 3 to line 55, col 100 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 0 @@ t2 :> 0)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 3: <TimerSpawnsMonthStarted line 58, col 3 to line 62, col 84 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 0 @@ t2 :> 0)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 1
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 4: <WriteCommitsAddTx(t1,2) line 71, col 3 to line 76, col 84 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 2 @@ t2 :> 0)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 2
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 5: <WriteCommitsAddTx(t2,2) line 71, col 3 to line 76, col 84 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 3
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 6: <OrchestratorSpawnsCheck line 148, col 3 to line 152, col 69 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 2
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 7: <OrchestratorSpawnsCheck line 148, col 3 to line 152, col 69 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 1
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 8: <OrchestratorSpawnsCheck line 148, col 3 to line 152, col 69 of module BudgetChecks>
+/\ month = 2
+/\ clock = 1
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "absent", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 0, valuesFromCheckAfterSave |-> 0]
+/\ saves = 0
+/\ saveT = <<0, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 9: <BudgetCreateCommits line 89, col 3 to line 96, col 74 of module BudgetChecks>
+/\ month = 2
+/\ clock = 2
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 1, valuesFromCheckAfterSave |-> 0]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 1
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 10: <OrchestratorSpawnsCheck line 148, col 3 to line 152, col 69 of module BudgetChecks>
+/\ month = 2
+/\ clock = 2
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 1, valuesFromCheckAfterSave |-> 0]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 1
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 11: <CheckStarts(c1) line 165, col 3 to line 170, col 84 of module BudgetChecks>
+/\ month = 2
+/\ clock = 2
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 1, valuesFromCheckAfterSave |-> 0]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"lock", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 12: <CheckLocksBudget(c1) line 173, col 3 to line 180, col 82 of module BudgetChecks>
+/\ month = 2
+/\ clock = 2
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 1, valuesFromCheckAfterSave |-> 0]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"locked", 2, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = c1
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 13: <CheckSumsAndCompares(c1) line 183, col 3 to line 193, col 88 of module BudgetChecks>
+/\ month = 2
+/\ clock = 2
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 0, spent |-> 0, flag |-> FALSE, updated_at |-> 1, valuesFromCheckAfterSave |-> 0]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"summed", 2, 4, 1>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = c1
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 0>>
+
+State 14: <CheckCommits(c1) line 209, col 20 to line 209, col 69 of module BudgetChecks>
+/\ month = 2
+/\ clock = 3
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 2, spent |-> 4, flag |-> TRUE, updated_at |-> 2, valuesFromCheckAfterSave |-> 1]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 1>>
+/\ emailSent = <<0, 0>>
+
+State 15: <EmailSent(2) line 227, col 3 to line 231, col 74 of module BudgetChecks>
+/\ month = 2
+/\ clock = 3
+/\ txMonth = (t1 :> 2 @@ t2 :> 2)
+/\ limit = 3
+/\ budget = [state |-> "live", month |-> 2, spent |-> 4, flag |-> TRUE, updated_at |-> 2, valuesFromCheckAfterSave |-> 1]
+/\ saves = 1
+/\ saveT = <<1, 0, 0>>
+/\ writes = (w1 :> <<"idle", "none", 0>> @@ w2 :> <<"idle", "none", 0>>)
+/\ checks = (c1 :> <<"idle", 0, 0, 0>> @@ c2 :> <<"idle", 0, 0, 0>>)
+/\ lock = NoLock
+/\ events = 0
+/\ checkTasks = 0
+/\ emailPending = <<0, 0>>
+/\ emailSent = <<0, 1>>
+
+302326 states generated, 75738 distinct states found, 14466 states left on queue.
+The depth of the complete state graph search is 15.
+Finished in 07s at (2026-12-06 16:27:00)

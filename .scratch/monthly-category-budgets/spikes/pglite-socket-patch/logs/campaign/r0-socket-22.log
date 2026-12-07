@@ -1,0 +1,41 @@
+[node 15:23:36.172] python worker pid 55866
+[py   12:23:36.267] worker starting, poll_interval=0.25
+[node 15:23:36.297] PASS M1 sdk commit {"tx1":1}
+[node 15:23:36.302] PASS M1 sdk rollback {"rbId":2}
+[node 15:23:36.307] PASS M1 drizzle commit {"tx2":3}
+[node 15:23:36.311] PASS M1 drizzle rollback {"rbId":4}
+[py   12:23:36.988] spawned email 01a24bf4-1499-7fff-bc2f-37fc48c30fdc again -> 01a24bf4-1499-7fff-bc2f-37fc48c30fdc
+[py   12:23:37.002] spawned email 01a24bf4-14a8-7000-9bf3-6409521d04f3 again -> 01a24bf4-14a8-7000-9bf3-6409521d04f3
+Task exception was never retrieved
+future: <Task finished name='Task-33' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InternalError('got no result from the query')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2299, in _execute_task
+    JsonValue, await registration["handler"](task["params"], ctx)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 32, in transaction_changed
+    return await apply_transaction(side, tx_id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 42, in apply_transaction
+    raise RuntimeError("deliberate failure on attempt 1")
+RuntimeError: deliberate failure on attempt 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2308, in _execute_task
+    await _fail_task_run_async(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 387, in _fail_task_run_async
+    await conn.cursor().execute(
+    ...<7 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.InternalError: got no result from the query
+[py   12:23:37.616] spawned email 01a24bf4-170f-7000-a6dd-c73802978480 again -> 01a24bf4-170f-7000-a6dd-c73802978480
+[py   12:23:37.717] spawned email 01a24bf4-1770-7fff-bfee-0be69dcfead7 again -> 01a24bf4-1770-7fff-bfee-0be69dcfead7
+[node 15:24:38.988] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf4-1499-7fff-bc2f-37fc48c30fdc"}
+[node 15:24:38.988] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:24:39.165] worker stopped
+RESULT_JSON {"seed":22,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":4,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":2},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":143,"pyPickupP95":253,"pyPickupMax":260,"n":57,"nodeEmailP50":112,"nodeEmailMax":209},"pyReadyMs":111,"burstMs":1411,"deliberateRollbacks":6,"drainMs":59762,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64276},"unhandled":[],"failedChecks":[],"durationMs":64500}

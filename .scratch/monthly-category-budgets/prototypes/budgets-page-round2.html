@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budgets page · prototype</title>
+    <style>
+      :root {
+        --sea-ink: #173a40;
+        --sea-soft: #416166;
+        --lagoon: #4fb8b2;
+        --lagoon-deep: #328f97;
+        --line: rgba(23, 58, 64, 0.14);
+        --muted: #71717a;
+        --fg: #18181b;
+        --red: #dc2626;
+        --redbg: rgba(220, 38, 38, 0.08);
+        --amber: #d97706;
+        --amberbg: rgba(245, 158, 11, 0.12);
+        --green: #059669;
+        --track: #eef2f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.45 Manrope,
+          ui-sans-serif,
+          system-ui,
+          sans-serif;
+        color: var(--fg);
+        background: #dcdad5;
+      }
+      .intro {
+        max-width: 1240px;
+        margin: 16px auto;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px dashed #bbb;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .intro p {
+        margin: 4px 0;
+      }
+      .alt {
+        max-width: 1240px;
+        margin: 24px auto;
+        background: #fff;
+        border: 1px solid #cfccc6;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .alt > h2 {
+        margin: 0;
+        padding: 10px 16px;
+        font-size: 15px;
+        background: #faf9f7;
+        border-bottom: 1px solid #e7e5e1;
+      }
+      .alt > .trade {
+        padding: 6px 16px;
+        font-size: 12.5px;
+        color: #555;
+        border-bottom: 1px solid #eee;
+      }
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 16px;
+        border-bottom: 1px solid #eee;
+        background: #fcfcfb;
+      }
+      .strip button {
+        font: 12px system-ui;
+        padding: 3px 9px;
+        border: 1px solid #ccc;
+        border-radius: 999px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .strip button.on {
+        background: #1f2328;
+        color: #fff;
+        border-color: #1f2328;
+      }
+      .app {
+        position: relative;
+        display: flex;
+        min-height: 600px;
+        background:
+          radial-gradient(900px 500px at -8% -10%, rgba(79, 184, 178, 0.3), transparent 58%),
+          radial-gradient(900px 500px at 112% -12%, rgba(47, 106, 74, 0.16), transparent 62%),
+          linear-gradient(180deg, #eef6f0 0%, #f3faf5 44%, #e7f3ec 100%);
+      }
+      .side {
+        width: 230px;
+        flex: none;
+        background: #fafafa;
+        border-right: 1px solid #e4e4e7;
+        display: flex;
+        flex-direction: column;
+      }
+      .side .top {
+        height: 24px;
+        border-bottom: 1px solid #e4e4e7;
+      }
+      .side nav {
+        padding: 8px;
+      }
+      .side a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        color: var(--lagoon-deep);
+        font-weight: 500;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .side a .ic {
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid #a1a1aa;
+        border-radius: 3px;
+      }
+      .side a.on {
+        background: #f4f4f5;
+        color: var(--lagoon-deep);
+      }
+      .side a.on .ic {
+        border-color: #18181b;
+      }
+      .side .foot {
+        margin-top: auto;
+        border-top: 1px solid #e4e4e7;
+        padding: 12px 16px;
+        color: var(--lagoon-deep);
+        font-size: 14px;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+      .userbar {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+        padding: 12px 48px;
+        color: #52525b;
+        font-size: 14px;
+      }
+      .userbar .so {
+        border: 1px solid #e4e4e7;
+        background: #fff;
+        border-radius: 8px;
+        padding: 6px 16px;
+        color: var(--lagoon-deep);
+      }
+      .ph {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 48px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: rgba(251, 255, 248, 0.6);
+      }
+      .ph h1 {
+        margin: 0;
+        font:
+          700 20px Fraunces,
+          Georgia,
+          serif;
+        color: var(--sea-ink);
+      }
+      .ph p {
+        margin: 2px 0 0;
+        color: #52525b;
+        font-size: 14px;
+      }
+      .btn {
+        font:
+          500 14px Manrope,
+          system-ui;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #18181b;
+        background: #18181b;
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn.o {
+        background: #fff;
+        color: #18181b;
+        border-color: #e4e4e7;
+      }
+      .btn.d {
+        background: var(--red);
+        border-color: var(--red);
+      }
+      .btn.xs {
+        padding: 3px 8px;
+        font-size: 12px;
+        background: #fff;
+        color: #18181b;
+        border-color: #e4e4e7;
+        border-radius: 6px;
+      }
+      .body {
+        padding: 28px 48px;
+      }
+      .banner {
+        margin-bottom: 16px;
+        padding: 12px;
+        border-radius: 6px;
+        background: var(--redbg);
+        color: var(--red);
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e4e4e7;
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .card.over {
+        border-color: rgba(220, 38, 38, 0.35);
+      }
+      .card .row1 {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid #e4e4e7;
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .sub {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .pill.r {
+        background: var(--redbg);
+        color: var(--red);
+      }
+      .pill.a {
+        background: var(--amberbg);
+        color: var(--amber);
+      }
+      .pill.g {
+        background: rgba(5, 150, 105, 0.1);
+        color: var(--green);
+      }
+      .big {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 12px 0 0;
+        font-variant-numeric: tabular-nums;
+        color: var(--sea-ink);
+      }
+      .of {
+        color: #52525b;
+        font-size: 13px;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        font-size: 13.5px;
+      }
+      .overt {
+        color: var(--red);
+        font-weight: 600;
+      }
+      /* B1 marker bar */
+      .mb {
+        position: relative;
+        margin-top: 14px;
+        height: 30px;
+      }
+      .mb .trk {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background: var(--track);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .mb .fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        background: var(--lagoon-deep);
+      }
+      .mb .fill.a {
+        background: var(--amber);
+      }
+      .mb .ovr {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(45deg, var(--red) 0 4px, #f87171 4px 8px);
+      }
+      .mb .tick {
+        position: absolute;
+        top: 2px;
+        height: 22px;
+        width: 2px;
+        background: var(--sea-ink);
+      }
+      .mb .tl {
+        position: absolute;
+        top: 22px;
+        font-size: 10.5px;
+        color: var(--muted);
+        transform: translateX(-50%);
+      }
+      .mb .pct {
+        position: absolute;
+        right: 0;
+        top: -14px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #52525b;
+      }
+      /* B2 ring */
+      .ringrow {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .ringrow .big {
+        margin: 0;
+      }
+      /* B3 bullet */
+      .bl {
+        margin-top: 14px;
+      }
+      .bl .trk {
+        position: relative;
+        height: 14px;
+        background: var(--track);
+        border-radius: 4px;
+      }
+      .bl .seg {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 4px 0 0 4px;
+      }
+      .bl .lim {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 2px;
+        background: var(--sea-ink);
+      }
+      .bl .legend {
+        position: relative;
+        height: 14px;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .bl .legend span {
+        position: absolute;
+      }
+      .bl .cap {
+        position: absolute;
+        right: -2px;
+        top: -2px;
+        font-size: 12px;
+        color: var(--red);
+        font-weight: 700;
+      }
+      .empty {
+        text-align: center;
+        padding: 64px 16px;
+        color: #52525b;
+      }
+      .empty .ic {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 8px;
+        border: 2px solid #cbd5d1;
+        border-radius: 10px;
+        transform: rotate(45deg);
+      }
+      .empty h3 {
+        color: var(--sea-ink);
+        font-size: 16px;
+        margin: 8px 0 2px;
+      }
+      .load {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 64px;
+        color: #52525b;
+      }
+      .spin {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #18181b;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: s 1s linear infinite;
+      }
+      @keyframes s {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .dlg-bg {
+        position: absolute;
+        inset: 0;
+        background: rgba(80, 95, 90, 0.45);
+        backdrop-filter: blur(2px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+      }
+      .dlg {
+        background: #f4f5f4;
+        border-radius: 12px;
+        width: 440px;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      }
+      .dlg h3 {
+        margin: 0 0 14px;
+        font:
+          700 18px Fraunces,
+          Georgia,
+          serif;
+        color: var(--sea-ink);
+      }
+      .dlg label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin: 12px 0 6px;
+        color: var(--sea-ink);
+      }
+      .dlg input,
+      .dlg select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e4e4e7;
+        border-radius: 8px;
+        font:
+          14px Manrope,
+          system-ui;
+        background: #f0f1f0;
+      }
+      .dlg .cur {
+        width: 80px;
+        font-family: ui-monospace, monospace;
+      }
+      .dlg .hint {
+        font-size: 12px;
+        color: #71717a;
+        margin-top: 6px;
+      }
+      .dlg .err {
+        color: #e00;
+        font-size: 14px;
+        margin-top: 14px;
+      }
+      .dlg .ft {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .allstates {
+        display: grid;
+        gap: 12px;
+        padding: 12px;
+      }
+      .allstates .lbl {
+        font: 600 12px system-ui;
+        padding: 4px 8px;
+        background: #f1f1ef;
+        border-radius: 4px;
+        display: inline-block;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="intro">
+      <p>
+        <b>Budgets page · round 2: the card (B) in three encodings.</b> Same data in all three;
+        month December 2026 (UTC). Near limit = 10% or less left (decision 19); over = spent above
+        the limit.
+      </p>
+      <p>
+        <b>Your questions from round 1.</b> <i>Free-plan limit elsewhere:</i> Accounts shows "The
+        free plan is limited to 2 accounts. Upgrade to Pro for unlimited accounts." as red text
+        inside the Add dialog after you press Create, and the same message in the page's red banner;
+        there is no link to Billing and the Add button is never disabled. Receipt scan shows its
+        quota error the same way. Billing lists usage as plain text ("0 of 2 accounts"). The "Free,
+        tried to add a 4th" state below copies that. <i>Cards elsewhere:</i> Billing uses white
+        bordered cards like these (plan, usage); the dashboard has coloured summary cards; Accounts
+        and Categories use row lists.
+      </p>
+      <p>
+        Look copied from the running app (screenshots of Accounts, Categories, Billing and the Add
+        Account dialog).
+      </p>
+    </div>
+    <div id="alts"></div>
+    <script>
+      const CATS = {
+        groc: { name: "Groceries", color: "#10b981" },
+        tran: { name: "Transport", color: "#f59e0b" },
+        home: { name: "Home", color: "#8b5cf6", children: ["Utilities", "Repairs"] },
+        eat: { name: "Eating out", color: "#ef4444" },
+      };
+      const ALL = [
+        { cat: "groc", cur: "PLN", limit: 120000, spent: 84530 },
+        { cat: "tran", cur: "PLN", limit: 30000, spent: 36900 },
+        { cat: "home", cur: "PLN", limit: 200000, spent: 183000 },
+        { cat: "eat", cur: "EUR", limit: 15000, spent: 9700 },
+      ];
+      const fmt = (m) =>
+        (m / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const st = (b) =>
+        b.spent > b.limit ? "over" : b.limit - b.spent <= b.limit * 0.1 ? "near" : "ok";
+      const STATES = {
+        "Pro, mixed": { list: ALL },
+        "Free, at limit (3 of 3)": { list: ALL.slice(0, 3) },
+        "Free, tried to add a 4th": {
+          list: ALL.slice(0, 3),
+          banner: "The free plan is limited to 3 budgets. Upgrade to Pro for unlimited budgets.",
+          dialog: "limit",
+        },
+        "Add budget dialog": { list: ALL, dialog: "add" },
+        "Edit limit dialog": { list: ALL, dialog: "edit" },
+        "Delete confirm": { list: ALL, dialog: "del" },
+        Empty: { list: [] },
+        Loading: { loading: true },
+        "Error loading": { error: "Could not load budgets. Try again." },
+      };
+      const NAV = [
+        "Dashboard",
+        "Accounts",
+        "Categories",
+        "Budgets",
+        "Transactions",
+        "Import",
+        "Categorization",
+        "Scan Receipt",
+        "Settings",
+        "Billing",
+      ];
+      const shell = (inner) =>
+        '<div class="app"><aside class="side"><div class="top"></div><nav>' +
+        NAV.map(
+          (n) =>
+            '<a class="' +
+            (n === "Budgets" ? "on" : "") +
+            '"><span class="ic"></span>' +
+            n +
+            "</a>",
+        ).join("") +
+        '</nav><div class="foot">↪ Sign out</div></aside><div class="main"><div class="userbar"><span>protolook</span><span>Log out everywhere</span><span class="so">Sign out</span></div><div class="ph"><div><h1>Budgets</h1><p>Monthly spending limits per category · December 2026</p></div><button class="btn">＋ Add Budget</button></div><div class="body">' +
+        inner +
+        "</div></div>";
+      function badge(b) {
+        const c = CATS[b.cat];
+        return (
+          '<span class="badge"><span class="dot" style="background:' +
+          c.color +
+          '"></span>' +
+          c.name +
+          " · " +
+          b.cur +
+          "</span>" +
+          (c.children ? '<span class="sub">includes ' + c.children.join(", ") + "</span>" : "")
+        );
+      }
+      function pill(b) {
+        const s = st(b);
+        return (
+          '<span class="pill ' +
+          (s === "over" ? "r" : s === "near" ? "a" : "g") +
+          '">' +
+          (s === "over" ? "Over budget" : s === "near" ? "Near limit" : "On track") +
+          "</span>"
+        );
+      }
+      function foot(b) {
+        const d = b.limit - b.spent;
+        return (
+          '<div class="foot"><span>' +
+          (d >= 0
+            ? fmt(d) + " " + b.cur + " left"
+            : '<span class="overt">Over by ' + fmt(-d) + " " + b.cur + "</span>") +
+          '</span><span><button class="btn xs">Edit</button> <button class="btn xs">Delete</button></span></div>'
+        );
+      }
+      function head(b) {
+        return '<div class="row1"><div>' + badge(b) + "</div>" + pill(b) + "</div>";
+      }
+      const V = {
+        B1: {
+          title: "B1 · Bar with a limit marker",
+          trade:
+            "The track stretches to whichever is larger, limit or spent; a dark tick marks the limit, and spending past it continues as a striped red segment, so the overrun has a visible length. The share used sits above the bar.",
+          card: (b) => {
+            const mx = Math.max(b.limit, b.spent),
+              lp = (b.limit / mx) * 100,
+              sp = (Math.min(b.spent, b.limit) / mx) * 100,
+              s = st(b);
+            return (
+              '<div class="card ' +
+              (s === "over" ? "over" : "") +
+              '">' +
+              head(b) +
+              '<div class="big">' +
+              fmt(b.spent) +
+              " " +
+              b.cur +
+              '</div><div class="of">of ' +
+              fmt(b.limit) +
+              " " +
+              b.cur +
+              ' this month</div><div class="mb"><span class="pct">' +
+              Math.round((b.spent / b.limit) * 100) +
+              '%</span><div class="trk"><div class="fill ' +
+              (s === "near" ? "a" : "") +
+              '" style="width:' +
+              sp +
+              '%"></div>' +
+              (b.spent > b.limit
+                ? '<div class="ovr" style="left:' + lp + "%;width:" + (100 - lp) + '%"></div>'
+                : "") +
+              '</div><div class="tick" style="left:calc(' +
+              lp +
+              '% - 1px)"></div>' +
+              (b.spent > b.limit ? '<span class="tl" style="left:' + lp + '%">limit</span>' : "") +
+              "</div>" +
+              foot(b) +
+              "</div>"
+            );
+          },
+        },
+        B2: {
+          title: "B2 · Ring gauge with an overrun arc",
+          trade:
+            "A ring fills to the share used; past 100% the ring closes and a second, outer red arc shows how far over (a full outer ring = 200%). Takes the left of the card, so the numbers sit beside it; reads well at a glance, less precise than a bar.",
+          card: (b) => {
+            const p = b.spent / b.limit,
+              s = st(b),
+              R = 30,
+              C = 2 * Math.PI * R,
+              R2 = 37,
+              C2 = 2 * Math.PI * R2,
+              col = s === "over" ? "#dc2626" : s === "near" ? "#d97706" : "#328f97";
+            const inner =
+              '<circle cx="42" cy="42" r="' +
+              R +
+              '" fill="none" stroke="#eef2f0" stroke-width="8"/><circle cx="42" cy="42" r="' +
+              R +
+              '" fill="none" stroke="' +
+              col +
+              '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' +
+              Math.min(p, 1) * C +
+              " " +
+              C +
+              '" transform="rotate(-90 42 42)"/>' +
+              (p > 1
+                ? '<circle cx="42" cy="42" r="' +
+                  R2 +
+                  '" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-dasharray="' +
+                  Math.min(p - 1, 1) * C2 +
+                  " " +
+                  C2 +
+                  '" transform="rotate(-90 42 42)"/>'
+                : "");
+            return (
+              '<div class="card ' +
+              (s === "over" ? "over" : "") +
+              '">' +
+              head(b) +
+              '<div class="ringrow"><svg width="84" height="84" viewBox="0 0 84 84">' +
+              inner +
+              '<text x="42" y="47" text-anchor="middle" font-size="15" font-weight="700" fill="' +
+              col +
+              '" font-family="Manrope,system-ui">' +
+              Math.round(p * 100) +
+              '%</text></svg><div><div class="big">' +
+              fmt(b.spent) +
+              " " +
+              b.cur +
+              '</div><div class="of">of ' +
+              fmt(b.limit) +
+              " " +
+              b.cur +
+              "</div></div></div>" +
+              foot(b) +
+              "</div>"
+            );
+          },
+        },
+        B3: {
+          title: "B3 · Bullet bar on a fixed scale",
+          trade:
+            'Every card uses the same scale: the limit always sits at 80% of the track, so cards compare with each other and up to 25% over fits in the red zone past the line; beyond that the bar is capped with a "»". Stable layout, but large overruns are cut off.',
+          card: (b) => {
+            const p = b.spent / b.limit,
+              s = st(b),
+              L = 80,
+              w = Math.min(p, 1.25) * L,
+              col = s === "near" ? "#d97706" : "#328f97";
+            return (
+              '<div class="card ' +
+              (s === "over" ? "over" : "") +
+              '">' +
+              head(b) +
+              '<div class="big">' +
+              fmt(b.spent) +
+              " " +
+              b.cur +
+              '</div><div class="of">of ' +
+              fmt(b.limit) +
+              " " +
+              b.cur +
+              ' this month</div><div class="bl"><div class="trk"><div class="seg" style="left:0;width:' +
+              Math.min(w, L) +
+              "%;background:" +
+              col +
+              '"></div>' +
+              (p > 1
+                ? '<div class="seg" style="left:' +
+                  L +
+                  "%;width:" +
+                  (w - L) +
+                  '%;background:#dc2626;border-radius:0 4px 4px 0"></div>'
+                : "") +
+              '<div class="lim" style="left:' +
+              L +
+              '%"></div>' +
+              (p > 1.25 ? '<span class="cap">»</span>' : "") +
+              '</div><div class="legend"><span style="left:0">0</span><span style="left:80%;transform:translateX(-50%)">limit</span><span style="right:0">+25%</span></div></div>' +
+              foot(b) +
+              "</div>"
+            );
+          },
+        },
+      };
+      function dialog(k) {
+        if (k === "add" || k === "limit")
+          return (
+            '<div class="dlg-bg"><div class="dlg"><h3>Add Budget</h3><label>Category</label><select><option>' +
+            (k === "limit" ? "Eating out" : "Select a category") +
+            '</option><option>Groceries</option><option>Home</option><option>— Utilities</option><option>— Repairs</option></select><div class="hint">A budget on a parent category includes its subcategories.</div><label>Currency</label><input class="cur" value="' +
+            (k === "limit" ? "EUR" : "PLN") +
+            '"><div class="hint">3-letter ISO currency code (e.g. PLN, USD, EUR). Counts transactions from accounts in this currency.</div><label>Monthly limit</label><input placeholder="0.00" value="' +
+            (k === "limit" ? "150.00" : "") +
+            '">' +
+            (k === "limit"
+              ? '<div class="err">The free plan is limited to 3 budgets. Upgrade to Pro for unlimited budgets.</div>'
+              : "") +
+            '<div class="ft"><button class="btn o">Cancel</button><button class="btn">Create Budget</button></div></div></div>'
+          );
+        if (k === "edit")
+          return '<div class="dlg-bg"><div class="dlg"><h3>Edit Budget</h3><label>Category</label><select disabled><option>Transport</option></select><label>Currency</label><input class="cur" value="PLN" disabled><label>Monthly limit</label><input value="300.00"><div class="ft"><button class="btn o">Cancel</button><button class="btn">Save Changes</button></div></div></div>';
+        return '<div class="dlg-bg"><div class="dlg" style="width:380px"><h3>Delete budget?</h3><p style="margin:0;color:#3f3f46">The Transport (PLN) budget and its progress for this month will be removed. Your transactions are not affected.</p><div class="ft"><button class="btn o">Cancel</button><button class="btn d">Delete</button></div></div></div>';
+      }
+      function screen(v, s) {
+        const S = STATES[s];
+        let inner;
+        if (S.loading) inner = '<div class="load"><div class="spin"></div>Loading...</div>';
+        else if (S.error) inner = '<div class="banner">' + S.error + "</div>";
+        else if (!S.list.length)
+          inner =
+            '<div class="empty"><div class="ic"></div><h3>No budgets yet</h3><div>Add a monthly limit for a category to see how much you have left.</div></div>';
+        else
+          inner =
+            (S.banner ? '<div class="banner">' + S.banner + "</div>" : "") +
+            '<div class="grid">' +
+            S.list.map(V[v].card).join("") +
+            "</div>";
+        let h = shell(inner);
+        if (S.dialog) h = h.replace(/<\/div>$/, dialog(S.dialog) + "</div>");
+        return h;
+      }
+      const cur = {},
+        all = {};
+      Object.keys(V).forEach((k) => {
+        cur[k] = "Pro, mixed";
+        all[k] = false;
+      });
+      function draw(k) {
+        const el = document.getElementById("alt-" + k);
+        el.innerHTML =
+          "<h2>" +
+          V[k].title +
+          '</h2><div class="trade">' +
+          V[k].trade +
+          '</div><div class="strip">' +
+          Object.keys(STATES)
+            .map(
+              (s) =>
+                '<button class="' +
+                (!all[k] && cur[k] === s ? "on" : "") +
+                '" onclick="setS(\'' +
+                k +
+                "','" +
+                s +
+                "')\">" +
+                s +
+                "</button>",
+            )
+            .join("") +
+          '<button class="' +
+          (all[k] ? "on" : "") +
+          '" onclick="tog(\'' +
+          k +
+          "')\">Show all states</button></div>" +
+          (all[k]
+            ? '<div class="allstates">' +
+              Object.keys(STATES)
+                .map((s) => '<div><span class="lbl">' + s + "</span>" + screen(k, s) + "</div>")
+                .join("") +
+              "</div>"
+            : screen(k, cur[k]));
+      }
+      function setS(k, s) {
+        cur[k] = s;
+        all[k] = false;
+        draw(k);
+      }
+      function tog(k) {
+        all[k] = !all[k];
+        draw(k);
+      }
+      document.getElementById("alts").innerHTML = Object.keys(V)
+        .map((k) => '<section class="alt" id="alt-' + k + '"></section>')
+        .join("");
+      Object.keys(V).forEach(draw);
+    </script>
+  </body>
+</html>

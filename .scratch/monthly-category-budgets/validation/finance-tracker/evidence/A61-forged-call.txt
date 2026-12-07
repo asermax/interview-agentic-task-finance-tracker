@@ -1,0 +1,4 @@
+signed in as valuser2 (928c7929-…)
+POST http://127.0.0.1:3000/_serverFn/eyJmaWxlIjoiL3NyYy9zZXJ2ZXIvY2F0ZWdvcmllcy5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZGVsZXRlQ2F0ZWdvcnlfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9
+data = {id: valuser1's Groceries 0907eb14-045b-4cee-8eb4-484cc3e9b61d, reassignToCategoryId: null}
+response: {"status":200,"body":"{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\",\"error\",\"context\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"error\"],\"v\":[{\"t\":1,\"s\":\"Category not found\"}]},\"o\":0},{\"t\":2,\"s\":1},{\"t\":11,\"i\":2,\"p\":{\"k\":[],\"v\":[]},\"o\":0}]},\"o\":0}"}

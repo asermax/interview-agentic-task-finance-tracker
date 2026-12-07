@@ -1,0 +1,43 @@
+[node 15:06:53.952] python worker pid 43783
+[py   12:06:54.051] worker starting, poll_interval=0.25
+[node 15:06:54.077] PASS M1 sdk commit {"tx1":1}
+[node 15:06:54.082] PASS M1 sdk rollback {"rbId":2}
+[node 15:06:54.086] PASS M1 drizzle commit {"tx2":3}
+[node 15:06:54.090] PASS M1 drizzle rollback {"rbId":4}
+[py   12:06:54.360] spawned email 01a24be4-c816-7000-a8cb-863c07cd8f2d again -> 01a24be4-c816-7000-a8cb-863c07cd8f2d
+[py   12:06:55.002] spawned email 01a24be4-ca96-7000-876c-4b45d89953d1 again -> 01a24be4-ca96-7000-876c-4b45d89953d1
+[py   12:06:55.051] spawned email 01a24be4-cac8-7fff-93ed-cf53ab16b697 again -> 01a24be4-cac8-7fff-93ed-cf53ab16b697
+[py   12:06:55.343] spawned email 01a24be4-cbee-7000-b56a-db85a67d9fcf again -> 01a24be4-cbee-7000-b56a-db85a67d9fcf
+[absurd] task execution failed: error: invalid input syntax for type json
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.lookupCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:174:24)
+    at async TaskContext.beginStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:111:23)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:95:24)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 187,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: 'Token "send" is invalid.',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "JSON data, line 1: send\nunnamed portal parameter $3 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'jsonfuncs.c',
+  line: '664',
+  routine: 'json_errsave_error'
+}
+[py   12:06:55.407] spawned email 01a24be4-cc2c-7fff-9073-eefce4231442 again -> 01a24be4-cc2c-7fff-9073-eefce4231442
+[py   12:06:55.737] spawned email 01a24be4-cd78-7000-96c5-0745455a394d again -> 01a24be4-cd78-7000-96c5-0745455a394d
+[node 15:06:57.607] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be4-c816-7000-a8cb-863c07cd8f2d"}
+[node 15:06:57.607] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:06:57.792] worker stopped
+RESULT_JSON {"seed":7,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":6,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":5,"emailTasks":6,"emailTasksWrongKey":0,"emailsTotal":6,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":6}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"node","m":"invalid input syntax for type json","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":159,"pyPickupP95":263,"pyPickupMax":271,"n":56,"nodeEmailP50":172,"nodeEmailMax":238},"pyReadyMs":110,"burstMs":1711,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4983},"unhandled":[],"failedChecks":[],"durationMs":5128}

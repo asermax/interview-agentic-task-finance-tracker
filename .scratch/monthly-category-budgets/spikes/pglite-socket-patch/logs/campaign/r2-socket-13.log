@@ -1,0 +1,17 @@
+[node 15:12:52.715] python worker pid 48319
+[py   12:12:52.812] worker starting, poll_interval=0.25
+[node 15:12:52.844] PASS M1 sdk commit {"tx1":1}
+[node 15:12:52.851] PASS M1 sdk rollback {"rbId":2}
+[node 15:12:52.858] PASS M1 drizzle commit {"tx2":3}
+[node 15:12:52.864] PASS M1 drizzle rollback {"rbId":4}
+[py   12:12:53.537] spawned email 01a24bea-431f-7000-8125-e072be97651f again -> 01a24bea-431f-7000-8125-e072be97651f
+[py   12:12:53.540] spawned email 01a24bea-4323-7000-84d9-e82878ea2a8d again -> 01a24bea-4323-7000-84d9-e82878ea2a8d
+[py   12:12:53.834] spawned email 01a24bea-4447-7000-a90c-611e7a1b8431 again -> 01a24bea-4447-7000-a90c-611e7a1b8431
+[py   12:12:53.911] spawned email 01a24bea-4494-7000-be92-592beb46cf69 again -> 01a24bea-4494-7000-be92-592beb46cf69
+[py   12:12:54.335] spawned email 01a24bea-4639-7fff-a594-5989e9f5e76b again -> 01a24bea-4639-7fff-a594-5989e9f5e76b
+[py   12:12:54.647] spawned email 01a24bea-4774-7fff-923a-f108c6b990dc again -> 01a24bea-4774-7fff-923a-f108c6b990dc
+[py   12:12:54.656] spawned email 01a24bea-477c-7fff-bf55-8ef7a245fb23 again -> 01a24bea-477c-7fff-bf55-8ef7a245fb23
+[node 15:12:56.272] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bea-431f-7000-8125-e072be97651f"}
+[node 15:12:56.272] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:12:56.441] worker stopped
+RESULT_JSON {"seed":13,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":7,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":7,"emailTasksWrongKey":0,"emailsTotal":7,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":7}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":139,"pyPickupP95":248,"pyPickupMax":253,"n":57,"nodeEmailP50":63,"nodeEmailMax":239},"pyReadyMs":111,"burstMs":1601,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5016},"unhandled":[],"failedChecks":[],"durationMs":5250}

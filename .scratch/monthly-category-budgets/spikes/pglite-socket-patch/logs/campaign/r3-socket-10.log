@@ -1,0 +1,15 @@
+[node 15:10:32.806] python worker pid 46249
+[py   12:10:32.939] worker starting, poll_interval=0.25
+[node 15:10:33.041] PASS M1 sdk commit {"tx1":1}
+[node 15:10:33.046] PASS M1 sdk rollback {"rbId":2}
+[node 15:10:33.050] PASS M1 drizzle commit {"tx2":3}
+[node 15:10:33.054] PASS M1 drizzle rollback {"rbId":4}
+[py   12:10:33.987] spawned email 01a24be8-2200-7fff-b83e-f5be5faf76f3 again -> 01a24be8-2200-7fff-b83e-f5be5faf76f3
+[node 15:10:34.055] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:10:34.364] spawned email 01a24be8-2378-7fff-add7-66b0963c7f5a again -> 01a24be8-2378-7fff-add7-66b0963c7f5a
+[py   12:10:34.655] spawned email 01a24be8-249e-7000-8215-0de30f2c2c84 again -> 01a24be8-249e-7000-8215-0de30f2c2c84
+[py   12:10:34.666] spawned email 01a24be8-24a8-7fff-bbfe-9468604329e6 again -> 01a24be8-24a8-7fff-bbfe-9468604329e6
+[node 15:11:36.030] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be8-2200-7fff-b83e-f5be5faf76f3"}
+[node 15:11:36.030] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:11:36.147] worker stopped
+RESULT_JSON {"seed":10,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":4,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":124,"pyPickupP95":248,"pyPickupMax":263,"n":56,"nodeEmailP50":206,"nodeEmailMax":60387},"pyReadyMs":216,"burstMs":1694,"deliberateRollbacks":6,"drainMs":59775,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64859},"unhandled":[],"failedChecks":[],"durationMs":65086}

@@ -1,0 +1,12 @@
+[node 15:20:36.746] python worker pid 53966
+[py   12:20:36.854] worker starting, poll_interval=0.25
+[node 15:20:36.877] PASS M1 sdk commit {"tx1":1}
+[node 15:20:36.881] PASS M1 sdk rollback {"rbId":2}
+[node 15:20:36.886] PASS M1 drizzle commit {"tx2":3}
+[node 15:20:36.890] PASS M1 drizzle rollback {"rbId":4}
+[py   12:20:38.705] spawned email 01a24bf1-5c2f-7000-806a-1699590c5f89 again -> 01a24bf1-5c2f-7000-806a-1699590c5f89
+[py   12:20:38.726] spawned email 01a24bf1-5c44-7fff-94d7-fed6219566c4 again -> 01a24bf1-5c44-7fff-94d7-fed6219566c4
+[py   12:20:38.995] spawned email 01a24bf1-5d50-7fff-a8c7-348895260f6b again -> 01a24bf1-5d50-7fff-a8c7-348895260f6b
+[node 15:21:37.138] RUN_ERROR during burst Query read timeout
+[py   12:21:37.209] worker stopped
+RESULT_JSON {"seed":19,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":56,"problems":[]},"latency":{"pyPickupP50":108,"pyPickupP95":250,"pyPickupMax":260,"n":55,"nodeEmailP50":192,"nodeEmailMax":213},"pyReadyMs":115,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":61781},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":81793}

@@ -1,0 +1,14 @@
+[node 15:12:35.997] python worker pid 47998
+[py   12:12:36.141] worker starting, poll_interval=0.25
+[node 15:12:36.251] PASS M1 sdk commit {"tx1":1}
+[node 15:12:36.263] PASS M1 sdk rollback {"rbId":2}
+[node 15:12:36.272] PASS M1 drizzle commit {"tx2":3}
+[node 15:12:36.278] PASS M1 drizzle rollback {"rbId":4}
+[py   12:12:36.897] spawned email 01a24bea-0220-7000-9dfa-6da3e30d586e again -> 01a24bea-0220-7000-9dfa-6da3e30d586e
+[py   12:12:37.523] spawned email 01a24bea-0491-7fff-90fa-13fbb4021e44 again -> 01a24bea-0491-7fff-90fa-13fbb4021e44
+[py   12:12:37.857] spawned email 01a24bea-05de-7000-9a9e-42a8b166fe6c again -> 01a24bea-05de-7000-9a9e-42a8b166fe6c
+[py   12:12:38.135] spawned email 01a24bea-06f6-7000-a087-ee4086082b1c again -> 01a24bea-06f6-7000-a087-ee4086082b1c
+[py   12:12:38.433] spawned email 01a24bea-0820-7000-bf08-774bfae65fb6 again -> 01a24bea-0820-7000-bf08-774bfae65fb6
+[node 15:13:36.442] RUN_ERROR during burst Query read timeout
+[py   12:13:36.582] worker stopped
+RESULT_JSON {"seed":12,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":2}],"transactionsCommitted":56,"problems":[]},"latency":{"pyPickupP50":118,"pyPickupP95":256,"pyPickupMax":258,"n":54,"nodeEmailP50":156,"nodeEmailMax":245},"pyReadyMs":217,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62061},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":82072}

@@ -1,0 +1,3 @@
+POST http://127.0.0.1:3000/_serverFn/eyJmaWxlIjoiL3NyYy9zZXJ2ZXIvY2F0ZWdvcmllcy5mdW5jdGlvbnMudHM_dHNzLXNlcnZlcmZuLXNwbGl0IiwiZXhwb3J0IjoiZGVsZXRlQ2F0ZWdvcnlfY3JlYXRlU2VydmVyRm5faGFuZGxlciJ9
+body (seroval): data = {id: Home 5842c250-ef91-4b6d-9c67-0dea55b3ba7d, reassignToCategoryId: Electricity 3e420028-5ef1-49a6-8ba5-47effe872ddd}
+response: "{\"status\":200,\"body\":\"{\\\"t\\\":10,\\\"i\\\":0,\\\"p\\\":{\\\"k\\\":[\\\"result\\\",\\\"error\\\",\\\"context\\\"],\\\"v\\\":[{\\\"t\\\":10,\\\"i\\\":1,\\\"p\\\":{\\\"k\\\":[\\\"error\\\"],\\\"v\\\":[{\\\"t\\\":1,\\\"s\\\":\\\"Cannot reassign transactions to the category being deleted\\\"}]},\\\"o\\\":0},{\\\"t\\\":2,\\\"s\\\":1},{\\\"t\\\":11,\\\"i\\\":2,\\\"p\\\":{\\\"k\\\":[],\\\"v\\\":[]},\\\"o\\\":0}]},\\\"o\\\":0}\"}"

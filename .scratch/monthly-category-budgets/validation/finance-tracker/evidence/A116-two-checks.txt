@@ -1,0 +1,10 @@
+{
+  "U2B": "137bf13c-1129-4dde-aa57-d3a0fc6b6bb3",
+  "s0": "2026-12 5000 true 2026-12-07 00:16:39.116+00",
+  "c1": "{\"month\":\"2026-12\",\"spentMinor\":5000,\"overBudgetNotificationSent\":true} 200",
+  "s1": "2026-12 5000 true 2026-12-07 00:16:44.582+00",
+  "c2": "{\"month\":\"2026-12\",\"spentMinor\":5000,\"overBudgetNotificationSent\":true} 200",
+  "s2": "2026-12 5000 true 2026-12-07 00:16:45.109+00",
+  "em": "   state   |                   idempotency_key                   \n-----------+-----------------------------------------------------\n completed | budget:137bf13c-1129-4dde-aa57-d3a0fc6b6bb3:2026-12\n(1 row)",
+  "mails": "1"
+}

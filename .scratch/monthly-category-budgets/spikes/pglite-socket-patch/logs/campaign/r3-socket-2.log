@@ -1,0 +1,38 @@
+[node 15:01:47.425] python worker pid 39893
+[py   12:01:47.562] worker starting, poll_interval=0.25
+[node 15:01:47.662] PASS M1 sdk commit {"tx1":1}
+[node 15:01:47.669] PASS M1 sdk rollback {"rbId":2}
+[node 15:01:47.675] PASS M1 drizzle commit {"tx2":3}
+[node 15:01:47.680] PASS M1 drizzle rollback {"rbId":4}
+[node 15:01:48.665] node worker error unnamed prepared statement does not exist
+[py   12:01:48.723] spawned email 01a24be0-1e30-7fff-b9a4-1d5cb6600695 again -> 01a24be0-1e30-7fff-b9a4-1d5cb6600695
+[py   12:01:48.755] spawned email 01a24be0-1e51-7fff-8d70-886caaeed49a again -> 01a24be0-1e51-7fff-8d70-886caaeed49a
+[absurd] task execution failed: error: invalid input syntax for type uuid: "b8"
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:100:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 134,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "unnamed portal parameter $2 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'uuid.c',
+  line: '194',
+  routine: 'string_to_uuid'
+}
+[py   12:01:49.022] spawned email 01a24be0-1f5c-7fff-8b1b-eb8984465ab7 again -> 01a24be0-1f5c-7fff-8b1b-eb8984465ab7
+[py   12:01:49.033] spawned email 01a24be0-1f67-7000-8374-32a5c7d93cd3 again -> 01a24be0-1f67-7000-8374-32a5c7d93cd3
+[node 15:01:49.268] RUN_ERROR during burst monthly trigger: portal "" does not exist | Failed to spawn task
+[py   12:01:49.340] worker stopped
+RESULT_JSON {"seed":2,"nodeClient":"socket","step":"shutdown","mainError":"monthly trigger: portal \"\" does not exist | Failed to spawn task","nodeWorkerErrors":["unnamed prepared statement does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[{"id":"b2","spent":164,"txSum":190},{"id":"b4","spent":119,"txSum":134},{"id":"b5","spent":110,"txSum":140},{"id":"b6","spent":73,"txSum":101}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":6,"appliedWithoutTx":0,"handlerReexecutions":6,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":52},{"q":"budget","state":"pending","n":6},{"q":"node","state":"completed","n":3},{"q":"node","state":"running","n":1}],"stuckTasks":7,"runsNotFinal":7,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":3},{"q":"budget","m":"unnamed prepared statement does not exist","n":3},{"q":"node","m":"invalid input syntax for type uuid: \"b8\"","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","tx-not-applied","stuck-tasks","runs-not-final"]},"latency":{"pyPickupP50":108,"pyPickupP95":251,"pyPickupMax":257,"n":50,"nodeEmailP50":187,"nodeEmailMax":216},"pyReadyMs":216,"burstMs":1588,"deliberateRollbacks":6,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":3182},"unhandled":[],"failedChecks":[],"durationMs":3295}

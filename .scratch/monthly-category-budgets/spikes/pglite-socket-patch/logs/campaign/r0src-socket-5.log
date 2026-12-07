@@ -1,0 +1,32 @@
+[node 15:04:35.634] python worker pid 41788
+[py   12:04:35.738] worker starting, poll_interval=0.25
+[node 15:04:35.759] PASS M1 sdk commit {"tx1":1}
+[node 15:04:35.764] PASS M1 sdk rollback {"rbId":2}
+[node 15:04:35.768] PASS M1 drizzle commit {"tx2":3}
+[node 15:04:35.773] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-2' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 3 parameters, but prepared statement "" requires 4')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:04:36.406] spawned email 01a24be2-ad34-7fff-b30b-1ff708da733c again -> 01a24be2-ad34-7fff-b30b-1ff708da733c
+[py   12:04:36.460] spawned email 01a24be2-ad6b-7000-aee3-5ab8d81503e1 again -> 01a24be2-ad6b-7000-aee3-5ab8d81503e1
+[py   12:04:37.126] spawned email 01a24be2-b004-7000-954b-ad5d761a451f again -> 01a24be2-b004-7000-954b-ad5d761a451f
+[py   12:04:37.175] spawned email 01a24be2-b034-7fff-8f9d-a8378a35c0c7 again -> 01a24be2-b034-7fff-8f9d-a8378a35c0c7
+[py   12:04:37.196] spawned email 01a24be2-b04b-7000-8822-b07d032fdb81 again -> 01a24be2-b04b-7000-8822-b07d032fdb81
+[node 15:05:37.920] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be2-ad34-7fff-b30b-1ff708da733c"}
+[node 15:05:37.920] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:05:38.171] worker stopped
+RESULT_JSON {"seed":5,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":7,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":4},{"q":"budget","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":137,"pyPickupP95":261,"pyPickupMax":269,"n":56,"nodeEmailP50":117,"nodeEmailMax":175},"pyReadyMs":111,"burstMs":1491,"deliberateRollbacks":6,"drainMs":59151,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":63801},"unhandled":[],"failedChecks":[],"durationMs":63823}

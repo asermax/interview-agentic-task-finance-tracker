@@ -1,0 +1,14 @@
+[node 15:22:53.661] python worker pid 55415
+[py   12:22:53.756] worker starting, poll_interval=0.25
+[node 15:22:53.786] PASS M1 sdk commit {"tx1":1}
+[node 15:22:53.791] PASS M1 sdk rollback {"rbId":2}
+[node 15:22:53.796] PASS M1 drizzle commit {"tx2":3}
+[node 15:22:53.800] PASS M1 drizzle rollback {"rbId":4}
+[py   12:22:54.423] spawned email 01a24bf3-6e54-7000-a8b3-6b69dbf92b05 again -> 01a24bf3-6e54-7000-a8b3-6b69dbf92b05
+[py   12:22:54.437] spawned email 01a24bf3-6e64-7000-9b5a-6299dc486e42 again -> 01a24bf3-6e64-7000-9b5a-6299dc486e42
+[py   12:22:55.045] spawned email 01a24bf3-70c4-7000-a3d3-7a05b239fbc5 again -> 01a24bf3-70c4-7000-a3d3-7a05b239fbc5
+[node 15:22:55.090] node worker error unnamed prepared statement does not exist
+[py   12:22:55.167] spawned email 01a24bf3-713e-7000-b6bf-c0f727af54da again -> 01a24bf3-713e-7000-b6bf-c0f727af54da
+[node 15:23:55.085] RUN_ERROR during burst Query read timeout
+[py   12:23:55.352] worker stopped
+RESULT_JSON {"seed":22,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":["unnamed prepared statement does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":127,"pyPickupP95":243,"pyPickupMax":262,"n":57,"nodeEmailP50":131,"nodeEmailMax":183},"pyReadyMs":111,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62956},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":82968}

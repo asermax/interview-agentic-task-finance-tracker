@@ -1,0 +1,1940 @@
+{
+  "canvasVersion": 3,
+  "title": "Monthly Category Budgets (One-Page Design)",
+  "room": {
+    "tombstoneHistoryStartsAtClock": 0,
+    "documentClock": 885,
+    "documents": [
+      {
+        "state": {
+          "x": 1683.5783841368784,
+          "y": 2076.3644702653255,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-legend",
+          "type": "geo",
+          "props": {
+            "w": 640,
+            "h": 279.99926905181087,
+            "geo": "rectangle",
+            "dash": "solid",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "grey",
+            "labelColor": "black",
+            "fill": "none",
+            "size": "s",
+            "font": "draw",
+            "align": "start",
+            "verticalAlign": "start",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Legend" }] },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "blue arrow: the user does something" }]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "green arrow: the Python worker does something" }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "light-violet arrow: a side effect: saved, sent" }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "orange arrow: what happens when something fails" }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "dotted grey arrow: a read of something stored elsewhere"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "dotted line: a close-up of the part it starts from" }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "dotted box: parts that belong together" }]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "cylinder: where something is stored" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aNVDA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 789
+      },
+      {
+        "state": {
+          "x": 1480,
+          "y": 900,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-db1",
+          "type": "mock",
+          "props": {
+            "w": 520,
+            "h": 440,
+            "kind": "cylinder",
+            "data": {
+              "title": "App database",
+              "caption": "transactions, budgets (spent, flag, month, checked_at) and the queue tasks"
+            }
+          },
+          "parentId": "page:page",
+          "index": "a7oQn",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:pcTIF4sanzXc2KZR3zk6t",
+          "type": "arrow",
+          "fromId": "shape:op-a4",
+          "toId": "shape:op-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Y5HqN2cNgjYWfBiI-_w3U",
+          "type": "arrow",
+          "fromId": "shape:op-a1",
+          "toId": "shape:op-tx",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Zwt7Kvto1UuXwmd2Kvimv",
+          "type": "arrow",
+          "fromId": "shape:op-a12",
+          "toId": "shape:op-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 1750,
+          "y": 230,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-wf" },
+          "id": "shape:op-c1",
+          "type": "geo",
+          "props": {
+            "w": 680,
+            "h": 100,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "green",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "check:Transport" }] }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a9czzV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "name": "Agus",
+          "color": "#F2555A",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:05GljVehUGiCo0xVfmsMU",
+          "typeName": "user"
+        },
+        "lastChangedClock": 2
+      },
+      {
+        "state": {
+          "x": 2429.5198971790032,
+          "y": 1106.181217921366,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-page",
+          "type": "mock",
+          "props": {
+            "w": 1500,
+            "h": 743,
+            "kind": "html",
+            "data": {
+              "file": "one-page/budgets-page-bare.html",
+              "state": "Pro, mixed",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "a4oAX",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 885
+      },
+      {
+        "state": {
+          "x": 1000,
+          "y": 160,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-wf",
+          "type": "mock",
+          "props": {
+            "w": 1500,
+            "h": 380,
+            "kind": "area",
+            "data": {
+              "label": "2 · Python worker · workflow: check a user's budgets",
+              "isFocus": false
+            }
+          },
+          "parentId": "page:page",
+          "index": "a01VU",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "name": "export",
+          "color": "#11B3A3",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:GDxU9K2lpEqRU0pm9fmk0",
+          "typeName": "user"
+        },
+        "lastChangedClock": 883
+      },
+      {
+        "state": {
+          "x": 1750,
+          "y": 400,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-wf" },
+          "id": "shape:op-c2",
+          "type": "geo",
+          "props": {
+            "w": 680,
+            "h": 100,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "green",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "check:<another touched budget>" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aAyw6",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "x": 450,
+          "y": 1038.017857142857,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a1",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "light-violet",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 677.8640109890109 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Save: row + task, one transaction" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "a7yk3G",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2432.2714821935847,
+          "y": 1876.5157827673506,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-mult",
+          "type": "mock",
+          "props": {
+            "w": 1500,
+            "h": 490.71875,
+            "kind": "area",
+            "data": {
+              "label": "Card states the page derives from the stored budget",
+              "isFocus": false
+            }
+          },
+          "parentId": "page:page",
+          "index": "ZzzlD",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 758
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Gzlrzme89IUHoW9WCOvZp",
+          "type": "arrow",
+          "fromId": "shape:op-a2",
+          "toId": "shape:op-resolve",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:buTRoKs8FCj4bnFlXw78D",
+          "type": "arrow",
+          "fromId": "shape:op-a8",
+          "toId": "shape:op-email",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 450,
+          "y": 1715.881868131868,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a2",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 1110, "y": -1400.881868131868 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "the worker claims the task" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "a8vXW",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:HgtidZnOO-dG6_41hCHge",
+          "type": "arrow",
+          "fromId": "shape:op-a11b",
+          "toId": "shape:op-wf",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 380
+      },
+      {
+        "state": {
+          "x": 1560,
+          "y": 315,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a3",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 830, "y": -35 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "in parallel" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "a9rAfV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:HMEhwi16zZJmWnACH59LU",
+          "type": "arrow",
+          "fromId": "shape:op-a3",
+          "toId": "shape:op-c1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-title",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "l",
+            "w": 3000,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Monthly category budgets: one save, end to end" }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a1NPM",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 3
+      },
+      {
+        "state": {
+          "x": 3212.2714821935847,
+          "y": 1980.5157827673506,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-mult" },
+          "id": "shape:op-stale",
+          "type": "mock",
+          "props": {
+            "w": 680,
+            "h": 337,
+            "kind": "html",
+            "data": {
+              "file": "one-page/budgets-page-bare.html",
+              "state": "Stored month is last month",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "aIK9z",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 885
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:bNKZN7dryr8Yfts7h6zHu",
+          "type": "arrow",
+          "fromId": "shape:op-a9",
+          "toId": "shape:op-c2",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2390,
+          "y": 280,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a4",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 980, "y": 15 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "POST check" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aBfYUV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2433.0083823661566,
+          "y": 1068.6280890687178,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-page-cap",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1500,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Budgets page · what the user reads back" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a34lU",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 738
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:MW4668rgzTCciiPsTbGqU",
+          "type": "arrow",
+          "fromId": "shape:op-a1",
+          "toId": "shape:op-db1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2738.949510992714,
+          "y": 749.0034673183795,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-email",
+          "type": "mock",
+          "props": {
+            "w": 800,
+            "h": 174,
+            "kind": "html",
+            "data": { "file": "one-page/over-budget-email-bare.html", "state": null, "width": 1280 }
+          },
+          "parentId": "page:page",
+          "index": "aEUEg",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 885
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:ldgzSwB-iuuq1_E44dIRV",
+          "type": "arrow",
+          "fromId": "shape:op-a5b",
+          "toId": "shape:op-db1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:zrq-cNcDd0qOfNnB-CxMo",
+          "type": "arrow",
+          "fromId": "shape:op-a10",
+          "toId": "shape:op-ms",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:PTfl8fyb7fQpX71bRJ56v",
+          "type": "arrow",
+          "fromId": "shape:op-a6b",
+          "toId": "shape:op-db1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "x": 1738.9495109927138,
+          "y": 1130.8784673183795,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a8",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "blue",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -1400, "y": 129.125 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "See your budgets" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aEi3yG",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 589
+      },
+      {
+        "state": {
+          "x": 3212.2714821935847,
+          "y": 1946.5157827673506,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-mult" },
+          "id": "shape:op-stale-cap",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 680,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Stored month is last month: limit only, until the month's first check"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aHlzF",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 758
+      },
+      {
+        "state": {
+          "x": 2390,
+          "y": 450,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a9",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "orange",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 30, "y": 174 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": { "type": "doc", "content": [{ "type": "paragraph" }] },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aM7vr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:F9JsiC1IX_Lr-XC5YsI9c",
+          "type": "arrow",
+          "fromId": "shape:op-a3b",
+          "toId": "shape:op-c2",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:l4MUgCNmBKFVYZBSlZO_U",
+          "type": "arrow",
+          "fromId": "shape:op-a12",
+          "toId": "shape:op-mult",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:xGO_-sPow4oKqaBSTNUz_",
+          "type": "arrow",
+          "fromId": "shape:op-a7b",
+          "toId": "shape:op-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "x": 982.9916174245009,
+          "y": -225.186123789073,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a10",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 250 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "start of month" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aKxFyV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 868
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 79,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-sub",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 3000,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A Transport expense pushes the budget over its limit: the write and its task commit together, the Python worker checks the touched budgets in parallel, the check stores the result and queues the email, and the Budgets page reads it back."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a2O0U",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 3
+      },
+      {
+        "state": {
+          "x": 2738.949510992714,
+          "y": 715.0034673183795,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-email-cap",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 800,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "4 · The email, sent once per budget per month" }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aDHX2",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 589
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:mBTlKExIbzE9BgyhLQYr9",
+          "type": "arrow",
+          "fromId": "shape:op-a3",
+          "toId": "shape:op-resolve",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:RxgqJKes--Lx3tge3KJMH",
+          "type": "arrow",
+          "fromId": "shape:op-a10",
+          "toId": "shape:op-timer",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 1821.9341596533432,
+          "y": 1605.1130896387376,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a12",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "dotted",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 793.5 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "none",
+            "richText": { "type": "doc", "content": [{ "type": "paragraph" }] },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "a4zXCd",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 479
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:mYW4gzhzeu99hwfPlSiwP",
+          "type": "arrow",
+          "fromId": "shape:op-a7b",
+          "toId": "shape:op-db1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:nxVBDnCxZa5Zi_nzlJitR",
+          "type": "arrow",
+          "fromId": "shape:op-a3b",
+          "toId": "shape:op-resolve",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 1750,
+          "y": 590,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-fail",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 640,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A failed check fails only its step; the next attempt replays the finished steps and reruns this one"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aLN5z",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "x": 262.8565465343886,
+          "y": 640.7004160312463,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-timer",
+          "type": "geo",
+          "props": {
+            "w": 520,
+            "h": 120,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "green",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Every hour: month started for the current UTC month (key monthly:YYYY-MM)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aJxen",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 868
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:fCQMkaJmtkSB_oY-_oDFV",
+          "type": "arrow",
+          "fromId": "shape:op-a2",
+          "toId": "shape:op-db1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 1200,
+          "y": 1820,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a11b",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": -4.218084691130999,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 550, "y": -1470 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "runs the same workflow" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aKY3Nl",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 715
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:5ChxtvuM3Mc9_w2A_FDOJ",
+          "type": "arrow",
+          "fromId": "shape:op-a5b",
+          "toId": "shape:op-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:95ZGJIHv8AxpJO_Pe9iQs",
+          "type": "arrow",
+          "fromId": "shape:op-a6b",
+          "toId": "shape:op-email",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "x": 2750,
+          "y": 230,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-check",
+          "type": "geo",
+          "props": {
+            "w": 640,
+            "h": 190,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "yellow",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "3 · App check, one transaction: lock the row, read the month, sum this month's spending, set the flag and queue the email when over, stamp checked_at"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aB0cz",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:MvvH7StAGrTyYpaFP7GS-",
+          "type": "arrow",
+          "fromId": "shape:op-a4",
+          "toId": "shape:op-c1",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2472.2714821935847,
+          "y": 1980.5157827673506,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-mult" },
+          "id": "shape:op-upd",
+          "type": "mock",
+          "props": {
+            "w": 700,
+            "h": 347,
+            "kind": "html",
+            "data": {
+              "file": "one-page/budgets-page-bare.html",
+              "state": "Limit lowered, check pending",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "aGJ9j",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 885
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:HxiJd8AZad4lJZW9hlmh5",
+          "type": "arrow",
+          "fromId": "shape:op-a8",
+          "toId": "shape:op-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 281.0601610629516,
+          "y": 1274.1574309789405,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-tx",
+          "type": "mock",
+          "props": { "w": 900, "h": 728.0357142857143, "kind": "tx-dialog", "data": {} },
+          "parentId": "page:page",
+          "index": "a6xP6",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 882
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:0HqJ37GQw-R7xNZjLbcbA",
+          "type": "arrow",
+          "fromId": "shape:op-a9",
+          "toId": "shape:op-fail",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "x": 2050,
+          "y": 1045.484375,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a7b",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "dotted",
+            "size": "s",
+            "fill": "none",
+            "color": "grey",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -1080, "y": -747.7920673076924 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "reads the stored budgets" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "a7sK2h",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 359
+      },
+      {
+        "state": {
+          "x": 1050,
+          "y": 250,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-wf" },
+          "id": "shape:op-resolve",
+          "type": "geo",
+          "props": {
+            "w": 420,
+            "h": 130,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "green",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "resolve: the budgets the entries touch (Transport and its ancestors, in PLN)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a8IJE",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "x": 257.66173598415776,
+          "y": 263.6312718867971,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-ms",
+          "type": "geo",
+          "props": {
+            "w": 520,
+            "h": 120,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "green",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "One budgets-affected task per user, no entries: all of that user's budgets"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aKN0n",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 868
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "page:page",
+          "name": "Page 1",
+          "index": "a1",
+          "typeName": "page"
+        },
+        "lastChangedClock": 0
+      },
+      {
+        "state": {
+          "gridSize": 10,
+          "name": "",
+          "meta": {},
+          "id": "document:document",
+          "typeName": "document"
+        },
+        "lastChangedClock": 0
+      },
+      {
+        "state": {
+          "name": "Agent",
+          "color": "#F2555A",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:1b_MTxdwjiNpMQ1qmkRIy",
+          "typeName": "user"
+        },
+        "lastChangedClock": 1
+      },
+      {
+        "state": {
+          "x": 970,
+          "y": 297.6923076923077,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a6b",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "light-violet",
+            "labelColor": "black",
+            "bend": -120,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 2480, "y": 273.1826923076923 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "email worker sends" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aEYwht",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "x": 2472.2714821935847,
+          "y": 1946.5157827673506,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "op-mult" },
+          "id": "shape:op-upd-cap",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 700,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Unchecked: checked_at empty or before updated_at; refetch every 3 s"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aFxQM",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 758
+      },
+      {
+        "state": {
+          "x": 3370,
+          "y": 295,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a5b",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "light-violet",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -2400, "y": 2.692307692307679 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "stores spent, flag, checked_at and an email task" }
+                  ]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aBKzc8",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 360
+      },
+      {
+        "state": {
+          "x": 308.53488533209725,
+          "y": 1465.9099402860518,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:op-tx-cap",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 900,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "1 · The user adds an expense" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a5xlA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 842
+      },
+      {
+        "state": {
+          "x": 1560,
+          "y": 315,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:op-a3b",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "green",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 830, "y": 135 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": { "type": "doc", "content": [{ "type": "paragraph" }] },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aAzOHA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 11
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:LuYBxSm220qvkOPoX1XhT",
+          "type": "arrow",
+          "fromId": "shape:op-a11b",
+          "toId": "shape:op-ms",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 380
+      }
+    ],
+    "tombstones": {
+      "binding:8l3gE6G8DwgUUscZ8Mrqi": 358,
+      "shape:op-db2": 358,
+      "binding:Ox6_Lt6h2oS7-PLA4o3rX": 358,
+      "binding:cpEoOQ-TstkHYF3FgzM2p": 380,
+      "binding:6kRNSZsq9yKVFLZXa9_rk": 358,
+      "shape:op-a5": 358,
+      "shape:op-a6": 358,
+      "shape:op-a7": 358,
+      "binding:iaG9Qb2io0gL4MAt08wVL": 358,
+      "shape:op-a11": 380,
+      "binding:7_BLy9favJOKOMNg4TrjS": 380,
+      "binding:e94tlIPc47w5qLjebRNl8": 358,
+      "binding:R-toKgOs0vRK4kpY1pRMA": 358
+    },
+    "schema": {
+      "schemaVersion": 2,
+      "sequences": {
+        "com.tldraw.store": 5,
+        "com.tldraw.asset": 1,
+        "com.tldraw.camera": 1,
+        "com.tldraw.document": 2,
+        "com.tldraw.instance": 26,
+        "com.tldraw.instance_page_state": 5,
+        "com.tldraw.page": 1,
+        "com.tldraw.instance_presence": 6,
+        "com.tldraw.pointer": 1,
+        "com.tldraw.shape": 4,
+        "com.tldraw.user": 1,
+        "com.tldraw.asset.image": 6,
+        "com.tldraw.asset.video": 5,
+        "com.tldraw.asset.bookmark": 2,
+        "com.tldraw.shape.arrow": 8,
+        "com.tldraw.shape.bookmark": 2,
+        "com.tldraw.shape.draw": 5,
+        "com.tldraw.shape.embed": 4,
+        "com.tldraw.shape.frame": 1,
+        "com.tldraw.shape.geo": 12,
+        "com.tldraw.shape.group": 0,
+        "com.tldraw.shape.highlight": 4,
+        "com.tldraw.shape.image": 5,
+        "com.tldraw.shape.line": 5,
+        "com.tldraw.shape.note": 13,
+        "com.tldraw.shape.text": 4,
+        "com.tldraw.shape.video": 4,
+        "com.tldraw.binding.arrow": 1
+      }
+    }
+  }
+}

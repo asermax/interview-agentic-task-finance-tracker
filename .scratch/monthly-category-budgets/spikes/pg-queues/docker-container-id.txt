@@ -1,0 +1,2 @@
+9831c49138da68c5fc3a6a89086b2cbc4450998241ffe4a4dd86d39f56886c64
+# postgres:17 (PostgreSQL 17.12), published on 127.0.0.1:55499, databases v1..v4. Removed with docker rm -f at the end of the spike.

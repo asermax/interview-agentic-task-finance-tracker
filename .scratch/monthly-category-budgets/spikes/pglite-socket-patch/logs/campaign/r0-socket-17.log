@@ -1,0 +1,29 @@
+[node 15:17:58.394] python worker pid 52341
+[py   12:17:58.544] worker starting, poll_interval=0.25
+[node 15:17:58.634] PASS M1 sdk commit {"tx1":1}
+[node 15:17:58.642] PASS M1 sdk rollback {"rbId":2}
+[node 15:17:58.649] PASS M1 drizzle commit {"tx2":3}
+[node 15:17:58.656] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-2' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InvalidSqlStatementName('unnamed prepared statement does not exist')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[py   12:17:59.345] spawned email 01a24bee-edaf-7000-ab9f-6381e56d20cb again -> 01a24bee-edaf-7000-ab9f-6381e56d20cb
+[py   12:18:00.238] spawned email 01a24bee-f12c-7000-9569-6bda28698e39 again -> 01a24bee-f12c-7000-9569-6bda28698e39
+[py   12:18:00.253] spawned email 01a24bee-f13b-7000-9efd-1c27bd4928c3 again -> 01a24bee-f13b-7000-9efd-1c27bd4928c3
+[node 15:18:59.243] RUN_ERROR during burst Query read timeout
+[py   12:18:59.491] worker stopped
+RESULT_JSON {"seed":17,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[{"q":"budget","m":"unnamed prepared statement does not exist","n":1},{"q":"budget","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":56,"problems":["flaky-retry-wrong"]},"latency":{"pyPickupP50":114,"pyPickupP95":245,"pyPickupMax":261,"n":55,"nodeEmailP50":164,"nodeEmailMax":179},"pyReadyMs":218,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62449},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":82458}

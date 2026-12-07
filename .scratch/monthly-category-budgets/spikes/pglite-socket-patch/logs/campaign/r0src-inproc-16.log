@@ -1,0 +1,14 @@
+[node 15:16:58.817] python worker pid 51606
+[py   12:16:58.968] worker starting, poll_interval=0.25
+[node 15:16:59.037] PASS M1 sdk commit {"tx1":1}
+[node 15:16:59.041] PASS M1 sdk rollback {"rbId":2}
+[node 15:16:59.046] PASS M1 drizzle commit {"tx2":3}
+[node 15:16:59.050] PASS M1 drizzle rollback {"rbId":4}
+[py   12:16:59.890] spawned email 01a24bee-0570-7000-bad5-fffab7eba3f2 again -> 01a24bee-0570-7000-bad5-fffab7eba3f2
+[py   12:16:59.956] spawned email 01a24bee-05b0-7000-887a-bbf4cb1f8d6e again -> 01a24bee-05b0-7000-887a-bbf4cb1f8d6e
+[py   12:17:00.356] spawned email 01a24bee-0741-7fff-bd7c-e7c8bccae6d3 again -> 01a24bee-0741-7fff-bd7c-e7c8bccae6d3
+[py   12:17:00.661] spawned email 01a24bee-0873-7000-bf88-e8b70b851c48 again -> 01a24bee-0873-7000-bf88-e8b70b851c48
+[node 15:17:02.395] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bee-04ec-7fff-a4d1-7a597c91b782"}
+[node 15:17:02.395] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:17:02.461] worker stopped
+RESULT_JSON {"seed":16,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b8","spent":208,"txSum":213}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":6,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 2","n":1},{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"bind message supplies 2 parameters, but prepared statement \"\" requires 1","n":1},{"q":"budget","m":"got no result from the query","n":3},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch"]},"latency":{"pyPickupP50":142,"pyPickupP95":238,"pyPickupMax":253,"n":57,"nodeEmailP50":168,"nodeEmailMax":219},"pyReadyMs":205,"burstMs":1541,"deliberateRollbacks":6,"drainMs":302,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5333},"unhandled":[],"failedChecks":[],"durationMs":5451}

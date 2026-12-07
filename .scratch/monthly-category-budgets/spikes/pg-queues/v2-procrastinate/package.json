@@ -1,0 +1,12 @@
+{
+  "name": "v2-procrastinate-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  }
+}

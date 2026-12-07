@@ -1,0 +1,60 @@
+[node 15:02:12.181] python worker pid 40242
+[py   12:02:12.300] worker starting, poll_interval=0.25
+[node 15:02:12.414] PASS M1 sdk commit {"tx1":1}
+[node 15:02:12.418] PASS M1 sdk rollback {"rbId":2}
+[node 15:02:12.423] PASS M1 drizzle commit {"tx2":3}
+[node 15:02:12.428] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-12' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 3 parameters, but prepared statement "" requires 4')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 3 parameters, but prepared statement "" requires 4
+Task exception was never retrieved
+future: <Task finished name='Task-31' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 4 parameters, but prepared statement "" requires 1')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2299, in _execute_task
+    JsonValue, await registration["handler"](task["params"], ctx)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 32, in transaction_changed
+    return await apply_transaction(side, tx_id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 42, in apply_transaction
+    raise RuntimeError("deliberate failure on attempt 1")
+RuntimeError: deliberate failure on attempt 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2308, in _execute_task
+    await _fail_task_run_async(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 387, in _fail_task_run_async
+    await conn.cursor().execute(
+    ...<7 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 4 parameters, but prepared statement "" requires 1
+[py   12:02:13.309] spawned email 01a24be0-7e3b-7000-a4e8-10fdf668779a again -> 01a24be0-7e3b-7000-a4e8-10fdf668779a
+[py   12:02:13.612] spawned email 01a24be0-7f69-7fff-af19-d116c97f659c again -> 01a24be0-7f69-7fff-af19-d116c97f659c
+[py   12:02:13.637] spawned email 01a24be0-7f83-7000-8f55-a62abb7de159 again -> 01a24be0-7f83-7000-8f55-a62abb7de159
+[py   12:02:13.650] spawned email 01a24be0-7f90-7000-9959-a445a860420d again -> 01a24be0-7f90-7000-9959-a445a860420d
+[py   12:02:13.932] spawned email 01a24be0-80ab-7000-9ffb-8dd189c361df again -> 01a24be0-80ab-7000-9ffb-8dd189c361df
+[node 15:02:13.961] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[node 15:03:15.936] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be0-7e3b-7000-a4e8-10fdf668779a"}
+[node 15:03:15.936] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:03:16.193] worker stopped
+RESULT_JSON {"seed":3,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1},{"q":"budget","m":"worker did not finish task within claim interval","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":124,"pyPickupP95":256,"pyPickupMax":261,"n":56,"nodeEmailP50":80,"nodeEmailMax":60314},"pyReadyMs":216,"burstMs":1664,"deliberateRollbacks":6,"drainMs":60338,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":65508},"unhandled":[],"failedChecks":[],"durationMs":65573}

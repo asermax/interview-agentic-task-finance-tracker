@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual validation · monthly category budgets · worker</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #666666;
+  --line: #dddddd;
+  --panel: #f6f6f6;
+  --pass: #0a7d33;
+  --fixed: #8a5a00;
+  --fail: #b3261e;
+  --blocked: #b3261e;
+  --skip: #666666;
+  --link: #0b57d0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --fg: #eeeeee;
+    --muted: #aaaaaa;
+    --line: #333333;
+    --panel: #202020;
+    --pass: #4cc97a;
+    --fixed: #f0b84a;
+    --fail: #ff8a80;
+    --blocked: #ff8a80;
+    --skip: #aaaaaa;
+    --link: #8ab4f8;
+  }
+}
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 16px; }
+a { color: var(--link); }
+h1 { margin-bottom: 4px; }
+h2 { margin-top: 32px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+h3 { margin-top: 24px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+.scroll { overflow-x: auto; }
+.kv th { width: 14%; white-space: nowrap; }
+.muted { color: var(--muted); }
+code { font-size: 13px; background: var(--panel); padding: 0 3px; border-radius: 3px; }
+pre { background: var(--panel); padding: 8px; overflow-x: auto; }
+ol, ul { margin: 4px 0; padding-left: 22px; }
+.result { font-weight: 700; }
+.passed { color: var(--pass); }
+.passed_after_fix { color: var(--fixed); }
+.failed, .blocked { color: var(--fail); }
+.not_run { color: var(--skip); }
+.evidence { display: flex; flex-wrap: wrap; gap: 12px; }
+.evidence figure { margin: 0; max-width: 420px; }
+.evidence img { max-width: 100%; border: 1px solid var(--line); }
+.evidence figcaption { font-size: 13px; color: var(--muted); word-break: break-all; }
+.fix { border-left: 3px solid var(--fixed); padding: 2px 10px; margin: 8px 0; background: var(--panel); }
+.blockedbox { border-left: 3px solid var(--blocked); padding: 2px 10px; margin: 8px 0; background: var(--panel); }
+</style>
+</head>
+<body>
+<h1>Manual validation · monthly category budgets · worker</h1><p class="muted">Manual rows of test-design/worker.md run against pnpm dev + pnpm run dev:worker</p><h2>Summary</h2><p>3 pass</p><table><tr><th>Row</th><th>Title</th><th>Result</th><th>Note</th></tr><tr><td><a href="#B1">B1</a></td><td>spending entries in two currencies resolving to three budgets (manual half)</td><td><span class="result passed">PASS</span></td><td></td></tr><tr><td><a href="#B14">B14</a></td><td>a budget entry whose budget was deleted before the check (manual half)</td><td><span class="result passed">PASS</span></td><td></td></tr><tr><td><a href="#B17">B17</a></td><td>start while the app is not ready yet (manual half)</td><td><span class="result passed">PASS</span></td><td></td></tr></table><h2>Header</h2><table class="kv"><tr><th>Change</th><td>monthly category budgets, main f6f650f..1ad432c (worker: 0412fd8, 487fb4a)</td></tr><tr><th>System</th><td><code>pnpm dev</code> (PGlite behind pglite-socket on 5499) and <code>pnpm run dev:worker</code> (DATABASE_URL on the socket, APP_URL http://127.0.0.1:3000, INTERNAL_API_KEY dev-internal-api-key)</td></tr><tr><th>Identities</th><td>valuser1 (from the app run)</td></tr></table><h2>Setup and mutations</h2><p><b>Started for the run:</b></p><ul><li>the same pnpm dev, dev:worker and agent-browser sessions as the app run (validation/finance-tracker/index.html lists them)</li><li>for B17: dev:worker task b0znrfg6x started before pnpm dev task bnux8e7uj</li></ul><div class="scroll"><table><tr><th>What</th><th>Before</th><th>Change</th><th>Restore</th><th>Files</th></tr><tr><td>absurd.&quot;c_budget-events&quot; checkpoint &#x27;resolve&#x27; of task 01a24ddd-6001-7fff-b2b1-7671271c5cbf</td><td>none (task pending, worker stopped)</td><td>inserted [&quot;f2aa6de6-fe5a-40ff-928f-dde09b653cdf&quot;] committed, so the check step meets a budget deleted after resolve</td><td>the fresh dev database is replaced by the original ./data/pg at the end</td><td></td></tr></table></div><h2>Rows</h2><h3 id="B1">B1 spending entries in two currencies resolving to three budgets (manual half) <span class="result passed">PASS</span></h3><table class="kv"><tr><th>Setup</th><td>valuser1: budgets Food PLN, Groceries PLN (child of Food), Groceries EUR; worker running</td></tr><tr><th>Steps</th><td><ol><li>Transactions → Edit &#x27;A111 groceries key taken&#x27; (1.00, Groceries) from Val PLN to Val EUR → Save</li><li>Read the task, its checkpoints, the app&#x27;s /api/budgets log and the Budgets page</li></ol></td></tr><tr><th>Expected</th><td>one GET per currency with its categoryIds; three check steps run in parallel over the socket and all three checkpoints persist; by hand: with pnpm dev and dev:worker, a saved expense updates its card (A88)</td></tr><tr><th>Observed</th><td>task entries [{spending, PLN, Groceries}, {spending, EUR, Groceries}]; app log: GET /api/budgets at .462 and .473, then POST check for the three budgets started within ~1 ms and finished at .494, .498, .503 (6, 9, 14 ms, overlapping); checkpoints resolve [3 ids] and check:&lt;id&gt; ×3 committed; completed_payload checked_budget_ids has all three, gone []. The Budgets page then showed Groceries EUR 1.00 EUR and Groceries/Food PLN 39.50.</td></tr><tr><th>Evidence</th><td><div class="evidence"><figure><a href="evidence/B1-A124-two-currency-task.txt">B1-A124-two-currency-task.txt</a></figure><figure><a href="evidence/B1-A124-desktop-02-cards-after.png"><img src="evidence/B1-A124-desktop-02-cards-after.png" loading="lazy" alt="B1-A124-desktop-02-cards-after.png"></a><figcaption>B1-A124-desktop-02-cards-after.png</figcaption></figure></div></td></tr></table><h3 id="B14">B14 a budget entry whose budget was deleted before the check (manual half) <span class="result passed">PASS</span></h3><table class="kv"><tr><th>Setup</th><td>worker stopped; Transport budget created (budget-created task pending); a resolve checkpoint holding that budget id written into the task (mutation), then the budget deleted on the Budgets page</td></tr><tr><th>Steps</th><td><ol><li>Start dev:worker</li><li>Read the task, its runs and its checkpoints</li></ol></td></tr><tr><th>Expected</th><td>the step completes; the budget is in gone_budget_ids, the others in checked_budget_ids; no retry; by hand: the task shows completed</td></tr><tr><th>Observed</th><td>task completed on attempt 1 (one run, completed, no failure_reason); checkpoints resolve [id] and check:&lt;id&gt; {gone: true}; completed_payload {gone_budget_ids: [id], checked_budget_ids: []}. Without the injected checkpoint (A117) a budget deleted before the resolve step never reaches a check: GET /api/budgets no longer lists it and the task completes with two empty lists.</td></tr><tr><th>Evidence</th><td><div class="evidence"><figure><a href="evidence/B14-A117-gone-budget-task.txt">B14-A117-gone-budget-task.txt</a></figure></div></td></tr></table><h3 id="B17">B17 start while the app is not ready yet (manual half) <span class="result passed">PASS</span></h3><table class="kv"><tr><th>Setup</th><td>pnpm dev stopped (ports 3000 and 5499 free)</td></tr><tr><th>Steps</th><td><ol><li>Start pnpm run dev:worker</li><li>Wait 10 s, then start pnpm dev</li><li>Poll /health/ready and the worker&#x27;s output every ~150 ms</li></ol></td></tr><tr><th>Expected</th><td>polls until 200, then connects and prints &quot;budget worker ready&quot;; by hand: the terminal shows the line only after the app answers</td></tr><tr><th>Observed</th><td>for 10 s the worker printed only the pnpm script header; pnpm dev started at +10.1 s; the first /health/ready 200 (app log 00:24:30.831) and the &#x27;budget worker ready&#x27; line were both first seen at +11.7 s. The app answered connection-refused, not 503, before it was up.</td></tr><tr><th>Evidence</th><td><div class="evidence"><figure><a href="evidence/B17-startup-timeline.txt">B17-startup-timeline.txt</a></figure></div></td></tr></table>
+</body>
+</html>

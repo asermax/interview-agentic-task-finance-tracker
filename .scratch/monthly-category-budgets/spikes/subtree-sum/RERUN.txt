@@ -1,0 +1,17 @@
+Spike: budget spending sum over a category subtree (seed.sql, queries.sql, bench.mjs).
+
+pnpm install --ignore-workspace
+
+# PGlite 0.6.1 in-process
+node bench.mjs pglite
+
+# Postgres 17 (bridge networking failed on this machine, so host networking on port 55432)
+CID=$(docker run -d --network host -e POSTGRES_PASSWORD=spike postgres:17 -c port=55432 -c listen_addresses=127.0.0.1)
+sleep 5
+node bench.mjs pg postgres://postgres:spike@127.0.0.1:55432/postgres
+docker rm -f "$CID"
+
+Each run seeds 1M transactions (~15-20 s), then per index phase (base, q1a, q1b, q2idx) runs every variant
+3 warm-up + 20 timed executions for u000 (100k tx in 2026-03) and u001 (10k tx in 2026-03).
+Writes results-<engine>.json (median/p95 ms, client-side incl. round trip) and explain-<engine>.txt (EXPLAIN ANALYZE, BUFFERS).
+Fails if any variant returns a different sum.

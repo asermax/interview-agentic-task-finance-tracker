@@ -1,0 +1,583 @@
+{
+  "title": "Manual validation · monthly category budgets · finance-tracker app",
+  "subtitle": "Manual rows of test-design/finance-tracker.md run against pnpm dev + pnpm run dev:worker",
+  "header": [
+    {
+      "label": "Change",
+      "value": "monthly category budgets, main f6f650f..1ad432c"
+    },
+    {
+      "label": "System",
+      "value": "`pnpm dev` (PGlite at ./data/pg behind pglite-socket on 5499, app on 3000), `pnpm run dev:worker`, absurd viewer on 4400"
+    },
+    {
+      "label": "Identities",
+      "value": "users signed up through /setup and verified through the printed link: valuser1 (valuser1@example.test, Pro from A55 on), valuser2 (valuser2@example.test, Free)"
+    },
+    {
+      "label": "Viewports",
+      "value": "desktop 1440×900, mobile 390×844 (chosen by the agent: no .mahou/validate.md names sizes)"
+    },
+    {
+      "label": "Fix commit",
+      "value": "cd664ec fix(budgets): colour the spent segment of the budget bar"
+    },
+    {
+      "label": "Gate after the fix",
+      "value": "heavy.sh pnpm run check: 30 files, 266 tests passed. TZ=UTC heavy.sh pnpm run check:e2e: exit 0 — vitest 266 passed, ruff check and ty 'All checks passed!', ruff format '13 files already formatted', pytest 21 passed, Playwright 215 passed (1.8m)"
+    }
+  ],
+  "started": [
+    "`pnpm dev` (task bosgro7tk); the original ./data/pg (PGlite 0.5) failed with 'PGlite failed to initialize properly' under PGlite 0.6, so it was moved to /tmp/pg-aside-validation and the app started on a fresh ./data/pg; a copy of the original is at /tmp/pg-before-validation",
+    "`pnpm run dev:worker` (task bpc71p1ra), printed 'budget worker ready'",
+    "absurd viewer `pnpm start` in .scratch/monthly-category-budgets/absurd-viewer (task b6ceng13n), port 4400",
+    "psql through `docker run --rm --network=host postgres:17 psql postgres://postgres@127.0.0.1:5499/postgres` (no psql on the host)",
+    "agent-browser session validate-c9482bc40c6e",
+    "for A147: postgres:17 container ft-a147-pg on 127.0.0.1:55433 (--network=host), worktree /tmp/ft-0003 at b75d900, and `DATABASE_URL=… pnpm dev` (tasks bfl0ab83f, bidcjjvvt) while the PGlite dev server was stopped",
+    "teardown: viewer, dev:worker and pnpm dev tasks stopped; container ft-a147-pg removed; worktree /tmp/ft-0003 removed; agent-browser sessions closed; ports 3000, 5498, 5499, 4400 free"
+  ],
+  "mutations": [
+    {
+      "what": "./data/pg",
+      "before": "PGlite 0.5 data dir, 39M, copied to /tmp/pg-before-validation",
+      "change": "moved to /tmp/pg-aside-validation; app created a fresh ./data/pg",
+      "restore": "done: the fresh ./data/pg moved to /tmp/pg-validation-fresh and the original moved back; `diff -rq data/pg /tmp/pg-before-validation` reports identical"
+    },
+    {
+      "what": "absurd.\"t_budget-events\"/\"r_budget-events\"/\"c_budget-events\" rows of wake-up task 01a24dce-a8ec-7fff-a114-443a768d1a16 (wake:valuser1:2027-02)",
+      "before": "captured in full as JSON",
+      "change": "deleted, so A12's delete could show its own wake-up spawn",
+      "restore": "the whole fresh dev database is replaced by the original ./data/pg at the end of the run",
+      "evidence": [
+        "evidence/A12-captured-wakeup-2027-02-before-removal.txt"
+      ]
+    },
+    {
+      "what": "absurd queue rows of wake-up task 01a24dcf-5419-7fff-aba5-bd90d4952849 (wake:valuser1:2027-03)",
+      "before": "captured in full as JSON",
+      "change": "deleted, so A17's edit could show its own wake-up spawn",
+      "restore": "as above: the fresh dev database is replaced at the end",
+      "evidence": [
+        "evidence/A17-captured-wakeup-2027-03-before-removal.txt"
+      ]
+    },
+    {
+      "what": "subscriptions row for valuser1 (95ecfd50-3944-466f-913f-0ade1530b912)",
+      "before": "no row (Free)",
+      "change": "inserted plan pro, status active, stripe ids cus_validation_/sub_validation_<userId>, as /test-set-plan writes in TEST_MODE",
+      "restore": "the whole fresh dev database (moved to /tmp/pg-validation-fresh) was replaced by the original ./data/pg"
+    },
+    {
+      "what": "users.email of valuser3 (87f8f4d9-c5e7-4275-98d4-f3aa061bb4d9)",
+      "before": "valuser3@example.test",
+      "change": "set to null twice for A109 (the first attempt ran before its category existed and changed nothing; the second ran the row)",
+      "restore": "set back to valuser3@example.test right after the row; read back: valuser3@example.test"
+    },
+    {
+      "what": "budgets.over_budget_notification_sent of Groceries (a7c233ef-2e03-42da-ae7a-b144e771c39f)",
+      "before": "t",
+      "change": "set to false for A111 (key budget:<id>:2026-12 already taken)",
+      "restore": "the A111 check set it back; read back: true"
+    },
+    {
+      "what": "budgets.month and over_budget_notification_sent of Travel (36acb92d-daf0-4930-be33-72beb99eab74)",
+      "before": "month 2026-12, flag false (captured: 2026-12 7200 false 10000 2026-12-07 00:10:41.009+00)",
+      "change": "month '2026-11', flag true, standing in for /test-budget-month (TEST_MODE only)",
+      "restore": "the A114 check moved it to the current month; read back: 2026-12 11200 true 2026-12-07 00:16:08.591+00"
+    },
+    {
+      "what": "absurd.\"c_budget-events\" checkpoint 'resolve' for pending task 01a24ddd-6001-7fff-b2b1-7671271c5cbf (budget-created task of Transport budget f2aa6de6-fe5a-40ff-928f-dde09b653cdf)",
+      "before": "no checkpoint (worker stopped, task pending)",
+      "change": "inserted state [\"f2aa6de6-fe5a-40ff-928f-dde09b653cdf\"], status committed, owner_run_id 01a24ddd-6002-7000-b48f-04dc817ae2e5: stands in for a resolve that ran before the budget was deleted",
+      "restore": "left as the task's history; the whole fresh dev database is replaced at the end"
+    }
+  ],
+  "rows": [
+    {
+      "id": "A1",
+      "title": "save a categorised expense dated today in a budgeted category (manual half)",
+      "setup": "valuser1 with accounts Val PLN (PLN) and Val EUR (EUR); PLN budget 100.00 on Groceries (child of Food) created on the Budgets page; worker running",
+      "steps": [
+        "Budgets page → Add Budget: category — Groceries, currency PLN, limit 100 → Create Budget; the card showed faded with 'Updating…' and settled in ~2.6 s",
+        "Transactions page → Add Transaction: 'A1 groceries', 25.50, expense, Val PLN, — Groceries, today → Create Transaction (POST createTransaction 200)",
+        "Opened the Budgets page and waited for the card"
+      ],
+      "expected": "the Groceries card shows spent = the amount once the worker has checked it; by hand: the card settles within seconds",
+      "observed": "the budgets-affected task {entries:[{kind:spending, month:2026-12, currency:PLN, categoryId:Groceries}]} completed; budget row spent_minor 2550, month 2026-12; the card read '25.50 PLN of 100.00 PLN this month · 26% · 74.50 PLN left · On track' when the page loaded, under a second after the save. The bar's spent segment was invisible: its class `bg-lagoon-deep` resolves to no Tailwind colour (computed background rgba(0,0,0,0)), while the prototype fills it with var(--lagoon-deep). After the fix the segment computes to rgb(50,143,151) and spans 78 of 307 px (25.5 %). Mobile: card 358 px wide in a 390 px viewport, no horizontal overflow.",
+      "result": "passed_after_fix",
+      "evidence": [
+        "evidence/A1-desktop-02-budget-created-updating.png",
+        "evidence/A1-desktop-03-budget-settled.png",
+        "evidence/A1-desktop-04-tx-dialog.png",
+        "evidence/A1-desktop-06-budgets-settled.png",
+        "evidence/A1-desktop-07-bar-after-fix.png",
+        "evidence/A1-mobile-01-budgets-settled.png"
+      ],
+      "fixes": [
+        {
+          "failed": "the bar's spent segment rendered transparent (class `bg-lagoon-deep` has no theme colour); the prototype's .fill is var(--lagoon-deep)",
+          "changed": "src/routes/_authed/budgets.tsx BudgetBar: `bg-lagoon-deep` → `bg-(--lagoon-deep)`",
+          "rerun": "re-measured: fill rgb(50,143,151), width 25.5 %; committed as cd664ec fix(budgets): colour the spent segment of the budget bar; A74, A76, A91 observed after the fix"
+        }
+      ]
+    },
+    {
+      "id": "A9",
+      "title": "a write that inserts an expense dated next month (manual half)",
+      "setup": "valuser1, PLN budget on Groceries; worker running; psql on the dev socket",
+      "steps": [
+        "Transactions → Add Transaction 'A9 next month groceries', 40.00 expense, Val PLN, — Groceries, date 2027-01-15 12:00 → Create",
+        "Read absurd.\"t_budget-events\" joined with its run"
+      ],
+      "expected": "no budgets-affected task now; one wake-up {entries: null, wakeAt: next month's first instant UTC}, key wake:<user>:<YYYY-MM>; by hand: the task row sits sleeping",
+      "observed": "task count 11 → 12; the one new task is budgets-affected params {userId, wakeAt: 2027-01-01T00:00:00.000Z, entries: null}, idempotency_key wake:95ecfd50-…:2027-01, state sleeping, its run sleeping with available_at 2027-01-01 00:00:00.000417+00; no task with entries. The absurd viewer lists it as sleeping.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A9-desktop-01-tx-dialog-next-month.png",
+        "evidence/A9-viewer-sleeping-wakeup.png"
+      ]
+    },
+    {
+      "id": "A10",
+      "title": "a second write with an expense in the same later month (manual half)",
+      "setup": "state after A9: wake:<user>:2027-01 sleeping",
+      "steps": [
+        "Add Transaction 'A10 second next month', 15.00, — Groceries, 2027-01-20 → Create",
+        "Count tasks and list wake-ups"
+      ],
+      "expected": "the spawn returns the waiting wake-up: still one task",
+      "observed": "task count 12 → 12; one wake-up for 2027-01, the same task_id 01a24dcd-eb6e-… as after A9",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A11",
+      "title": "a write that inserts an income or an uncategorised expense dated next month (manual half)",
+      "setup": "no wake-up for 2027-02 exists, so a spawn would show as a new task",
+      "steps": [
+        "Add Transaction 'A11 income next month', 70.00, Income checked, — Groceries, 2027-02-10 → Create",
+        "Add Transaction 'A11 uncategorised next month', 30.00 expense, no category, 2027-02-11 → Create",
+        "Count tasks and list wake-ups"
+      ],
+      "expected": "no task and no wake-up",
+      "observed": "both rows stored (+7000 in Groceries; −3000 uncategorised); task count stayed 12; no wake:…:2027-02",
+      "result": "passed",
+      "evidence": [
+        "evidence/A11-desktop-01-income-dialog.png",
+        "evidence/A11-desktop-02-uncategorised-dialog.png"
+      ]
+    },
+    {
+      "id": "A12",
+      "title": "a write that deletes an expense dated next month (manual half)",
+      "setup": "created 'A12 feb expense' (12.00, Groceries, 2027-02-15), which spawned wake:…:2027-02; captured and removed that wake-up's t_/r_/c_ rows so the delete's own spawn shows (mutation M2)",
+      "steps": [
+        "Transactions → Delete on 'A12 feb expense' → Delete",
+        "Count tasks, list the newest"
+      ],
+      "expected": "no task now; one wake-up for that month",
+      "observed": "task count 12 → 13; the one new task is wake:…:2027-02 {entries: null, wakeAt 2027-02-01T00:00:00.000Z}, sleeping; no budgets-affected task with entries; the row is gone",
+      "result": "passed",
+      "evidence": [
+        "evidence/A12-desktop-01-delete-confirm.png",
+        "evidence/A12-captured-wakeup-2027-02-before-removal.txt"
+      ]
+    },
+    {
+      "id": "A16",
+      "title": "a write that moves an expense from today to next month (manual half)",
+      "setup": "'A16 today to later', 10.00, Groceries, dated today (its own spending task completed; spent 35.50); no wake-up for 2027-03. 2027-03 stands in for 'next month' because 2027-01 already had a wake-up",
+      "steps": [
+        "Transactions → Edit 'A16 today to later' → date 2027-03-10 12:00 → Save"
+      ],
+      "expected": "a spending entry for this month now and one wake-up for next month",
+      "observed": "task count 14 → 16: a budgets-affected task {entries:[{spending, 2026-12, PLN, Groceries}]} that completed (spent back to 25.50) and wake:…:2027-03 sleeping",
+      "result": "passed",
+      "evidence": [
+        "evidence/A16-desktop-01-edit-date-later.png"
+      ]
+    },
+    {
+      "id": "A17",
+      "title": "a write that moves an expense from next month to today (manual half)",
+      "setup": "the A16 row dated 2027-03-10; its wake:…:2027-03 captured and removed so the edit's own wake-up shows (mutation M3)",
+      "steps": [
+        "Transactions → Edit 'A16 today to later' → date today (2026-12-06 21:03 local) → Save"
+      ],
+      "expected": "a spending entry for this month now and one wake-up (one extra check later)",
+      "observed": "task count 15 → 17: {entries:[{spending, 2026-12, PLN, Groceries}]} completed (spent 35.50, checked_at 00:03:02.68) and wake:…:2027-03 sleeping",
+      "result": "passed",
+      "evidence": [
+        "evidence/A17-desktop-01-edit-date-today.png",
+        "evidence/A17-captured-wakeup-2027-03-before-removal.txt"
+      ]
+    },
+    {
+      "id": "A55",
+      "title": "delete a category with budgets on it and on a grandchild (manual half)",
+      "setup": "valuser1 (Pro), tree Hobby > Music > Guitar; budgets on Hobby (50) and Guitar (30), sibling Travel (80); the third level was built by moving categories, as the e2e does, since the category dialog offers only top-level parents",
+      "steps": [
+        "Categories → Delete on Hobby",
+        "Read the dialog",
+        "Delete",
+        "Budgets page"
+      ],
+      "expected": "the dialog's warning area reads \"This will also delete 2 budget(s).\"; afterwards neither budget is on the Budgets page and a sibling's budget stays; by hand: the line sits with the children warning",
+      "observed": "the dialog shows two amber boxes, the existing 'This will also permanently delete 1 sub-category/sub-categories.' and right under it 'This will also delete 2 budget(s).', in the same style; after Delete, Hobby, Music and Guitar are gone, budgets left: Groceries and Travel, no orphan budget rows; one category_deleted task {parentId: null, reassignToId: null} completed",
+      "result": "passed",
+      "evidence": [
+        "evidence/A55-desktop-01-delete-dialog.png",
+        "evidence/A55-desktop-02-budgets-after-delete.png"
+      ]
+    },
+    {
+      "id": "A60",
+      "title": "call deleteCategory with a descendant as the target",
+      "setup": "tree Home > Utilities > Electricity; budget on Electricity; 'A60 home expense' in Home (the dialog shows the reassign select); the RPC shape captured from a real delete of a throwaway category Tmp60 reassigned to Fun",
+      "steps": [
+        "In the signed-in page, fetch POST /_serverFn/…deleteCategory with the captured headers and data {id: Home, reassignToCategoryId: Electricity}",
+        "Read categories, budgets, transactions, task count before and after"
+      ],
+      "expected": "refused with an error; nothing deleted; no task",
+      "observed": "200 with result {error: 'Cannot reassign transactions to the category being deleted'}; categories, budgets, A60 transactions and the task count (25) identical before and after",
+      "result": "passed",
+      "evidence": [
+        "evidence/A60-forged-call.txt",
+        "evidence/A60-state-before.txt",
+        "evidence/A60-state-after.txt"
+      ]
+    },
+    {
+      "id": "A61",
+      "title": "call deleteCategory with another user's category id",
+      "setup": "valuser2 signed up in a second browser session; the null target's encoding captured from valuser2 deleting their own category 'U2 own' with Leave uncategorized",
+      "steps": [
+        "As valuser2, fetch POST …deleteCategory with data {id: valuser1's Groceries, reassignToCategoryId: null}",
+        "Read the category, its budget, its transactions and the task count before and after"
+      ],
+      "expected": "refused; the other user's category, budgets and transactions stay",
+      "observed": "200 with result {error: 'Category not found'}; Groceries, its budget (spent 3550) and its 5 transactions unchanged; no task spawned (26 before and after)",
+      "result": "passed",
+      "evidence": [
+        "evidence/A61-forged-call.txt",
+        "evidence/A61-state-before.txt",
+        "evidence/A61-state-after.txt"
+      ]
+    },
+    {
+      "id": "A74",
+      "title": "view a budget with exactly 10% left (manual half)",
+      "setup": "valuser1 Pro; Travel budget 80.00 PLN; 'A74 travel' 72.00 expense today; worker checked it",
+      "steps": [
+        "Budgets page at 1440×900 and 390×844",
+        "Measure the bar segments"
+      ],
+      "expected": "\"Near limit\" pill; by hand: bar and copy match the prototype",
+      "observed": "Travel card: 'Near limit' amber pill, '72.00 PLN of 80.00 PLN this month', '90%' above the bar, amber fill 276.6 of 307.3 px (90 %), black limit tick at the right end, '8.00 PLN left'. Matches the prototype's near-limit card (Home · PLN 92 %). Mobile: cards 358 px in 390 px, no horizontal scroll. Before the A1 fix the on-track fill was invisible; the near fill uses bg-amber-500 and was always visible.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A74-A76-desktop-01-cards.png",
+        "evidence/A74-A76-mobile-01-cards.png"
+      ]
+    },
+    {
+      "id": "A76",
+      "title": "view a budget over its limit by one minor unit (manual half)",
+      "setup": "Electricity budget 60.00 PLN; 'A76 electricity' 60.01 expense today",
+      "steps": [
+        "Budgets page at both sizes",
+        "Measure the bar segments"
+      ],
+      "expected": "\"Over budget\" pill, \"over by 0.01\", striped overrun; by hand: matches the prototype",
+      "observed": "'Over budget' red pill, '60.01 PLN of 60.00 PLN this month', '100%', fill (after the A1 fix) up to the limit tick, 'limit' label under the tick, 'Over by 0.01 PLN' in red. The striped overrun element (data-testid budget-overrun) is present with width 0.0167 % = 0.05 px: track = max(limit, spent), so one minor unit over has no visible length, the same formula as the prototype. A visible striped segment shows in A91 (limit lowered to 50 against 60.01). The check queued one email (budget:<id>:2026-12) that printed in the dev terminal.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A74-A76-desktop-01-cards.png",
+        "evidence/A74-A76-mobile-01-cards.png"
+      ]
+    },
+    {
+      "id": "A82",
+      "title": "create a valid budget (manual half)",
+      "setup": "valuser2 (Free, 0 budgets), category 'U2 Food'; worker running",
+      "steps": [
+        "Budgets → Add Budget: U2 Food, PLN, 40 → Create Budget",
+        "Read the card every 1.5 s and the server-function requests for 13 s"
+      ],
+      "expected": "the card shows faded with \"Updating…\"; the page refetches every 3 s and stops once checked; then spent shows; by hand: the pill disappears",
+      "observed": "at +0.25 s the card shows '40.00 PLN monthly limit' faded with the 'Updating…' pill; requests: createBudget +0.06 s, getBudgets +0.16 s (unchecked), getBudgets +3.16 s (checked), then none until +13 s; from +1.75 s the card reads 'On track 0.00 PLN of 40.00 PLN this month 0% 40.00 PLN left' with no pill. Row: updated_at 00:08:38.299, checked_at 00:08:38.396, month 2026-12.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A82-desktop-00-empty.png",
+        "evidence/A82-desktop-01-updating.png",
+        "evidence/A82-desktop-02-settled.png"
+      ]
+    },
+    {
+      "id": "A91",
+      "title": "lower a limit below spent (manual half)",
+      "setup": "valuser1 Pro; Groceries limit 100.00, spent 35.50, flag unset; worker running",
+      "steps": [
+        "Budgets → Edit on Groceries → limit 30 → Save",
+        "Watch the card; read the dev terminal and absurd.\"t_budget-emails\""
+      ],
+      "expected": "\"Updating…\", then over; one email arrives; by hand: the email text",
+      "observed": "right after Save the card was faded with 'Updating…', '35.50 PLN of 30.00 PLN this month 118%', a faded striped overrun past the limit tick and 'Over by 5.50 PLN' (the prototype's 'limit lowered, check pending' state); then 'Over budget', a visible striped red overrun, 'Over by 5.50 PLN'. Flag set; one email task budget:a7c233ef…:2026-12 {limitMinor 3000, spentMinor 3550, categoryName Groceries} completed; the dev terminal printed exactly one Groceries email: subject 'You went over your Groceries budget — Finance Tracker', body 'Your spending in Groceries for December 2026 went over its monthly limit.' / 'Limit: 30.00 PLN' / 'Spent: 35.50 PLN' / 'Over by: 5.50 PLN' / 'See your budgets: http://localhost:3000/budgets'.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A91-desktop-01-edit-dialog.png",
+        "evidence/A91-desktop-02-updating.png",
+        "evidence/A91-desktop-03-over.png"
+      ]
+    },
+    {
+      "id": "A92",
+      "title": "save two limit changes before the first check (manual half)",
+      "setup": "Travel budget limit 80, spent 72.00, checked at 00:07:18.796; dev:worker stopped (task stopped; it printed 'budget worker stopped')",
+      "steps": [
+        "Edit Travel → 90 → Save; Edit Travel → 100 → Save",
+        "Read the card 4 times over 10 s",
+        "Start pnpm run dev:worker again",
+        "Wait for the pill to go"
+      ],
+      "expected": "the card stays \"Updating…\" until a check after the second save; by hand: it never settles early",
+      "observed": "after the saves: updated_at 00:10:19.905 then 00:10:22.463, checked_at still 00:07:18.796; two pending limit_changed tasks; the card read 'Updating… 72.00 PLN of 100.00 PLN' on all 4 reads. Once the worker printed 'budget worker ready', both tasks completed, checked_at became 00:10:41.009 (after the second save) and the card settled to 'On track … 28.00 PLN left'. A separate race of 25 check+save pairs fired together on the dev socket never produced a save in the same millisecond as the check's clock read (gaps 3–6 ms; the DB read every one as unchecked), so the Q21 suspect did not show on PGlite.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A92-desktop-01-two-saves-no-worker.png",
+        "evidence/A92-desktop-02-settled-after-worker.png",
+        "evidence/Q21-race-pglite-25-trials.txt"
+      ]
+    },
+    {
+      "id": "A106",
+      "title": "first check of a budget created over its limit (manual half)",
+      "setup": "valuser1; Food (parent of Groceries) has 35.50 PLN of spending this month through Groceries; worker running",
+      "steps": [
+        "Budgets → Add Budget: Food, PLN, 20 → Create",
+        "Read the budget row, the email queue and the dev terminal"
+      ],
+      "expected": "reset path; flag set; one email task; by hand: one email in the dev terminal",
+      "observed": "month went from empty to 2026-12 (reset path), spent_minor 3550 (subtree sum), flag true, checked_at after updated_at; one email task budget:148fe786…:2026-12 {limitMinor 2000, spentMinor 3550, categoryName Food} completed; the dev terminal printed one 'You went over your Food budget — Finance Tracker' email (Limit 20.00 PLN, Spent 35.50 PLN, Over by 15.50 PLN)",
+      "result": "passed",
+      "evidence": [
+        "evidence/A106-desktop-01-food-over.png"
+      ]
+    },
+    {
+      "id": "A107",
+      "title": "check a budget that just went over (manual half)",
+      "setup": "Shopping budget 10.00 PLN created and checked (month 2026-12, spent 0, flag false)",
+      "steps": [
+        "Add Transaction 'A107 shopping', 15.00, Shopping, today"
+      ],
+      "expected": "flag set; one email task, key budget:<id>:<YYYY-MM>, with limit, spent and categoryName; by hand: one email",
+      "observed": "budget 2026-12 / 1500 / flag true; one email task budget:4155a699…:2026-12 {limitMinor 1000, spentMinor 1500, categoryName 'Shopping', to valuser1@example.test, month 2026-12, currency PLN} completed; one Shopping email printed (Limit 10.00, Spent 15.00, Over by 5.00 PLN)",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A108",
+      "title": "check an over budget whose user is unverified (manual half)",
+      "setup": "valuser3 signed up, never verified (email_verified_at null); account U3 PLN, category U3 Fun, budget 10.00",
+      "steps": [
+        "As valuser3, Add Transaction 20.00 in U3 Fun"
+      ],
+      "expected": "one email task, as for verified addresses; by hand: the email arrives",
+      "observed": "flag true; one email task to valuser3@example.test completed; the dev terminal printed 'To: valuser3@example.test' 'You went over your U3 Fun budget — Finance Tracker' (Limit 10.00, Spent 20.00, Over by 10.00 PLN)",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A109",
+      "title": "check an over budget whose user has no address (manual half)",
+      "setup": "valuser3's email set to null (mutation, captured and restored); budget U3 Misc 5.00",
+      "steps": [
+        "As valuser3, Add Transaction 9.00 in U3 Misc",
+        "Read the budget, the email queue, the dev terminal lines after the save",
+        "Restore the email"
+      ],
+      "expected": "flag set; no email task; by hand: no email",
+      "observed": "the budgets-affected task completed; budget 2026-12 / 900 / flag true; 0 email tasks for the budget; no '[email]' line in the dev terminal after the save; email restored to valuser3@example.test",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A110",
+      "title": "check an over budget whose flag is set (manual half)",
+      "setup": "Groceries over (35.50 of 30.00), flag true, one email task",
+      "steps": [
+        "Add Transaction 'A110 more groceries', 4.00, Groceries"
+      ],
+      "expected": "no second email task; by hand: no second email",
+      "observed": "spent 3550 → 3950, flag still true, checked_at moved to 00:15:35.416; still 1 email task; the terminal still has exactly 1 Groceries email",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A111",
+      "title": "check an over budget with its flag unset and its email key taken (manual half)",
+      "setup": "Groceries flag set to false by hand (mutation; captured true); key budget:a7c233ef…:2026-12 already in the email queue",
+      "steps": [
+        "Add Transaction 'A111 groceries key taken', 1.00, Groceries"
+      ],
+      "expected": "flag set; still one email task",
+      "observed": "flag true again, spent 4050; the email queue still holds the one task enqueued 00:09:13.003; no second Groceries email printed",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A114",
+      "title": "check a budget stored for last month with its flag set (manual half)",
+      "setup": "Travel (limit 100, spent 72.00 from 'A74 travel' entered earlier, dated this month) moved to month 2026-11 with flag true by a direct write (mutation), standing in for the TEST_MODE /test-budget-month route",
+      "steps": [
+        "Budgets page: read the Travel card",
+        "Add Transaction 'A114 travel', 40.00, Travel, today"
+      ],
+      "expected": "resetBudgetMonth: flag cleared, month current, spent this month's sum including a row entered earlier with a date this month; a new email task for this month",
+      "observed": "before the write the card showed only '100.00 PLN monthly limit' (no pill, no bar), as the prototype's old-month card; after: month 2026-12, spent 11200 (72.00 earlier row + 40.00), flag true; a new email task budget:36acb92d…:2026-12 {spentMinor 11200, limitMinor 10000} completed and the Travel email printed (Limit 100.00, Spent 112.00, Over by 12.00 PLN)",
+      "result": "passed",
+      "evidence": [
+        "evidence/A114-desktop-01-travel-last-month.png"
+      ]
+    },
+    {
+      "id": "A116",
+      "title": "check the same budget twice (manual half)",
+      "setup": "valuser2: account U2 PLN, 'A116 u2 over' 50.00 in U2 Food (limit 40.00); the worker's check set the flag and queued the email",
+      "steps": [
+        "POST /api/budgets/<id>/check with x-internal-api-key: dev-internal-api-key, twice"
+      ],
+      "expected": "month, spent and flag unchanged; checked_at not earlier; one email task",
+      "observed": "both calls 200 {month 2026-12, spentMinor 5000, overBudgetNotificationSent true}; checked_at 00:16:39.116 → 00:16:44.582 → 00:16:45.109; one email task, one U2 Food email",
+      "result": "passed",
+      "evidence": [
+        "evidence/A116-two-checks.txt"
+      ]
+    },
+    {
+      "id": "A117",
+      "title": "check a deleted budget (manual half)",
+      "setup": "worker stopped; Transport budget created (task pending) and deleted through the Budgets page",
+      "steps": [
+        "POST /api/budgets/<deleted id>/check with the dev key",
+        "Start dev:worker",
+        "Read the task, its checkpoints and every budget row before and after"
+      ],
+      "expected": "404; nothing changed; by hand: the worker's step completes",
+      "observed": "POST answered 404 'Budget not found'; the worker completed the task on attempt 1: its resolve step returned [] (GET /api/budgets no longer lists the deleted id), so no check step ran; every other budget row identical before and after. The worker's own 404 path ran in the B14 scenario: check step {gone: true}, task completed.",
+      "result": "passed",
+      "evidence": [
+        "evidence/A117-desktop-01-delete-confirm.png",
+        "evidence/A117-B14-task-and-state.txt",
+        "evidence/B14-A117-gone-budget-task.txt"
+      ]
+    },
+    {
+      "id": "A124",
+      "title": "filter by user, categories and currency (manual half)",
+      "setup": "valuser1: PLN budgets on Food and Groceries (child of Food), plus an EUR budget on Groceries",
+      "steps": [
+        "GET /api/budgets?userId=…&categoryIds=<Groceries>&currency=PLN with x-internal-api-key",
+        "Same with currency=EUR",
+        "Same without the key",
+        "Edit 'A111 groceries key taken' (1.00, Groceries) from Val PLN to Val EUR and read the task's checkpoints and the budgets"
+      ],
+      "expected": "the same, in that currency only; by hand: a saved expense checks the parent's budget",
+      "observed": "PLN filter → {budgets:[Food PLN, Groceries PLN]} (the parent comes in through the category's ancestors); EUR filter → [Groceries EUR]; no key → 401 Unauthorized. The edit's task resolved [Food PLN, Groceries EUR, Groceries PLN] and checked all three: Food PLN's checked_at moved 00:15:49.309 → 00:19:14.492 and its spent 4050 → 3950. Earlier the 'A111' save's task also checked Food alongside Groceries.",
+      "result": "passed",
+      "evidence": [
+        "evidence/B1-A124-two-currency-task.txt",
+        "evidence/B1-A124-desktop-01-edit-account-to-eur.png",
+        "evidence/B1-A124-desktop-02-cards-after.png"
+      ]
+    },
+    {
+      "id": "A129",
+      "title": "send the email for an over budget (manual half)",
+      "setup": "emails sent by the app's email worker during A76, A91, A106, A107, A108, A114, A116 with the dev console provider",
+      "steps": [
+        "Read the dev terminal's email output",
+        "Compare with prototypes/over-budget-email.html option B and messages/en.json"
+      ],
+      "expected": "subject \"You went over your <category> budget — Finance Tracker\"; the sentence naming the category and month; Limit, Spent and Over by through formatMoney; \"See your budgets: <base URL>/budgets\"; by hand: the dev terminal prints exactly this",
+      "observed": "e.g. '[email] Subject: You went over your Groceries budget — Finance Tracker' / 'Your spending in Groceries for December 2026 went over its monthly limit.' / '' / 'Limit: 30.00 PLN' / 'Spent: 35.50 PLN' / 'Over by: 5.50 PLN' / '' / 'See your budgets: http://localhost:3000/budgets'. Same layout as option B of the prototype; the base URL is env.email.baseUrl's dev default (localhost:3000).",
+      "result": "passed",
+      "evidence": []
+    },
+    {
+      "id": "A149",
+      "title": "run pnpm dev and pnpm run dev:worker, save an over-budget expense",
+      "setup": "pnpm dev (socket 5499) and pnpm run dev:worker running; Fun budget 100.25 PLN with 1.00 spent",
+      "steps": [
+        "Add Transaction 'A149 fun over', 120.00, Fun, today",
+        "Budgets page; dev terminal"
+      ],
+      "expected": "the email prints in the terminal; the card shows the new spent",
+      "observed": "the terminal printed 'You went over your Fun budget — Finance Tracker' (Limit 100.25, Spent 121.00, Over by 20.75 PLN); the card reads 'Over budget 121.00 PLN of 100.25 PLN this month 121% … Over by 20.75 PLN'",
+      "result": "passed",
+      "evidence": [
+        "evidence/A149-desktop-01-fun-over.png"
+      ]
+    },
+    {
+      "id": "A150",
+      "title": "run pnpm dev without the worker, save an expense",
+      "setup": "dev:worker stopped ('budget worker stopped'); Shopping budget 10.00, spent 15.00, checked",
+      "steps": [
+        "Add Transaction 'A150 shopping no worker', 5.00, Shopping",
+        "Open the Budgets page and read the Shopping card 3 times over 9 s",
+        "Edit Shopping's limit to 12 (a budget save) and read the card twice",
+        "Start pnpm run dev:worker"
+      ],
+      "expected": "the save succeeds; the card stays \"Updating…\" until dev:worker starts",
+      "observed": "the save succeeded and its budgets-affected task waited pending. The Shopping card showed 'Over budget 15.00 PLN … Over by 5.00 PLN' with no 'Updating…' pill on all three reads: an expense save does not touch the budget's updated_at, so the page sees the budget as checked and keeps the last spent. After a limit change the card did show 'Updating…' (15.00 of 12.00) and kept it until dev:worker started, then settled to 'Over budget 20.00 PLN of 12.00 … Over by 8.00 PLN'.",
+      "result": "not_run",
+      "evidence": [
+        "evidence/A150-desktop-01-no-worker.png",
+        "evidence/A150-desktop-02-limit-saved-no-worker.png",
+        "evidence/A150-desktop-03-after-worker.png"
+      ],
+      "note": "Dropped by the user: the row has no automated test, and its expected outcome (the card stays \"Updating…\" after an expense save) contradicts the design, where only budget saves mark a budget unchecked. Removed from test-design/finance-tracker.md (listed under Dropped). The observations below were recorded before the drop."
+    },
+    {
+      "id": "A147",
+      "title": "apply every migration to an empty database twice (manual half: a Postgres at 0003 with rows)",
+      "setup": "postgres:17 in Docker (--network=host, 127.0.0.1:55433, container ft-a147-pg); git worktree /tmp/ft-0003 at b75d900 (= 361f828^, the commit before the budgets migration) with the repo's node_modules linked; migrations 0000–0003 applied with drizzle-kit migrate from the worktree; rows inserted: user u-a147, account A147 PLN, categories Food > Groceries, transactions -12.34 (2026-12-02) and -5.00 (2026-11-20)",
+      "steps": [
+        "Stop the PGlite dev server and the worker",
+        "Start the current code with DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres pnpm dev; GET /health/ready",
+        "Read drizzle.__drizzle_migrations, the indexes, absurd.queues, the seeded rows",
+        "Restart the app on the same DATABASE_URL; read the migrations again"
+      ],
+      "expected": "updated: budgets with its unique (user, category, currency) index and the transactions index exist; absurd.queues holds budget-events and budget-emails with cleanup_ttl 30 days; the second run applies nothing; by hand: a Postgres at 0003 with rows upgrades through DATABASE_URL the same way",
+      "observed": "the app logged 'connecting to Postgres via node-postgres pool', 'running migrations', /health/ready 200. __drizzle_migrations went from 4 to 6 rows; budgets_user_category_currency_idx UNIQUE (user_id, category_id, currency) and transactions_user_category_date_idx (user_id, category_id, date) INCLUDE (account_id, amount_minor) exist; absurd.queues: budget-emails 30 days, budget-events 30 days; the seeded user and both transactions are unchanged. The second start logged 'running migrations', answered ready, and the table still holds 6 rows (max id 6).",
+      "result": "passed",
+      "evidence": [
+        "evidence/A147-postgres-after-first-upgrade.txt"
+      ]
+    }
+  ],
+  "bugs": [
+    {
+      "title": "The category delete dialog counts only direct children in its sub-category warning",
+      "found_in": "A55",
+      "description": "Deleting Hobby (child Music, grandchild Guitar) shows 'This will also permanently delete 1 sub-category/sub-categories.' while the delete removed Music and Guitar. The line predates the change (child_count is a direct-children count); the new budget line next to it counts the whole subtree.",
+      "evidence": [
+        "evidence/A55-desktop-01-delete-dialog.png"
+      ]
+    },
+    {
+      "title": "Categories page stuck on 'Loading…' once",
+      "found_in": "A60 setup",
+      "description": "Once, after a navigation to /categories, the page showed the spinner for over 15 s with no getCategories request logged after the page load and no console error; a reload rendered it at once and it never happened again in the run. Not reproduced, cause unknown.",
+      "evidence": []
+    }
+  ],
+  "gaps": [
+    "Viewports: desktop 1440×900 and mobile 390×844 were chosen by the agent (no .mahou/validate.md); the mobile size was run for the Budgets-page rows A1, A74, A76 only; the other UI rows ran at desktop size.",
+    "Q21 suspect (isBudgetUnchecked compares checked_at and updated_at as JS Dates, ms precision): not shown and not fixed. 25 concurrent check+save pairs on the dev socket (PGlite) and 40 on Postgres 17 through DATABASE_URL never put the save in the same millisecond as the check's clock read (gaps 3–6 ms on PGlite, 5.5–16 ms on Postgres). PGlite's clock_timestamp() itself has millisecond resolution (five calls in one statement read the same .094), so on dev/E2E a check and a later save in the same millisecond would store equal values whatever the page does. Evidence: evidence/Q21-race-pglite-25-trials.txt, evidence/Q21-race-postgres-40-trials.txt.",
+    "A·11 rows whose setup names /test-budget-month (A114) ran with a direct write of month and flag instead, since pnpm dev is not TEST_MODE.",
+    "A150 dropped by the user (no automated test; its expected outcome contradicted the design); see its row note."
+  ]
+}

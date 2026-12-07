@@ -1,0 +1,14 @@
+[node 15:12:42.557] python worker pid 48098
+[py   12:12:42.651] worker starting, poll_interval=0.25
+[node 15:12:42.681] PASS M1 sdk commit {"tx1":1}
+[node 15:12:42.686] PASS M1 sdk rollback {"rbId":2}
+[node 15:12:42.691] PASS M1 drizzle commit {"tx2":3}
+[node 15:12:42.695] PASS M1 drizzle rollback {"rbId":4}
+[py   12:12:43.288] spawned email 01a24bea-1b16-7000-a59d-e901e225c092 again -> 01a24bea-1b16-7000-a59d-e901e225c092
+[py   12:12:43.622] spawned email 01a24bea-1c64-7fff-a656-1b18aeb4a3a3 again -> 01a24bea-1c64-7fff-a656-1b18aeb4a3a3
+[py   12:12:43.969] spawned email 01a24bea-1dbe-7000-98a5-2acbd287335e again -> 01a24bea-1dbe-7000-98a5-2acbd287335e
+[node 15:12:43.975] node worker error bind message supplies 4 parameters, but prepared statement "" requires 3
+[py   12:12:44.058] spawned email 01a24bea-1e17-7000-b02a-ea2aa09bf0df again -> 01a24bea-1e17-7000-b02a-ea2aa09bf0df
+[node 15:12:44.167] RUN_ERROR during burst monthly trigger: Failed to spawn task
+[py   12:12:44.314] worker stopped
+RESULT_JSON {"seed":12,"nodeClient":"socket","step":"shutdown","mainError":"monthly trigger: Failed to spawn task","nodeWorkerErrors":["bind message supplies 4 parameters, but prepared statement \"\" requires 3"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[{"id":"b2","spent":61,"txSum":89},{"id":"b3","spent":164,"txSum":179},{"id":"b4","spent":135,"txSum":164},{"id":"b7","spent":56,"txSum":66}],"emailWrong":[{"id":"b3","emails":0,"over":true},{"id":"b6","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":4,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":2,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":54},{"q":"budget","state":"pending","n":4},{"q":"node","state":"completed","n":2},{"q":"node","state":"pending","n":2}],"stuckTasks":6,"runsNotFinal":6,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","tx-not-applied","stuck-tasks","runs-not-final"]},"latency":{"pyPickupP50":177,"pyPickupP95":253,"pyPickupMax":258,"n":53,"nodeEmailP50":153,"nodeEmailMax":153},"pyReadyMs":110,"burstMs":1471,"deliberateRollbacks":6,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":2931},"unhandled":[],"failedChecks":[],"durationMs":3078}

@@ -1,0 +1,12 @@
+{
+  "name": "spike-subtree-sum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node bench.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "pg": "^8.13.1"
+  }
+}

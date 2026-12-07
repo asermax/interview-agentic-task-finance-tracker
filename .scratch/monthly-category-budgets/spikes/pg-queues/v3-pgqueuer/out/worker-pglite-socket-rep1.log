@@ -1,0 +1,39 @@
+[py 22:35:08] dedupe demo ['[1]', '[None]', "raise-mode: DuplicateJobError ['py:demo']"]
+[py 22:35:08] worker started pid=157812 poll=0.25s
+[py 22:35:08] monthly trigger 1: two scheduler instances, forced due row
+[py 22:35:08] monthly-recompute ran, schedule 1
+[py 22:35:09] transaction-changed tx=1 budget=b1 spent=60/100
+[py 22:35:10] monthly trigger 2: same month, forced due row again
+[py 22:35:10] monthly-recompute ran, schedule 1
+[py 22:35:11] transaction-changed tx=3 budget=b1 spent=110/100
+[py 22:35:11] enqueued send-over-budget-email [11]
+[py 22:35:11] transaction-changed tx=4 budget=b1 spent=140/100
+[py 22:35:12] flaky attempt 0
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 190, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 180, in main
+    await asyncio.gather(
+    ...<2 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 165, in monthly_demo
+    await run_two_schedulers()
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 159, in run_two_schedulers
+    await asyncio.gather(*tasks)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/pgqueuer/core/sm.py", line 94, in run
+    await self.queries.verify_schema()
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/pgqueuer/adapters/persistence/queries.py", line 195, in verify_schema
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: The PgQueuer schema is missing table 'pgqueuer', table 'pgqueuer_log', table 'pgqueuer_schedules', table 'pgqueuer_statistics'. Please run 'pgq upgrade' to ensure all schema changes are applied.

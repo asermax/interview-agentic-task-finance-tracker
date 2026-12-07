@@ -1,0 +1,81 @@
+{
+  "title": "Manual validation · monthly category budgets · worker",
+  "subtitle": "Manual rows of test-design/worker.md run against pnpm dev + pnpm run dev:worker",
+  "header": [
+    {
+      "label": "Change",
+      "value": "monthly category budgets, main f6f650f..1ad432c (worker: 0412fd8, 487fb4a)"
+    },
+    {
+      "label": "System",
+      "value": "`pnpm dev` (PGlite behind pglite-socket on 5499) and `pnpm run dev:worker` (DATABASE_URL on the socket, APP_URL http://127.0.0.1:3000, INTERNAL_API_KEY dev-internal-api-key)"
+    },
+    {
+      "label": "Identities",
+      "value": "valuser1 (from the app run)"
+    }
+  ],
+  "started": [
+    "the same pnpm dev, dev:worker and agent-browser sessions as the app run (validation/finance-tracker/index.html lists them)",
+    "for B17: dev:worker task b0znrfg6x started before pnpm dev task bnux8e7uj"
+  ],
+  "mutations": [
+    {
+      "what": "absurd.\"c_budget-events\" checkpoint 'resolve' of task 01a24ddd-6001-7fff-b2b1-7671271c5cbf",
+      "before": "none (task pending, worker stopped)",
+      "change": "inserted [\"f2aa6de6-fe5a-40ff-928f-dde09b653cdf\"] committed, so the check step meets a budget deleted after resolve",
+      "restore": "the fresh dev database is replaced by the original ./data/pg at the end"
+    }
+  ],
+  "rows": [
+    {
+      "id": "B1",
+      "title": "spending entries in two currencies resolving to three budgets (manual half)",
+      "setup": "valuser1: budgets Food PLN, Groceries PLN (child of Food), Groceries EUR; worker running",
+      "steps": [
+        "Transactions → Edit 'A111 groceries key taken' (1.00, Groceries) from Val PLN to Val EUR → Save",
+        "Read the task, its checkpoints, the app's /api/budgets log and the Budgets page"
+      ],
+      "expected": "one GET per currency with its categoryIds; three check steps run in parallel over the socket and all three checkpoints persist; by hand: with pnpm dev and dev:worker, a saved expense updates its card (A88)",
+      "observed": "task entries [{spending, PLN, Groceries}, {spending, EUR, Groceries}]; app log: GET /api/budgets at .462 and .473, then POST check for the three budgets started within ~1 ms and finished at .494, .498, .503 (6, 9, 14 ms, overlapping); checkpoints resolve [3 ids] and check:<id> ×3 committed; completed_payload checked_budget_ids has all three, gone []. The Budgets page then showed Groceries EUR 1.00 EUR and Groceries/Food PLN 39.50.",
+      "result": "passed",
+      "evidence": [
+        "evidence/B1-A124-two-currency-task.txt",
+        "evidence/B1-A124-desktop-02-cards-after.png"
+      ]
+    },
+    {
+      "id": "B14",
+      "title": "a budget entry whose budget was deleted before the check (manual half)",
+      "setup": "worker stopped; Transport budget created (budget-created task pending); a resolve checkpoint holding that budget id written into the task (mutation), then the budget deleted on the Budgets page",
+      "steps": [
+        "Start dev:worker",
+        "Read the task, its runs and its checkpoints"
+      ],
+      "expected": "the step completes; the budget is in gone_budget_ids, the others in checked_budget_ids; no retry; by hand: the task shows completed",
+      "observed": "task completed on attempt 1 (one run, completed, no failure_reason); checkpoints resolve [id] and check:<id> {gone: true}; completed_payload {gone_budget_ids: [id], checked_budget_ids: []}. Without the injected checkpoint (A117) a budget deleted before the resolve step never reaches a check: GET /api/budgets no longer lists it and the task completes with two empty lists.",
+      "result": "passed",
+      "evidence": [
+        "evidence/B14-A117-gone-budget-task.txt"
+      ]
+    },
+    {
+      "id": "B17",
+      "title": "start while the app is not ready yet (manual half)",
+      "setup": "pnpm dev stopped (ports 3000 and 5499 free)",
+      "steps": [
+        "Start pnpm run dev:worker",
+        "Wait 10 s, then start pnpm dev",
+        "Poll /health/ready and the worker's output every ~150 ms"
+      ],
+      "expected": "polls until 200, then connects and prints \"budget worker ready\"; by hand: the terminal shows the line only after the app answers",
+      "observed": "for 10 s the worker printed only the pnpm script header; pnpm dev started at +10.1 s; the first /health/ready 200 (app log 00:24:30.831) and the 'budget worker ready' line were both first seen at +11.7 s. The app answered connection-refused, not 503, before it was up.",
+      "result": "passed",
+      "evidence": [
+        "evidence/B17-startup-timeline.txt"
+      ]
+    }
+  ],
+  "bugs": [],
+  "gaps": []
+}

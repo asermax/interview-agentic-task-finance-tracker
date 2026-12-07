@@ -1,0 +1,15 @@
+[node 15:26:13.071] python worker pid 57832
+[py   12:26:13.208] worker starting, poll_interval=0.25
+[node 15:26:13.312] PASS M1 sdk commit {"tx1":1}
+[node 15:26:13.320] PASS M1 sdk rollback {"rbId":2}
+[node 15:26:13.330] PASS M1 drizzle commit {"tx2":3}
+[node 15:26:13.337] PASS M1 drizzle rollback {"rbId":4}
+[py   12:26:14.199] spawned email 01a24bf6-7ab4-7fff-a0aa-18e42e2d8ad1 again -> 01a24bf6-7ab4-7fff-a0aa-18e42e2d8ad1
+[py   12:26:14.276] spawned email 01a24bf6-7b03-7000-bcef-fb4c694cb9af again -> 01a24bf6-7b03-7000-bcef-fb4c694cb9af
+[py   12:26:14.295] spawned email 01a24bf6-7b14-7fff-8a88-52e284511f6c again -> 01a24bf6-7b14-7fff-8a88-52e284511f6c
+[py   12:26:14.639] spawned email 01a24bf6-7c6c-7fff-89f3-61a8baac901b again -> 01a24bf6-7c6c-7fff-89f3-61a8baac901b
+[node 15:26:14.853] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[node 15:27:16.751] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf6-7ab4-7fff-a0aa-18e42e2d8ad1"}
+[node 15:27:16.751] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:27:16.980] worker stopped
+RESULT_JSON {"seed":25,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":1,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" cannot be run","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":132,"pyPickupP95":239,"pyPickupMax":258,"n":55,"nodeEmailP50":123,"nodeEmailMax":60588},"pyReadyMs":218,"burstMs":1515,"deliberateRollbacks":6,"drainMs":60392,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":65558},"unhandled":[],"failedChecks":[],"durationMs":65808}

@@ -1,0 +1,37 @@
+[node 15:25:03.982] python worker pid 56957
+[py   12:25:04.073] worker starting, poll_interval=0.25
+[node 15:25:04.109] PASS M1 sdk commit {"tx1":1}
+[node 15:25:04.113] PASS M1 sdk rollback {"rbId":2}
+[node 15:25:04.118] PASS M1 drizzle commit {"tx2":3}
+[node 15:25:04.122] PASS M1 drizzle rollback {"rbId":4}
+[node 15:25:04.357] node worker error unnamed prepared statement does not exist
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 83, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 77, in main
+    await app.start_worker(worker_id="py-1", claim_timeout=60, concurrency=2, poll_interval=0.25)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2193, in start_worker
+    tasks = await self.claim_tasks(
+            ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2155, in claim_tasks
+    await cursor.execute(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[node 15:26:04.987] RUN_ERROR during burst Query read timeout
+RESULT_JSON {"seed":24,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":["unnamed prepared statement does not exist"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[{"id":"b1","spent":7,"txSum":47},{"id":"b2","spent":41,"txSum":94},{"id":"b3","spent":40,"txSum":79},{"id":"b4","spent":53,"txSum":208},{"id":"b5","spent":15,"txSum":91},{"id":"b6","spent":73,"txSum":179},{"id":"b7","spent":41,"txSum":92},{"id":"b8","spent":82,"txSum":184}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":0,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":37,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":0,"emailTasksWrongKey":0,"emailsTotal":0,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":20},{"q":"budget","state":"pending","n":37}],"stuckTasks":37,"runsNotFinal":37,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[{"q":"budget","m":"portal \"\" cannot be run","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1}],"transactionsCommitted":56,"problems":["spent-mismatch","tx-not-applied","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":86,"pyPickupP95":246,"pyPickupMax":246,"n":17,"nodeEmailP50":null,"nodeEmailMax":null},"pyReadyMs":111,"pyExitedBeforeShutdown":{"code":1,"sig":null,"atMs":2169},"pyExit":{"code":1,"sig":null,"atMs":2169},"unhandled":[],"failedChecks":[],"durationMs":62411}

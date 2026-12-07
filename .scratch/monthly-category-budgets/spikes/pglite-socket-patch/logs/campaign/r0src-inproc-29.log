@@ -1,0 +1,16 @@
+[node 15:29:44.095] python worker pid 60683
+[py   12:29:44.212] worker starting, poll_interval=0.25
+[node 15:29:44.318] PASS M1 sdk commit {"tx1":1}
+[node 15:29:44.321] PASS M1 sdk rollback {"rbId":2}
+[node 15:29:44.325] PASS M1 drizzle commit {"tx2":3}
+[node 15:29:44.328] PASS M1 drizzle rollback {"rbId":4}
+[py   12:29:44.803] spawned email 01a24bf9-b160-7000-a115-defc80c21f58 again -> 01a24bf9-b160-7000-a115-defc80c21f58
+[py   12:29:45.524] spawned email 01a24bf9-b433-7000-8925-b731a9157a95 again -> 01a24bf9-b433-7000-8925-b731a9157a95
+[py   12:29:45.535] spawned email 01a24bf9-b43e-7000-8303-9fa8199d7f5e again -> 01a24bf9-b43e-7000-8303-9fa8199d7f5e
+[py   12:29:45.564] spawned email 01a24bf9-b45b-7000-a06d-f0a27d9b916f again -> 01a24bf9-b45b-7000-a06d-f0a27d9b916f
+[py   12:29:45.860] spawned email 01a24bf9-b580-7fff-8bba-343fd8afd30d again -> 01a24bf9-b580-7fff-8bba-343fd8afd30d
+[py   12:29:45.898] spawned email 01a24bf9-b5a8-7fff-beed-98919fd9c427 again -> 01a24bf9-b5a8-7fff-beed-98919fd9c427
+[node 15:29:47.698] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf9-b160-7000-a115-defc80c21f58"}
+[node 15:29:47.699] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:29:47.975] worker stopped
+RESULT_JSON {"seed":29,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b2","spent":110,"txSum":124}],"emailWrong":[{"id":"b4","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":6,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":1,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","tx-not-applied","email-task-count-wrong"]},"latency":{"pyPickupP50":141,"pyPickupP95":249,"pyPickupMax":254,"n":57,"nodeEmailP50":75,"nodeEmailMax":255},"pyReadyMs":207,"burstMs":1563,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5404},"unhandled":[],"failedChecks":[],"durationMs":5508}

@@ -1,0 +1,13 @@
+[py 22:29:45] dedupe demo ['[1]', '[None]', "raise-mode: DuplicateJobError ['py:demo']"]
+[py 22:29:45] worker started pid=155150 poll=5.0s
+[py 22:29:45] monthly trigger 1: two scheduler instances, forced due row
+[py 22:29:45] monthly-recompute ran, schedule 1
+[py 22:29:46] transaction-changed tx=1 budget=b1 spent=60/100
+[py 22:29:48] monthly trigger 2: same month, forced due row again
+[py 22:29:48] monthly-recompute ran, schedule 1
+[py 22:29:48] transaction-changed tx=3 budget=b1 spent=110/100
+[py 22:29:48] enqueued send-over-budget-email [11]
+[py 22:29:49] transaction-changed tx=4 budget=b1 spent=140/100
+[py 22:29:50] flaky attempt 0
+[py 22:29:50] flaky attempt 1
+[py 22:29:51] worker stopped cleanly

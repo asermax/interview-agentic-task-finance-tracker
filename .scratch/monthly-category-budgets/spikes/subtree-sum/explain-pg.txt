@@ -1,0 +1,806 @@
+
+===== Q0 [base] 100k =====
+Aggregate  (cost=23106.11..23106.13 rows=1 width=8) (actual time=76.696..76.704 rows=1 loops=1)
+  Buffers: shared hit=39804 read=15047
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.007..0.589 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.006..0.007 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.082..0.144 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.139 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=824.15..22182.66 rows=76 width=4) (actual time=5.738..76.011 rows=11524 loops=1)
+        Buffers: shared hit=39804 read=15047
+        ->  Hash Semi Join  (cost=824.00..22163.52 rows=114 width=12) (actual time=5.730..56.083 rows=17224 loops=1)
+              Hash Cond: (t.category_id = sub.id)
+              Buffers: shared hit=5356 read=15047
+              ->  Bitmap Heap Scan on transactions t  (cost=823.65..22047.35 rows=43636 width=21) (actual time=5.134..48.421 rows=90091 loops=1)
+                    Recheck Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 9909
+                    Heap Blocks: exact=20146
+                    Buffers: shared hit=5189 read=15047
+                    ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..812.74 rows=48985 width=0) (actual time=2.965..2.965 rows=100000 loops=1)
+                          Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                          Buffers: shared hit=90
+              ->  Hash  (cost=0.22..0.22 rows=11 width=32) (actual time=0.586..0.587 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.008..0.584 rows=8 loops=1)
+                          Buffers: shared hit=167
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.270 ms
+Execution Time: 76.741 ms
+
+===== Q0 [base] 10k =====
+Aggregate  (cost=12749.36..12749.38 rows=1 width=8) (actual time=11.321..11.326 rows=1 loops=1)
+  Buffers: shared hit=11537
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.012..0.786 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.011..0.012 rows=1 loops=1)
+                Index Cond: (id = 'u001_c00'::text)
+                Filter: (user_id = 'u001'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.099..0.192 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.002..0.186 rows=40 loops=4)
+                      Filter: (user_id = 'u001'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=89.22..11826.08 rows=8 width=4) (actual time=2.158..11.251 rows=1113 loops=1)
+        Buffers: shared hit=11537
+        ->  Hash Semi Join  (cost=89.07..11824.02 rows=12 width=12) (actual time=2.153..8.940 rows=1712 loops=1)
+              Hash Cond: (t.category_id = sub.id)
+              Buffers: shared hit=8113
+              ->  Bitmap Heap Scan on transactions t  (cost=88.71..11811.71 rows=4501 width=21) (actual time=1.360..7.317 rows=8942 loops=1)
+                    Recheck Cond: ((user_id = 'u001'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 1058
+                    Heap Blocks: exact=7935
+                    Buffers: shared hit=7946
+                    ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..87.59 rows=5053 width=0) (actual time=0.598..0.598 rows=10000 loops=1)
+                          Index Cond: ((user_id = 'u001'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                          Buffers: shared hit=11
+              ->  Hash  (cost=0.22..0.22 rows=11 width=32) (actual time=0.789..0.790 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.013..0.786 rows=8 loops=1)
+                          Buffers: shared hit=167
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1712)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=3424
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.613 ms
+Execution Time: 11.375 ms
+
+===== Q2 [base] 100k =====
+Aggregate  (cost=22645.53..22645.55 rows=1 width=8) (actual time=66.404..66.405 rows=1 loops=1)
+  Buffers: shared hit=4 read=20238
+  ->  Nested Loop  (cost=813.51..22641.41 rows=1649 width=4) (actual time=5.064..65.742 rows=11524 loops=1)
+        Buffers: shared hit=4 read=20238
+        ->  Bitmap Heap Scan on transactions t  (cost=813.36..22526.91 rows=2473 width=12) (actual time=5.053..62.079 rows=17224 loops=1)
+              Recheck Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: ((amount_minor < 0) AND (category_id = ANY ('{u000_c00,u000_c05,u000_c10,u000_c15,u000_c20,u000_c25,u000_c30,u000_c35}'::text[])))
+              Rows Removed by Filter: 82776
+              Heap Blocks: exact=20146
+              Buffers: shared read=20236
+              ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..812.74 rows=48985 width=0) (actual time=2.976..2.976 rows=100000 loops=1)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Buffers: shared read=90
+        ->  Memoize  (cost=0.16..0.19 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=17224)
+              Cache Key: t.account_id
+              Cache Mode: logical
+              Hits: 17221  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              Buffers: shared hit=4 read=2
+              ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.18 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=3)
+                    Index Cond: (id = t.account_id)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 0
+                    Buffers: shared hit=4 read=2
+Planning:
+  Buffers: shared hit=5 read=7
+Planning Time: 0.151 ms
+Execution Time: 66.427 ms
+
+===== Q2s [base] 100k =====
+Aggregate  (cost=23606.74..23606.75 rows=1 width=8) (actual time=67.609..67.614 rows=1 loops=1)
+  Buffers: shared hit=170 read=20239
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.011..0.563 rows=8 loops=1)
+          Buffers: shared hit=165 read=2
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.010..0.011 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=1 read=2
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.077..0.137 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.131 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.012..0.563 rows=8 loops=1)
+          Buffers: shared hit=165 read=2
+  ->  Nested Loop  (cost=812.92..22683.09 rows=69 width=4) (actual time=6.045..66.931 rows=11524 loops=1)
+        Buffers: shared hit=170 read=20239
+        ->  Bitmap Heap Scan on transactions t  (cost=812.76..22648.78 rows=104 width=12) (actual time=6.013..63.205 rows=17224 loops=1)
+              Recheck Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: ((amount_minor < 0) AND (category_id = ANY ((InitPlan 2).col1)))
+              Rows Removed by Filter: 82776
+              Heap Blocks: exact=20146
+              Buffers: shared hit=165 read=20238
+              ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..812.74 rows=48985 width=0) (actual time=3.242..3.242 rows=100000 loops=1)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Buffers: shared read=90
+        ->  Memoize  (cost=0.16..0.37 rows=1 width=8) (actual time=0.000..0.000 rows=1 loops=17224)
+              Cache Key: t.account_id
+              Cache Mode: logical
+              Hits: 17221  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              Buffers: shared hit=5 read=1
+              ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.36 rows=1 width=8) (actual time=0.011..0.011 rows=1 loops=3)
+                    Index Cond: (id = t.account_id)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 0
+                    Buffers: shared hit=5 read=1
+Planning:
+  Buffers: shared hit=8 read=4
+Planning Time: 0.246 ms
+Execution Time: 67.650 ms
+
+===== Q2a [base] 100k =====
+Aggregate  (cost=7094.74..7094.75 rows=1 width=8) (actual time=80.210..80.215 rows=1 loops=1)
+  Buffers: shared hit=165 read=19857
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.011..0.652 rows=8 loops=1)
+          Buffers: shared hit=165 read=2
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.009..0.010 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=1 read=2
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.094..0.159 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.152 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.012..0.652 rows=8 loops=1)
+          Buffers: shared hit=165 read=2
+  InitPlan 3
+    ->  Seq Scan on accounts  (cost=0.00..7.50 rows=2 width=8) (actual time=0.013..0.028 rows=2 loops=1)
+          Filter: ((user_id = 'u000'::text) AND (currency = 'PLN'::text))
+          Rows Removed by Filter: 298
+          Buffers: shared read=3
+  ->  Bitmap Heap Scan on transactions t  (cost=1183.54..6163.75 rows=3 width=4) (actual time=9.753..79.228 rows=11524 loops=1)
+        Recheck Cond: ((account_id = ANY ((InitPlan 3).col1)) AND (user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+        Filter: ((amount_minor < 0) AND (category_id = ANY ((InitPlan 2).col1)))
+        Rows Removed by Filter: 55277
+        Heap Blocks: exact=19591
+        Buffers: shared hit=165 read=19857
+        ->  BitmapAnd  (cost=1183.54..1183.54 rows=1609 width=0) (actual time=7.066..7.067 rows=0 loops=1)
+              Buffers: shared read=264
+              ->  Bitmap Index Scan on transactions_account_idx  (cost=0.00..370.55 rows=32838 width=0) (actual time=3.614..3.614 rows=199818 loops=1)
+                    Index Cond: (account_id = ANY ((InitPlan 3).col1))
+                    Buffers: shared read=174
+              ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..812.74 rows=48985 width=0) (actual time=3.067..3.067 rows=100000 loops=1)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Buffers: shared read=90
+Planning Time: 0.182 ms
+Execution Time: 80.250 ms
+
+===== Q3 [base] 100k =====
+Aggregate  (cost=22180.96..22180.97 rows=1 width=8) (actual time=89.773..89.775 rows=1 loops=1)
+  Buffers: shared hit=34449 read=20238
+  ->  Nested Loop  (cost=828.32..22180.82 rows=57 width=4) (actual time=7.215..88.997 rows=11524 loops=1)
+        Buffers: shared hit=34449 read=20238
+        ->  Hash Join  (cost=828.17..22166.54 rows=85 width=12) (actual time=7.205..67.504 rows=17224 loops=1)
+              Hash Cond: (t.category_id = cc.descendant_id)
+              Buffers: shared hit=1 read=20238
+              ->  Bitmap Heap Scan on transactions t  (cost=823.65..22047.35 rows=43636 width=21) (actual time=7.168..59.732 rows=90091 loops=1)
+                    Recheck Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 9909
+                    Heap Blocks: exact=20146
+                    Buffers: shared read=20236
+                    ->  Bitmap Index Scan on transactions_user_date_idx  (cost=0.00..812.74 rows=48985 width=0) (actual time=4.509..4.509 rows=100000 loops=1)
+                          Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                          Buffers: shared read=90
+              ->  Hash  (cost=4.42..4.42 rows=8 width=9) (actual time=0.018..0.018 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1 read=2
+                    ->  Index Only Scan using category_closure_pkey on category_closure cc  (cost=0.29..4.42 rows=8 width=9) (actual time=0.013..0.015 rows=8 loops=1)
+                          Index Cond: (ancestor_id = 'u000_c00'::text)
+                          Heap Fetches: 0
+                          Buffers: shared hit=1 read=2
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=8 read=4
+Planning Time: 0.650 ms
+Execution Time: 89.807 ms
+
+===== Q0 [q1a] 100k =====
+Aggregate  (cost=15249.77..15249.78 rows=1 width=8) (actual time=32.530..32.534 rows=1 loops=1)
+  Buffers: shared hit=54500
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.006..0.562 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.005..0.006 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.076..0.138 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.133 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=0.82..14326.32 rows=76 width=4) (actual time=0.573..32.008 rows=11524 loops=1)
+        Buffers: shared hit=54500
+        ->  Nested Loop  (cost=0.67..14307.17 rows=114 width=12) (actual time=0.571..12.827 rows=17224 loops=1)
+              Buffers: shared hit=20052
+              ->  HashAggregate  (cost=0.25..0.36 rows=11 width=32) (actual time=0.564..0.568 rows=8 loops=1)
+                    Group Key: sub.id
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.007..0.561 rows=8 loops=1)
+                          Buffers: shared hit=167
+              ->  Index Scan using bx on transactions t  (cost=0.42..1300.52 rows=10 width=21) (actual time=0.004..1.427 rows=2153 loops=8)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date) AND (category_id = sub.id))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 248
+                    Buffers: shared hit=19885
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.279 ms
+Execution Time: 32.566 ms
+
+===== Q0 [q1a] 10k =====
+Aggregate  (cost=2485.71..2485.72 rows=1 width=8) (actual time=4.397..4.400 rows=1 loops=1)
+  Buffers: shared hit=5643
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.009..0.809 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.008..0.009 rows=1 loops=1)
+                Index Cond: (id = 'u001_c00'::text)
+                Filter: (user_id = 'u001'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.106..0.197 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.002..0.190 rows=40 loops=4)
+                      Filter: (user_id = 'u001'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.002..0.002 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=0.82..1562.43 rows=7 width=4) (actual time=0.835..4.343 rows=1113 loops=1)
+        Buffers: shared hit=5643
+        ->  Nested Loop  (cost=0.67..1560.53 rows=11 width=12) (actual time=0.832..2.545 rows=1712 loops=1)
+              Buffers: shared hit=2219
+              ->  HashAggregate  (cost=0.25..0.36 rows=11 width=32) (actual time=0.816..0.817 rows=8 loops=1)
+                    Group Key: sub.id
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.011..0.811 rows=8 loops=1)
+                          Buffers: shared hit=167
+              ->  Index Scan using bx on transactions t  (cost=0.42..141.82 rows=1 width=21) (actual time=0.007..0.205 rows=214 loops=8)
+                    Index Cond: ((user_id = 'u001'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date) AND (category_id = sub.id))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 25
+                    Buffers: shared hit=2052
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1712)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=3424
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.345 ms
+Execution Time: 4.450 ms
+
+===== Q0 [q1b] 100k =====
+Aggregate  (cost=3655.04..3655.05 rows=1 width=8) (actual time=40.556..40.560 rows=1 loops=1)
+  Buffers: shared hit=35326
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.008..0.994 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.007..0.008 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.146..0.245 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.236 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=0.93..2731.59 rows=75 width=4) (actual time=1.025..39.946 rows=11524 loops=1)
+        Buffers: shared hit=35326
+        ->  Hash Semi Join  (cost=0.78..2712.61 rows=113 width=12) (actual time=1.019..17.158 rows=17224 loops=1)
+              Hash Cond: (t.category_id = sub.id)
+              Buffers: shared hit=878
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..2597.55 rows=43219 width=21) (actual time=0.018..9.768 rows=90091 loops=1)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 9909
+                    Heap Fetches: 0
+                    Buffers: shared hit=711
+              ->  Hash  (cost=0.22..0.22 rows=11 width=32) (actual time=0.997..0.997 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.009..0.994 rows=8 loops=1)
+                          Buffers: shared hit=167
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.371 ms
+Execution Time: 40.597 ms
+
+===== Q0 [q1b] 10k =====
+Aggregate  (cost=1198.42..1198.44 rows=1 width=8) (actual time=5.415..5.424 rows=1 loops=1)
+  Buffers: shared hit=3666
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.006..0.562 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.005..0.006 rows=1 loops=1)
+                Index Cond: (id = 'u001_c00'::text)
+                Filter: (user_id = 'u001'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.075..0.138 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.132 rows=40 loops=4)
+                      Filter: (user_id = 'u001'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=0.93..275.14 rows=8 width=4) (actual time=0.574..5.331 rows=1113 loops=1)
+        Buffers: shared hit=3666
+        ->  Hash Semi Join  (cost=0.78..273.25 rows=11 width=12) (actual time=0.571..2.471 rows=1712 loops=1)
+              Hash Cond: (t.category_id = sub.id)
+              Buffers: shared hit=242
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..261.45 rows=4312 width=21) (actual time=0.010..1.155 rows=8942 loops=1)
+                    Index Cond: ((user_id = 'u001'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 1058
+                    Heap Fetches: 0
+                    Buffers: shared hit=75
+              ->  Hash  (cost=0.22..0.22 rows=11 width=32) (actual time=0.558..0.558 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.007..0.557 rows=8 loops=1)
+                          Buffers: shared hit=167
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1712)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=3424
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.272 ms
+Execution Time: 5.456 ms
+
+===== Q2 [q1b] 100k =====
+Aggregate  (cost=3102.76..3102.77 rows=1 width=8) (actual time=18.548..18.550 rows=1 loops=1)
+  Buffers: shared hit=714
+  ->  Hash Join  (cost=9.68..3098.64 rows=1650 width=4) (actual time=0.053..18.198 rows=11524 loops=1)
+        Hash Cond: (t.account_id = a.id)
+        Buffers: shared hit=714
+        ->  Index Only Scan using bx on transactions t  (cost=0.42..3082.80 rows=2475 width=12) (actual time=0.012..16.606 rows=17224 loops=1)
+              Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: ((amount_minor < 0) AND (category_id = ANY ('{u000_c00,u000_c05,u000_c10,u000_c15,u000_c20,u000_c25,u000_c30,u000_c35}'::text[])))
+              Rows Removed by Filter: 82776
+              Heap Fetches: 0
+              Buffers: shared hit=711
+        ->  Hash  (cost=6.75..6.75 rows=200 width=8) (actual time=0.039..0.040 rows=200 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3
+              ->  Seq Scan on accounts a  (cost=0.00..6.75 rows=200 width=8) (actual time=0.002..0.021 rows=200 loops=1)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 100
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.143 ms
+Execution Time: 18.564 ms
+
+===== Q2s [q1b] 100k =====
+Aggregate  (cost=4164.85..4164.86 rows=1 width=8) (actual time=68.848..68.853 rows=1 loops=1)
+  Buffers: shared hit=35326
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.012..1.353 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.011..0.012 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.189..0.332 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.002..0.322 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.002..0.002 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.013..1.354 rows=8 loops=1)
+          Buffers: shared hit=167
+  ->  Nested Loop  (cost=0.57..3241.20 rows=68 width=4) (actual time=1.395..67.922 rows=11524 loops=1)
+        Buffers: shared hit=35326
+        ->  Index Only Scan using bx on transactions t  (cost=0.42..3204.11 rows=102 width=12) (actual time=1.385..33.603 rows=17224 loops=1)
+              Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: ((amount_minor < 0) AND (category_id = ANY ((InitPlan 2).col1)))
+              Rows Removed by Filter: 82776
+              Heap Fetches: 0
+              Buffers: shared hit=878
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.36 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.381 ms
+Execution Time: 68.916 ms
+
+===== Q2a [q1b] 100k =====
+Finalize Aggregate  (cost=4680.39..4680.40 rows=1 width=8) (actual time=24.540..29.132 rows=1 loops=1)
+  Buffers: shared hit=884
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.013..0.764 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.012..0.013 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.101..0.186 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.179 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.014..0.764 rows=8 loops=1)
+          Buffers: shared hit=167
+  InitPlan 3
+    ->  Seq Scan on accounts  (cost=0.00..7.50 rows=2 width=8) (actual time=0.003..0.018 rows=2 loops=1)
+          Filter: ((user_id = 'u000'::text) AND (currency = 'PLN'::text))
+          Rows Removed by Filter: 298
+          Buffers: shared hit=3
+  ->  Gather  (cost=3749.19..3749.40 rows=2 width=8) (actual time=24.381..29.120 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=884
+        ->  Partial Aggregate  (cost=2749.19..2749.20 rows=1 width=8) (actual time=10.176..10.176 rows=1 loops=3)
+              Buffers: shared hit=714
+              ->  Parallel Index Only Scan using bx on transactions t  (cost=0.42..2749.19 rows=1 width=4) (actual time=0.032..9.972 rows=3841 loops=3)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: ((amount_minor < 0) AND (category_id = ANY ((InitPlan 2).col1)) AND (account_id = ANY ((InitPlan 3).col1)))
+                    Rows Removed by Filter: 29492
+                    Heap Fetches: 0
+                    Buffers: shared hit=714
+Planning Time: 0.186 ms
+Execution Time: 29.174 ms
+
+===== Q3 [q1b] 100k =====
+Aggregate  (cost=2729.90..2729.91 rows=1 width=8) (actual time=51.068..51.071 rows=1 loops=1)
+  Buffers: shared hit=35162
+  ->  Nested Loop  (cost=5.10..2729.76 rows=56 width=4) (actual time=0.087..50.216 rows=11524 loops=1)
+        Buffers: shared hit=35162
+        ->  Hash Join  (cost=4.95..2715.65 rows=84 width=12) (actual time=0.074..20.860 rows=17224 loops=1)
+              Hash Cond: (t.category_id = cc.descendant_id)
+              Buffers: shared hit=714
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..2597.55 rows=43219 width=21) (actual time=0.044..12.619 rows=90091 loops=1)
+                    Index Cond: ((user_id = 'u000'::text) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 9909
+                    Heap Fetches: 0
+                    Buffers: shared hit=711
+              ->  Hash  (cost=4.42..4.42 rows=8 width=9) (actual time=0.022..0.023 rows=8 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=3
+                    ->  Index Only Scan using category_closure_pkey on category_closure cc  (cost=0.29..4.42 rows=8 width=9) (actual time=0.013..0.016 rows=8 loops=1)
+                          Index Cond: (ancestor_id = 'u000_c00'::text)
+                          Heap Fetches: 0
+                          Buffers: shared hit=3
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=17224)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=34448
+Planning:
+  Buffers: shared hit=12
+Planning Time: 1.256 ms
+Execution Time: 51.134 ms
+
+===== Q0 [q2idx] 100k =====
+Aggregate  (cost=986.89..986.90 rows=1 width=8) (actual time=7.951..7.955 rows=1 loops=1)
+  Buffers: shared hit=310
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.009..0.809 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.008..0.009 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.117..0.199 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.192 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Hash Join  (cost=9.92..63.43 rows=79 width=4) (actual time=0.892..7.392 rows=11524 loops=1)
+        Hash Cond: (t.account_id = a.id)
+        Buffers: shared hit=310
+        ->  Nested Loop  (cost=0.67..53.87 rows=118 width=12) (actual time=0.825..4.850 rows=17224 loops=1)
+              Buffers: shared hit=307
+              ->  HashAggregate  (cost=0.25..0.36 rows=11 width=32) (actual time=0.814..0.816 rows=8 loops=1)
+                    Group Key: sub.id
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.010..0.810 rows=8 loops=1)
+                          Buffers: shared hit=167
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..4.75 rows=11 width=21) (actual time=0.018..0.334 rows=2153 loops=8)
+                    Index Cond: ((user_id = 'u000'::text) AND (category_id = sub.id) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 248
+                    Heap Fetches: 0
+                    Buffers: shared hit=140
+        ->  Hash  (cost=6.75..6.75 rows=200 width=8) (actual time=0.064..0.064 rows=200 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3
+              ->  Seq Scan on accounts a  (cost=0.00..6.75 rows=200 width=8) (actual time=0.008..0.039 rows=200 loops=1)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 100
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.344 ms
+Execution Time: 7.994 ms
+
+===== Q0 [q2idx] 10k =====
+Aggregate  (cost=974.96..974.97 rows=1 width=8) (actual time=4.046..4.063 rows=1 loops=1)
+  Buffers: shared hit=3628
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.006..0.805 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.006..0.007 rows=1 loops=1)
+                Index Cond: (id = 'u001_c00'::text)
+                Filter: (user_id = 'u001'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.116..0.198 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub_1.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.192 rows=40 loops=4)
+                      Filter: (user_id = 'u001'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.001 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub sub_1  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  ->  Nested Loop  (cost=0.82..51.68 rows=8 width=4) (actual time=0.831..3.969 rows=1113 loops=1)
+        Buffers: shared hit=3628
+        ->  Nested Loop  (cost=0.67..49.44 rows=13 width=12) (actual time=0.826..1.322 rows=1712 loops=1)
+              Buffers: shared hit=204
+              ->  HashAggregate  (cost=0.25..0.36 rows=11 width=32) (actual time=0.809..0.812 rows=8 loops=1)
+                    Group Key: sub.id
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=167
+                    ->  CTE Scan on sub  (cost=0.00..0.22 rows=11 width=32) (actual time=0.007..0.805 rows=8 loops=1)
+                          Buffers: shared hit=167
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..4.45 rows=1 width=21) (actual time=0.014..0.048 rows=214 loops=8)
+                    Index Cond: ((user_id = 'u001'::text) AND (category_id = sub.id) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 25
+                    Heap Fetches: 0
+                    Buffers: shared hit=37
+        ->  Index Scan using accounts_pkey on accounts a  (cost=0.15..0.17 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1712)
+              Index Cond: (id = t.account_id)
+              Filter: (currency = 'PLN'::text)
+              Rows Removed by Filter: 0
+              Buffers: shared hit=3424
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.337 ms
+Execution Time: 4.107 ms
+
+===== Q2 [q2idx] 100k =====
+Aggregate  (cost=197.78..197.80 rows=1 width=8) (actual time=4.357..4.359 rows=1 loops=1)
+  Buffers: shared hit=143
+  ->  Hash Join  (cost=9.68..193.53 rows=1700 width=4) (actual time=0.081..3.933 rows=11524 loops=1)
+        Hash Cond: (t.account_id = a.id)
+        Buffers: shared hit=143
+        ->  Index Only Scan using bx on transactions t  (cost=0.42..177.50 rows=2550 width=12) (actual time=0.027..2.024 rows=17224 loops=1)
+              Index Cond: ((user_id = 'u000'::text) AND (category_id = ANY ('{u000_c00,u000_c05,u000_c10,u000_c15,u000_c20,u000_c25,u000_c30,u000_c35}'::text[])) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: (amount_minor < 0)
+              Rows Removed by Filter: 1983
+              Heap Fetches: 0
+              Buffers: shared hit=140
+        ->  Hash  (cost=6.75..6.75 rows=200 width=8) (actual time=0.052..0.052 rows=200 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3
+              ->  Seq Scan on accounts a  (cost=0.00..6.75 rows=200 width=8) (actual time=0.005..0.029 rows=200 loops=1)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 100
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.225 ms
+Execution Time: 4.391 ms
+
+===== Q2s [q2idx] 100k =====
+Aggregate  (cost=980.74..980.76 rows=1 width=8) (actual time=5.724..5.728 rows=1 loops=1)
+  Buffers: shared hit=310
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.006..0.662 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.005..0.006 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.084..0.163 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.001..0.157 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.002..0.002 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.007..0.662 rows=8 loops=1)
+          Buffers: shared hit=167
+  ->  Hash Join  (cost=9.68..57.08 rows=72 width=4) (actual time=0.734..5.237 rows=11524 loops=1)
+        Hash Cond: (t.account_id = a.id)
+        Buffers: shared hit=310
+        ->  Index Only Scan using bx on transactions t  (cost=0.42..47.55 rows=108 width=12) (actual time=0.683..3.045 rows=17224 loops=1)
+              Index Cond: ((user_id = 'u000'::text) AND (category_id = ANY ((InitPlan 2).col1)) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+              Filter: (amount_minor < 0)
+              Rows Removed by Filter: 1983
+              Heap Fetches: 0
+              Buffers: shared hit=307
+        ->  Hash  (cost=6.75..6.75 rows=200 width=8) (actual time=0.049..0.050 rows=200 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3
+              ->  Seq Scan on accounts a  (cost=0.00..6.75 rows=200 width=8) (actual time=0.002..0.030 rows=200 loops=1)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 100
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.266 ms
+Execution Time: 5.767 ms
+
+===== Q2a [q2idx] 100k =====
+Aggregate  (cost=980.04..980.05 rows=1 width=8) (actual time=5.613..5.619 rows=1 loops=1)
+  Buffers: shared hit=310
+  CTE sub
+    ->  Recursive Union  (cost=0.28..923.26 rows=11 width=9) (actual time=0.014..0.904 rows=8 loops=1)
+          Buffers: shared hit=167
+          ->  Index Scan using categories_pkey on categories  (cost=0.28..8.30 rows=1 width=9) (actual time=0.013..0.015 rows=1 loops=1)
+                Index Cond: (id = 'u000_c00'::text)
+                Filter: (user_id = 'u000'::text)
+                Buffers: shared hit=3
+          ->  Hash Join  (cost=0.33..91.48 rows=1 width=9) (actual time=0.125..0.220 rows=2 loops=4)
+                Hash Cond: (c.parent_id = sub.id)
+                Buffers: shared hit=164
+                ->  Seq Scan on categories c  (cost=0.00..91.00 rows=40 width=18) (actual time=0.002..0.212 rows=40 loops=4)
+                      Filter: (user_id = 'u000'::text)
+                      Rows Removed by Filter: 3960
+                      Buffers: shared hit=164
+                ->  Hash  (cost=0.20..0.20 rows=10 width=32) (actual time=0.001..0.002 rows=2 loops=4)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      ->  WorkTable Scan on sub  (cost=0.00..0.20 rows=10 width=32) (actual time=0.000..0.000 rows=2 loops=4)
+  InitPlan 2
+    ->  CTE Scan on sub sub_1  (cost=0.00..0.22 rows=11 width=32) (actual time=0.016..0.903 rows=8 loops=1)
+          Buffers: shared hit=167
+  InitPlan 3
+    ->  Seq Scan on accounts  (cost=0.00..7.50 rows=2 width=8) (actual time=0.004..0.021 rows=2 loops=1)
+          Filter: ((user_id = 'u000'::text) AND (currency = 'PLN'::text))
+          Rows Removed by Filter: 298
+          Buffers: shared hit=3
+  ->  Index Only Scan using bx on transactions t  (cost=0.42..49.05 rows=4 width=4) (actual time=0.984..5.018 rows=11524 loops=1)
+        Index Cond: ((user_id = 'u000'::text) AND (category_id = ANY ((InitPlan 2).col1)) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+        Filter: ((amount_minor < 0) AND (account_id = ANY ((InitPlan 3).col1)))
+        Rows Removed by Filter: 7683
+        Heap Fetches: 0
+        Buffers: shared hit=310
+Planning Time: 0.245 ms
+Execution Time: 5.661 ms
+
+===== Q3 [q2idx] 100k =====
+Aggregate  (cost=52.97..52.99 rows=1 width=8) (actual time=5.434..5.436 rows=1 loops=1)
+  Buffers: shared hit=146
+  ->  Hash Join  (cost=9.96..52.83 rows=59 width=4) (actual time=0.060..4.994 rows=11524 loops=1)
+        Hash Cond: (t.account_id = a.id)
+        Buffers: shared hit=146
+        ->  Nested Loop  (cost=0.71..43.35 rows=88 width=12) (actual time=0.021..3.087 rows=17224 loops=1)
+              Buffers: shared hit=143
+              ->  Index Only Scan using category_closure_pkey on category_closure cc  (cost=0.29..4.42 rows=8 width=9) (actual time=0.004..0.010 rows=8 loops=1)
+                    Index Cond: (ancestor_id = 'u000_c00'::text)
+                    Heap Fetches: 0
+                    Buffers: shared hit=3
+              ->  Index Only Scan using bx on transactions t  (cost=0.42..4.75 rows=11 width=21) (actual time=0.013..0.262 rows=2153 loops=8)
+                    Index Cond: ((user_id = 'u000'::text) AND (category_id = cc.descendant_id) AND (date >= '2026-03-01'::date) AND (date < '2026-04-01'::date))
+                    Filter: (amount_minor < 0)
+                    Rows Removed by Filter: 248
+                    Heap Fetches: 0
+                    Buffers: shared hit=140
+        ->  Hash  (cost=6.75..6.75 rows=200 width=8) (actual time=0.037..0.038 rows=200 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3
+              ->  Seq Scan on accounts a  (cost=0.00..6.75 rows=200 width=8) (actual time=0.003..0.020 rows=200 loops=1)
+                    Filter: (currency = 'PLN'::text)
+                    Rows Removed by Filter: 100
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.356 ms
+Execution Time: 5.463 ms

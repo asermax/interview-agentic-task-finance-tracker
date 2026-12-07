@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "v4-chancy-worker"
+version = "0.0.0"
+description = "spike"
+authors = ["spike"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.13,<3.14"
+chancy = { version = "==0.26.*", extras = ["cron"] }
+psycopg = { extras = ["binary"], version = "^3.3.9" }
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

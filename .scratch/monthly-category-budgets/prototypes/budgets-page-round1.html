@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budgets page · prototype</title>
+    <style>
+      :root {
+        --ink: #1f2328;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f7f7f5;
+        --card: #fff;
+        --primary: #2563eb;
+        --red: #dc2626;
+        --redbg: #fef2f2;
+        --amber: #d97706;
+        --amberbg: #fffbeb;
+        --green: #059669;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        color: var(--ink);
+        background: #eceae6;
+      }
+      .intro {
+        max-width: 1180px;
+        margin: 16px auto;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px dashed #bbb;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .alt {
+        max-width: 1180px;
+        margin: 24px auto;
+        background: #fff;
+        border: 1px solid #d6d3cf;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .alt > h2 {
+        margin: 0;
+        padding: 10px 16px;
+        font-size: 15px;
+        background: #faf9f7;
+        border-bottom: 1px solid #e7e5e1;
+      }
+      .alt > .trade {
+        padding: 6px 16px;
+        font-size: 12.5px;
+        color: #555;
+        border-bottom: 1px solid #eee;
+      }
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 16px;
+        border-bottom: 1px solid #eee;
+        background: #fcfcfb;
+      }
+      .strip button {
+        font: 12px system-ui;
+        padding: 3px 9px;
+        border: 1px solid #ccc;
+        border-radius: 999px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .strip button.on {
+        background: #1f2328;
+        color: #fff;
+        border-color: #1f2328;
+      }
+      .app {
+        display: flex;
+        min-height: 520px;
+        background: var(--bg);
+      }
+      .side {
+        width: 190px;
+        border-right: 1px solid var(--line);
+        background: #fbfbfa;
+        padding: 12px 8px;
+        font-size: 13px;
+      }
+      .side .brand {
+        font-weight: 700;
+        padding: 4px 8px 12px;
+      }
+      .side a {
+        display: block;
+        padding: 6px 10px;
+        border-radius: 6px;
+        color: #444;
+        text-decoration: none;
+      }
+      .side a.on {
+        background: #e8eefc;
+        color: var(--primary);
+        font-weight: 600;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+      header.ph {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      header.ph h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      header.ph p {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .btn {
+        font: 13px system-ui;
+        padding: 7px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--primary);
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+      }
+      .btn.o {
+        background: #fff;
+        color: #333;
+        border-color: #ccc;
+      }
+      .btn.d {
+        background: var(--red);
+        border-color: var(--red);
+      }
+      .btn.sm {
+        padding: 3px 8px;
+        font-size: 12px;
+        background: #fff;
+        color: #333;
+        border-color: #ddd;
+      }
+      .btn.sm.del:hover {
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .body {
+        padding: 24px;
+      }
+      .banner {
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--redbg);
+        color: var(--red);
+        font-size: 13px;
+      }
+      .shell {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .thead,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+      }
+      .thead {
+        background: #f4f4f2;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .row {
+        border-top: 1px solid #f0efed;
+      }
+      .row:hover {
+        background: #fafaf8;
+      }
+      .c-cat {
+        flex: 1.4;
+        min-width: 0;
+      }
+      .c-cur {
+        width: 50px;
+      }
+      .c-num {
+        width: 110px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .c-bar {
+        flex: 1.2;
+      }
+      .c-act {
+        width: 110px;
+        text-align: right;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: 12.5px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .sub {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .bar {
+        height: 8px;
+        background: #eee;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar > i {
+        display: block;
+        height: 100%;
+        background: var(--primary);
+      }
+      .bar.over > i {
+        background: var(--red);
+      }
+      .bar.near > i {
+        background: var(--amber);
+      }
+      .over-t {
+        color: var(--red);
+        font-weight: 600;
+      }
+      .pill {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .pill.r {
+        background: var(--redbg);
+        color: var(--red);
+      }
+      .pill.a {
+        background: var(--amberbg);
+        color: var(--amber);
+      }
+      .pill.g {
+        background: #ecfdf5;
+        color: var(--green);
+      }
+      .empty {
+        text-align: center;
+        padding: 56px 16px;
+        color: var(--muted);
+      }
+      .empty .ic {
+        font-size: 40px;
+        opacity: 0.35;
+      }
+      .empty h3 {
+        color: var(--ink);
+        font-size: 15px;
+        margin: 8px 0 4px;
+      }
+      .load {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 56px;
+        color: var(--muted);
+      }
+      .spin {
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--primary);
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: s 1s linear infinite;
+      }
+      @keyframes s {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .card.over {
+        border-color: #f5b5b5;
+        background: #fffafa;
+      }
+      .card .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .card .big {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 10px 0 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .card .of {
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .card .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+      }
+      .grp {
+        margin-bottom: 18px;
+      }
+      .grp h4 {
+        margin: 0 0 8px;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+      .tree .row.child {
+        padding-left: 38px;
+        color: #555;
+        font-size: 13px;
+        background: #fcfcfb;
+      }
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 10px;
+        width: 420px;
+        padding: 18px;
+      }
+      .modal h3 {
+        margin: 0 0 12px;
+      }
+      .modal label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        margin: 10px 0 4px;
+      }
+      .modal input,
+      .modal select {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font: 13px system-ui;
+      }
+      .modal .ft {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .modal .hint {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .allstates {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 10px;
+      }
+      .allstates .lbl {
+        font: 600 12px system-ui;
+        padding: 4px 8px;
+        background: #f1f1ef;
+        border-radius: 4px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="intro">
+      <b>Budgets page · first round.</b> Three alternatives for how each budget shows its limit,
+      spent this month, what's left and the over-budget state. Same data in all three; the month is
+      December 2026 (UTC, decision 15). Use each strip to switch state; "Add budget", "Edit" and
+      "Delete" open the dialogs. Sidebar placement (after Categories) and the Free-limit message
+      follow the Accounts page as it exists today.
+    </div>
+    <div id="alts"></div>
+    <div class="modal-bg" id="mbg"><div class="modal" id="modal"></div></div>
+    <script>
+      const CATS = [
+        { id: "home", name: "Home", color: "#8b5cf6", children: ["Utilities", "Repairs"] },
+        { id: "groc", name: "Groceries", color: "#10b981" },
+        { id: "tran", name: "Transport", color: "#f59e0b" },
+        { id: "eat", name: "Eating out", color: "#ef4444" },
+        { id: "util", name: "Utilities", color: "#a78bfa", parent: "home" },
+        { id: "rep", name: "Repairs", color: "#c4b5fd", parent: "home" },
+      ];
+      const ALL = [
+        { cat: "groc", cur: "PLN", limit: 120000, spent: 84530 },
+        { cat: "tran", cur: "PLN", limit: 30000, spent: 31240 },
+        { cat: "home", cur: "PLN", limit: 200000, spent: 164000 },
+        { cat: "eat", cur: "EUR", limit: 15000, spent: 9700 },
+      ];
+      const fmt = (m) =>
+        (m / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cat = (id) => CATS.find((c) => c.id === id);
+      const STATES = {
+        "Pro, mixed": { list: ALL, plan: "pro" },
+        "Free, at limit (3 of 3)": { list: ALL.slice(0, 3), plan: "free" },
+        "Free, tried to add a 4th": {
+          list: ALL.slice(0, 3),
+          plan: "free",
+          banner: "The free plan is limited to 3 budgets. Upgrade to Pro for unlimited budgets.",
+        },
+        Empty: { list: [], plan: "free" },
+        Loading: { loading: true },
+        "Error loading": { error: "Could not load budgets. Try again." },
+      };
+      const SIDE = [
+        "Dashboard",
+        "Accounts",
+        "Categories",
+        "Budgets",
+        "Transactions",
+        "Import",
+        "Categorization",
+        "Scan Receipt",
+        "Settings",
+        "Billing",
+      ];
+      function side() {
+        return (
+          '<nav class="side"><div class="brand">Finance Tracker</div>' +
+          SIDE.map((s) => '<a class="' + (s === "Budgets" ? "on" : "") + '">' + s + "</a>").join(
+            "",
+          ) +
+          "</nav>"
+        );
+      }
+      function header() {
+        return '<header class="ph"><div><h1>Budgets</h1><p>Monthly spending limits per category · December 2026</p></div><button class="btn" onclick="openAdd()">+ Add budget</button></header>';
+      }
+      function badge(b) {
+        const c = cat(b.cat);
+        return (
+          '<span class="badge"><span class="dot" style="background:' +
+          c.color +
+          '"></span>' +
+          c.name +
+          "</span>" +
+          (c.children ? '<span class="sub">includes ' + c.children.join(", ") + "</span>" : "")
+        );
+      }
+      function pct(b) {
+        return Math.min(100, Math.round((b.spent / b.limit) * 100));
+      }
+      function left(b) {
+        const d = b.limit - b.spent;
+        return d >= 0
+          ? fmt(d) + " " + b.cur
+          : '<span class="over-t">Over by ' + fmt(-d) + " " + b.cur + "</span>";
+      }
+      function acts(i) {
+        return (
+          '<button class="btn sm" onclick="openEdit(' +
+          i +
+          ')">Edit</button> <button class="btn sm del" onclick="openDel(' +
+          i +
+          ')">Delete</button>'
+        );
+      }
+      function wrap(s, inner) {
+        if (s.loading) return '<div class="load"><div class="spin"></div>Loading...</div>';
+        if (s.error) return '<div class="banner">' + s.error + "</div>";
+        if (!s.list.length)
+          return '<div class="shell"><div class="empty"><div class="ic">◎</div><h3>No budgets yet</h3><div>Add a monthly limit for a category to see how much you have left.</div></div></div>';
+        return (s.banner ? '<div class="banner">' + s.banner + "</div>" : "") + inner(s.list);
+      }
+      const ALTS = {
+        A: {
+          title: "A · Table rows (like Accounts and Categories)",
+          trade:
+            'Densest; every value in its own column so budgets compare at a glance. The bar adds the share used; over budget turns the bar red and the "left" cell into "Over by".',
+          render: (s) =>
+            wrap(
+              s,
+              (l) =>
+                '<div class="shell"><div class="thead"><div class="c-cat">Category</div><div class="c-cur">Cur.</div><div class="c-num">Limit</div><div class="c-num">Spent</div><div class="c-num">Left</div><div class="c-bar">Used</div><div class="c-act"></div></div>' +
+                l
+                  .map(
+                    (b, i) =>
+                      '<div class="row"><div class="c-cat">' +
+                      badge(b) +
+                      '</div><div class="c-cur">' +
+                      b.cur +
+                      '</div><div class="c-num">' +
+                      fmt(b.limit) +
+                      '</div><div class="c-num">' +
+                      fmt(b.spent) +
+                      '</div><div class="c-num">' +
+                      left(b) +
+                      '</div><div class="c-bar"><div class="bar ' +
+                      (b.spent > b.limit ? "over" : "") +
+                      '"><i style="width:' +
+                      pct(b) +
+                      '%"></i></div></div><div class="c-act">' +
+                      acts(i) +
+                      "</div></div>",
+                  )
+                  .join("") +
+                "</div>",
+            ),
+        },
+        B: {
+          title: "B · Cards",
+          trade:
+            'Spent is the headline number and the over-budget card is tinted red, so the state reads from across the page; fewer budgets fit per screen. Adds an amber "near limit" state at 80% or more, which is a new rule if picked.',
+          render: (s) =>
+            wrap(
+              s,
+              (l) =>
+                '<div class="grid">' +
+                l
+                  .map((b, i) => {
+                    const o = b.spent > b.limit,
+                      n = !o && b.spent / b.limit >= 0.8;
+                    return (
+                      '<div class="card ' +
+                      (o ? "over" : "") +
+                      '"><div class="top"><div>' +
+                      badge(b) +
+                      '</div><span class="pill ' +
+                      (o ? "r" : n ? "a" : "g") +
+                      '">' +
+                      (o ? "Over budget" : n ? "Near limit" : "On track") +
+                      '</span></div><div class="big">' +
+                      fmt(b.spent) +
+                      " " +
+                      b.cur +
+                      '</div><div class="of">of ' +
+                      fmt(b.limit) +
+                      " " +
+                      b.cur +
+                      ' this month</div><div class="bar ' +
+                      (o ? "over" : n ? "near" : "") +
+                      '" style="margin-top:8px"><i style="width:' +
+                      pct(b) +
+                      '%"></i></div><div class="foot"><span>' +
+                      left(b) +
+                      (b.spent <= b.limit ? " left" : "") +
+                      "</span><span>" +
+                      acts(i) +
+                      "</span></div></div>"
+                    );
+                  })
+                  .join("") +
+                "</div>",
+            ),
+        },
+        C: {
+          title: "C · Grouped by currency, with subcategory breakdown",
+          trade:
+            "Separates currencies (decision 4) so no total mixes PLN and EUR, and shows how a parent budget splits across its subcategories (decision 3); needs a per-subcategory spent figure from the service, and takes more vertical space.",
+          render: (s) =>
+            wrap(s, (l) => {
+              const g = {};
+              l.forEach((b, i) => (g[b.cur] = g[b.cur] || []).push([b, i]));
+              return Object.entries(g)
+                .map(
+                  ([cur, rs]) =>
+                    '<div class="grp"><h4>' +
+                    cur +
+                    '</h4><div class="shell tree"><div class="thead"><div class="c-cat">Category</div><div class="c-num">Spent</div><div class="c-num">Limit</div><div class="c-num">Left</div><div class="c-bar">Used</div><div class="c-act"></div></div>' +
+                    rs
+                      .map(([b, i]) => {
+                        const c = cat(b.cat);
+                        let h =
+                          '<div class="row"><div class="c-cat"><span class="badge"><span class="dot" style="background:' +
+                          c.color +
+                          '"></span>' +
+                          c.name +
+                          '</span></div><div class="c-num">' +
+                          fmt(b.spent) +
+                          '</div><div class="c-num">' +
+                          fmt(b.limit) +
+                          '</div><div class="c-num">' +
+                          left(b) +
+                          '</div><div class="c-bar"><div class="bar ' +
+                          (b.spent > b.limit ? "over" : "") +
+                          '"><i style="width:' +
+                          pct(b) +
+                          '%"></i></div></div><div class="c-act">' +
+                          acts(i) +
+                          "</div></div>";
+                        if (c.children) {
+                          h +=
+                            '<div class="row child"><div class="c-cat">↳ Home (direct)</div><div class="c-num">410.00</div><div class="c-num"></div><div class="c-num"></div><div class="c-bar"></div><div class="c-act"></div></div><div class="row child"><div class="c-cat">↳ Utilities</div><div class="c-num">980.00</div><div class="c-num"></div><div class="c-num"></div><div class="c-bar"></div><div class="c-act"></div></div><div class="row child"><div class="c-cat">↳ Repairs</div><div class="c-num">250.00</div><div class="c-num"></div><div class="c-num"></div><div class="c-bar"></div><div class="c-act"></div></div>';
+                        }
+                        return h;
+                      })
+                      .join("") +
+                    "</div></div>",
+                )
+                .join("");
+            }),
+        },
+      };
+      const cur = { A: "Pro, mixed", B: "Pro, mixed", C: "Pro, mixed" },
+        all = { A: false, B: false, C: false };
+      function draw(k) {
+        const a = ALTS[k],
+          el = document.getElementById("alt-" + k);
+        const strip =
+          '<div class="strip">' +
+          Object.keys(STATES)
+            .map(
+              (s) =>
+                '<button class="' +
+                (!all[k] && cur[k] === s ? "on" : "") +
+                '" onclick="setS(\'' +
+                k +
+                "','" +
+                s +
+                "')\">" +
+                s +
+                "</button>",
+            )
+            .join("") +
+          '<button class="' +
+          (all[k] ? "on" : "") +
+          '" onclick="toggleAll(\'' +
+          k +
+          "')\">Show all states</button></div>";
+        const screen = (st) =>
+          '<div class="app">' +
+          side() +
+          '<div class="main">' +
+          header() +
+          '<div class="body">' +
+          a.render(STATES[st]) +
+          "</div></div></div>";
+        el.innerHTML =
+          "<h2>" +
+          a.title +
+          '</h2><div class="trade">' +
+          a.trade +
+          "</div>" +
+          strip +
+          (all[k]
+            ? '<div class="allstates">' +
+              Object.keys(STATES)
+                .map((s) => '<div><span class="lbl">' + s + "</span>" + screen(s) + "</div>")
+                .join("") +
+              "</div>"
+            : screen(cur[k]));
+      }
+      function setS(k, s) {
+        cur[k] = s;
+        all[k] = false;
+        draw(k);
+      }
+      function toggleAll(k) {
+        all[k] = !all[k];
+        draw(k);
+      }
+      const mbg = document.getElementById("mbg"),
+        modal = document.getElementById("modal");
+      function close_() {
+        mbg.style.display = "none";
+      }
+      mbg.onclick = (e) => {
+        if (e.target === mbg) close_();
+      };
+      function catOpts(sel) {
+        return (
+          '<option value="">Select a category</option>' +
+          CATS.filter((c) => !c.parent)
+            .map(
+              (c) =>
+                "<option " +
+                (sel === c.id ? "selected" : "") +
+                ">" +
+                c.name +
+                "</option>" +
+                CATS.filter((x) => x.parent === c.id)
+                  .map((x) => "<option>— " + x.name + "</option>")
+                  .join(""),
+            )
+            .join("")
+        );
+      }
+      function openAdd() {
+        modal.innerHTML =
+          "<h3>Add budget</h3><label>Category</label><select>" +
+          catOpts() +
+          '</select><div class="hint">A budget on a parent category includes its subcategories.</div><label>Currency</label><input value="PLN" maxlength="3" style="text-transform:uppercase"><div class="hint">Counts transactions from accounts in this currency.</div><label>Monthly limit</label><input type="number" step="0.01" placeholder="0.00"><div class="ft"><button class="btn o" onclick="close_()">Cancel</button><button class="btn" onclick="close_()">Add budget</button></div>';
+        mbg.style.display = "flex";
+      }
+      function openEdit(i) {
+        const b = ALL[i],
+          c = cat(b.cat);
+        modal.innerHTML =
+          "<h3>Edit budget</h3><label>Category</label><select disabled>" +
+          catOpts(c.id) +
+          '</select><label>Currency</label><input value="' +
+          b.cur +
+          '" disabled><label>Monthly limit</label><input type="number" step="0.01" value="' +
+          (b.limit / 100).toFixed(2) +
+          '"><div class="ft"><button class="btn o" onclick="close_()">Cancel</button><button class="btn" onclick="close_()">Save changes</button></div>';
+        mbg.style.display = "flex";
+      }
+      function openDel(i) {
+        const b = ALL[i],
+          c = cat(b.cat);
+        modal.innerHTML =
+          "<h3>Delete budget?</h3><p>The " +
+          c.name +
+          " (" +
+          b.cur +
+          ') budget and its progress for this month will be removed. Your transactions are not affected.</p><div class="ft"><button class="btn o" onclick="close_()">Cancel</button><button class="btn d" onclick="close_()">Delete</button></div>';
+        modal.style.width = "380px";
+        mbg.style.display = "flex";
+      }
+      document.getElementById("alts").innerHTML = Object.keys(ALTS)
+        .map((k) => '<section class="alt" id="alt-' + k + '"></section>')
+        .join("");
+      Object.keys(ALTS).forEach(draw);
+    </script>
+  </body>
+</html>

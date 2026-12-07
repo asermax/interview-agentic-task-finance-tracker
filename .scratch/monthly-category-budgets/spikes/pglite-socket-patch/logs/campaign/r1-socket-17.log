@@ -1,0 +1,13 @@
+[node 15:18:33.441] python worker pid 52613
+[py   12:18:33.571] worker starting, poll_interval=0.25
+[node 15:18:33.676] PASS M1 sdk commit {"tx1":1}
+[node 15:18:33.680] PASS M1 sdk rollback {"rbId":2}
+[node 15:18:33.686] PASS M1 drizzle commit {"tx2":3}
+[node 15:18:33.691] PASS M1 drizzle rollback {"rbId":4}
+[py   12:18:34.286] spawned email 01a24bef-762c-7000-b815-d811b6f085e2 again -> 01a24bef-762c-7000-b815-d811b6f085e2
+[py   12:18:34.972] spawned email 01a24bef-78d9-7fff-a765-499dbba9a3a6 again -> 01a24bef-78d9-7fff-a765-499dbba9a3a6
+[py   12:18:34.982] spawned email 01a24bef-78e4-7fff-a3e7-6e7bd2f97ab9 again -> 01a24bef-78e4-7fff-a3e7-6e7bd2f97ab9
+[node 15:18:36.921] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bef-762c-7000-b815-d811b6f085e2"}
+[node 15:18:36.921] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:18:37.074] worker stopped
+RESULT_JSON {"seed":17,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":112,"pyPickupP95":239,"pyPickupMax":255,"n":57,"nodeEmailP50":232,"nodeEmailMax":243},"pyReadyMs":218,"burstMs":1422,"deliberateRollbacks":6,"drainMs":303,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4865},"unhandled":[],"failedChecks":[],"durationMs":5027}

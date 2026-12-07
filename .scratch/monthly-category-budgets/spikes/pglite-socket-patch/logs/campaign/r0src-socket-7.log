@@ -1,0 +1,16 @@
+[node 15:06:16.127] python worker pid 43375
+[py   12:06:16.219] worker starting, poll_interval=0.25
+[node 15:06:16.252] PASS M1 sdk commit {"tx1":1}
+[node 15:06:16.257] PASS M1 sdk rollback {"rbId":2}
+[node 15:06:16.263] PASS M1 drizzle commit {"tx2":3}
+[node 15:06:16.268] PASS M1 drizzle rollback {"rbId":4}
+[py   12:06:16.526] spawned email 01a24be4-344c-7000-ab94-93bf5ee1de7c again -> 01a24be4-344c-7000-ab94-93bf5ee1de7c
+[py   12:06:17.156] spawned email 01a24be4-36c3-7000-9252-2c78496d1187 again -> 01a24be4-36c3-7000-9252-2c78496d1187
+[py   12:06:17.196] spawned email 01a24be4-36e9-7fff-8910-50bcf0f77c1a again -> 01a24be4-36e9-7fff-8910-50bcf0f77c1a
+[py   12:06:17.486] spawned email 01a24be4-380c-7000-9a10-3dd8c3a08a3e again -> 01a24be4-380c-7000-9a10-3dd8c3a08a3e
+[py   12:06:17.556] spawned email 01a24be4-3853-7000-b293-bd87cd20b8d4 again -> 01a24be4-3853-7000-b293-bd87cd20b8d4
+[py   12:06:18.157] spawned email 01a24be4-3aa9-7fff-bd92-e08bbff1d224 again -> 01a24be4-3aa9-7fff-bd92-e08bbff1d224
+[node 15:06:20.078] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be4-344c-7000-ab94-93bf5ee1de7c"}
+[node 15:06:20.078] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:06:20.201] worker stopped
+RESULT_JSON {"seed":7,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[{"id":"b6","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":6,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":5,"emailTasks":6,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":6}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $2","n":1},{"q":"budget","m":"portal \"\" does not exist","n":3},{"q":"budget","m":"unnamed prepared statement does not exist","n":2}],"transactionsCommitted":57,"problems":["email-count-wrong"]},"latency":{"pyPickupP50":131,"pyPickupP95":257,"pyPickupMax":258,"n":56,"nodeEmailP50":169,"nodeEmailMax":253},"pyReadyMs":111,"burstMs":1701,"deliberateRollbacks":6,"drainMs":605,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5308},"unhandled":[],"failedChecks":[],"durationMs":5439}

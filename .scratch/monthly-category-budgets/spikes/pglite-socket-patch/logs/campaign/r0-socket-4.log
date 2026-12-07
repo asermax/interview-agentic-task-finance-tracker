@@ -1,0 +1,16 @@
+[node 15:03:23.624] python worker pid 41060
+[py   12:03:23.714] worker starting, poll_interval=0.25
+[node 15:03:23.749] PASS M1 sdk commit {"tx1":1}
+[node 15:03:23.753] PASS M1 sdk rollback {"rbId":2}
+[node 15:03:23.759] PASS M1 drizzle commit {"tx2":3}
+[node 15:03:23.763] PASS M1 drizzle rollback {"rbId":4}
+[node 15:03:24.001] node worker error unnamed prepared statement does not exist
+[py   12:03:24.706] spawned email 01a24be1-9520-7fff-8da5-839d363d69bd again -> 01a24be1-9520-7fff-8da5-839d363d69bd
+[py   12:03:25.046] spawned email 01a24be1-9674-7000-bbee-cacadc91c662 again -> 01a24be1-9674-7000-bbee-cacadc91c662
+[node 15:03:25.286] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:03:25.310] spawned email 01a24be1-977c-7fff-a007-ea0eb6cf00ef again -> 01a24be1-977c-7fff-a007-ea0eb6cf00ef
+[py   12:03:25.325] spawned email 01a24be1-978b-7000-b6b4-607e802877af again -> 01a24be1-978b-7000-b6b4-607e802877af
+[py   12:03:25.369] spawned email 01a24be1-97b8-7000-9c24-484a455c3143 again -> 01a24be1-97b8-7000-9c24-484a455c3143
+[node 15:04:25.371] RUN_ERROR during burst Query read timeout
+[py   12:04:25.403] worker stopped
+RESULT_JSON {"seed":4,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":["unnamed prepared statement does not exist","bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[{"id":"b5","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":7,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4},{"q":"node","state":"running","n":1}],"stuckTasks":1,"runsNotFinal":1,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":4},{"q":"budget","m":"unnamed prepared statement does not exist","n":3}],"transactionsCommitted":57,"problems":["email-count-wrong","stuck-tasks","runs-not-final"]},"latency":{"pyPickupP50":133,"pyPickupP95":255,"pyPickupMax":263,"n":57,"nodeEmailP50":226,"nodeEmailMax":239},"pyReadyMs":111,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":62987},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":83000}

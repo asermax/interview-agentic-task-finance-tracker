@@ -1,0 +1,14 @@
+[node 15:29:32.406] python worker pid 60562
+[py   12:29:32.500] worker starting, poll_interval=0.25
+[node 15:29:32.531] PASS M1 sdk commit {"tx1":1}
+[node 15:29:32.536] PASS M1 sdk rollback {"rbId":2}
+[node 15:29:32.540] PASS M1 drizzle commit {"tx2":3}
+[node 15:29:32.544] PASS M1 drizzle rollback {"rbId":4}
+[py   12:29:33.450] spawned email 01a24bf9-8508-7000-a1bf-c3de1395b162 again -> 01a24bf9-8508-7000-a1bf-c3de1395b162
+[py   12:29:33.473] spawned email 01a24bf9-851e-7000-be67-9522e4a6eefc again -> 01a24bf9-851e-7000-be67-9522e4a6eefc
+[py   12:29:33.800] spawned email 01a24bf9-8667-7000-a949-e543085fbb51 again -> 01a24bf9-8667-7000-a949-e543085fbb51
+[py   12:29:34.219] spawned email 01a24bf9-8808-7fff-b029-b1db2b5b8331 again -> 01a24bf9-8808-7fff-b029-b1db2b5b8331
+[node 15:29:36.006] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf9-8508-7000-a1bf-c3de1395b162"}
+[node 15:29:36.006] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:29:36.274] worker stopped
+RESULT_JSON {"seed":28,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 2 parameters, but prepared statement \"\" requires 6","n":1},{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":120,"pyPickupP95":251,"pyPickupMax":269,"n":56,"nodeEmailP50":96,"nodeEmailMax":113},"pyReadyMs":111,"burstMs":1649,"deliberateRollbacks":6,"drainMs":307,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5293},"unhandled":[],"failedChecks":[],"durationMs":5366}

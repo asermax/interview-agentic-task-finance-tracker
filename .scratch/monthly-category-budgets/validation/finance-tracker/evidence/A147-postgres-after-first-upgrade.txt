@@ -1,0 +1,58 @@
+Postgres 17 (docker ft-a147-pg, 127.0.0.1:55433) migrated to 0003 from worktree b75d900 (361f828^) with drizzle-kit migrate; seeded user u-a147, account, Food > Groceries, 2 transactions.
+Then: DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres pnpm dev, GET /health/ready 200.
+
+ id |     hash     
+----+--------------
+  1 | 0edb51383ee0
+  2 | a8181bd0c79c
+  3 | a3bea086177c
+  4 | 0853c10bf487
+  5 | ff091705185a
+  6 | b585b45382cb
+(6 rows)
+
+              indexname              |                                                                      indexdef                                                                       
+-------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ budgets_pkey                        | CREATE UNIQUE INDEX budgets_pkey ON public.budgets USING btree (id)
+ budgets_user_category_currency_idx  | CREATE UNIQUE INDEX budgets_user_category_currency_idx ON public.budgets USING btree (user_id, category_id, currency)
+ transactions_account_idx            | CREATE INDEX transactions_account_idx ON public.transactions USING btree (account_id)
+ transactions_pkey                   | CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)
+ transactions_user_category_date_idx | CREATE INDEX transactions_user_category_date_idx ON public.transactions USING btree (user_id, category_id, date) INCLUDE (account_id, amount_minor)
+ transactions_user_date_idx          | CREATE INDEX transactions_user_date_idx ON public.transactions USING btree (user_id, date)
+(6 rows)
+
+  queue_name   | cleanup_ttl 
+---------------+-------------
+ budget-emails | 30 days
+ budget-events | 30 days
+(2 rows)
+
+ users 
+-------
+     1
+(1 row)
+
+    id     |    date    | amount_minor |  category_id  
+-----------+------------+--------------+---------------
+ tx-a147-1 | 2026-12-02 |        -1234 | cat-a147-groc
+ tx-a147-2 | 2026-11-20 |         -500 | cat-a147-food
+(2 rows)
+
+ budgets 
+---------
+       0
+(1 row)
+
+Second start (app restarted on the same DATABASE_URL): /health/ready {"ready":true,"checks":{"database":"ok","migrations":"ok","ai":"ok"}} 200
+ applied | max 
+---------+-----
+       6 |   6
+(1 row)
+
+  queue_name   | cleanup_ttl 
+---------------+-------------
+ budget-emails | 30 days
+ budget-events | 30 days
+(2 rows)
+app log lines:
+{"level":30,"time":1796602981713,"msg":"running migrations"}

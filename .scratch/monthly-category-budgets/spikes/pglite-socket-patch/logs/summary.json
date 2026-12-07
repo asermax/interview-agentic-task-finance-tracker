@@ -1,0 +1,415 @@
+{
+  "r0/inproc": {
+    "runs": 28,
+    "failed": 11,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 18,
+    "recoveredOnly": 7,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {
+      "spent-mismatch": 10,
+      "tx-not-applied": 4,
+      "email-count-wrong": 3,
+      "email-task-count-wrong": 3,
+      "flaky-retry-wrong": 1
+    },
+    "errorsRuns": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 12,
+      "absurd failed run, queue budget: got no result from the query": 12,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 10,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 1,
+      "absurd failed run, queue budget: the last operation didn't produce records (command status: INSERT 0 1)": 1,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "errorsTotal": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 15,
+      "absurd failed run, queue budget: got no result from the query": 16,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 13,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 1,
+      "absurd failed run, queue budget: the last operation didn't produce records (command status: INSERT 0 1)": 1,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "pyPickup": {
+      "medP50": 133,
+      "medP95": 252,
+      "max": 275
+    },
+    "nodeEmailP50": 133,
+    "runMsMed": 5223,
+    "runMsMax": 5884
+  },
+  "r0/socket": {
+    "runs": 28,
+    "failed": 19,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 28,
+    "recoveredOnly": 9,
+    "slowRuns30s": 20,
+    "stalls": {
+      "python-worker-exited": 1
+    },
+    "integrity": {
+      "monthly-runs-not-1": 1,
+      "flaky-retry-wrong": 5,
+      "email-count-wrong": 9,
+      "spent-mismatch": 5,
+      "tx-not-applied": 5,
+      "stuck-tasks": 7,
+      "runs-not-final": 7
+    },
+    "errorsRuns": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 12,
+      "absurd failed run, queue budget: got no result from the query": 10,
+      "absurd failed run, queue budget: portal \"\" does not exist": 19,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 24,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 11,
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 11,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 3,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 5,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 6,
+      "node main flow: monthly trigger: Failed to spawn task": 2,
+      "node main flow: Query read timeout": 6,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 2,
+      "node absurd worker: unnamed prepared statement does not exist": 3,
+      "node absurd worker: Run \"01a24bf1-6b4c-7001-861d-90d48280a693\" not found in queue \"node\"": 1,
+      "node absurd worker: Run \"01a24bf1-6b61-7000-95e9-3dcdaf16c790\" not found in queue \"node\"": 1,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 4,
+      "node absurd worker: portal \"\" does not exist": 2,
+      "absurd failed run, queue node: portal \"\" cannot be run": 2
+    },
+    "errorsTotal": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 17,
+      "absurd failed run, queue budget: got no result from the query": 13,
+      "absurd failed run, queue budget: portal \"\" does not exist": 35,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 48,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 13,
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 11,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 4,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 6,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 7,
+      "node main flow: monthly trigger: Failed to spawn task": 2,
+      "node main flow: Query read timeout": 6,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 3,
+      "node absurd worker: unnamed prepared statement does not exist": 4,
+      "node absurd worker: Run \"01a24bf1-6b4c-7001-861d-90d48280a693\" not found in queue \"node\"": 1,
+      "node absurd worker: Run \"01a24bf1-6b61-7000-95e9-3dcdaf16c790\" not found in queue \"node\"": 1,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 4,
+      "node absurd worker: portal \"\" does not exist": 2,
+      "absurd failed run, queue node: portal \"\" cannot be run": 2
+    },
+    "pyPickup": {
+      "medP50": 132,
+      "medP95": 253,
+      "max": 334
+    },
+    "nodeEmailP50": 150,
+    "runMsMed": 64793,
+    "runMsMax": 83062
+  },
+  "r0src/inproc": {
+    "runs": 29,
+    "failed": 14,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 23,
+    "recoveredOnly": 9,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {
+      "spent-mismatch": 12,
+      "tx-not-applied": 6,
+      "flaky-retry-wrong": 1,
+      "monthly-runs-not-1": 1,
+      "email-count-wrong": 1,
+      "email-task-count-wrong": 1
+    },
+    "errorsRuns": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 9,
+      "absurd failed run, queue budget: got no result from the query": 12,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 20,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 2
+    },
+    "errorsTotal": {
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 16,
+      "absurd failed run, queue budget: got no result from the query": 19,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 23,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 2
+    },
+    "pyPickup": {
+      "medP50": 136,
+      "medP95": 252,
+      "max": 276
+    },
+    "nodeEmailP50": 150,
+    "runMsMed": 5394,
+    "runMsMax": 5934
+  },
+  "r0src/socket": {
+    "runs": 27,
+    "failed": 19,
+    "failedWithoutRaisedError": 1,
+    "raisedAny": 26,
+    "recoveredOnly": 8,
+    "slowRuns30s": 18,
+    "stalls": {
+      "python-worker-exited": 4
+    },
+    "integrity": {
+      "spent-mismatch": 7,
+      "tx-not-applied": 7,
+      "stuck-tasks": 7,
+      "runs-not-final": 7,
+      "flaky-retry-wrong": 4,
+      "email-count-wrong": 6,
+      "monthly-runs-not-1": 1
+    },
+    "errorsRuns": {
+      "node absurd worker: unnamed prepared statement does not exist": 3,
+      "absurd failed run, queue budget: portal \"\" does not exist": 18,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 19,
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 8,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 5,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 6,
+      "absurd failed run, queue budget: got no result from the query": 4,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 6,
+      "absurd failed run, queue node: portal \"\" cannot be run": 5,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 6,
+      "node main flow: Query read timeout": 9,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 2,
+      "node absurd worker: portal \"\" does not exist": 1,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 3,
+      "absurd failed run, queue node: invalid input syntax for type json": 1,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 1,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 1,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "errorsTotal": {
+      "node absurd worker: unnamed prepared statement does not exist": 3,
+      "absurd failed run, queue budget: portal \"\" does not exist": 31,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 39,
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 8,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 6,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 7,
+      "absurd failed run, queue budget: got no result from the query": 6,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 7,
+      "absurd failed run, queue node: portal \"\" cannot be run": 5,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 6,
+      "node main flow: Query read timeout": 9,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 2,
+      "node absurd worker: portal \"\" does not exist": 1,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 3,
+      "absurd failed run, queue node: invalid input syntax for type json": 1,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 1,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 1,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "pyPickup": {
+      "medP50": 133,
+      "medP95": 248,
+      "max": 269
+    },
+    "nodeEmailP50": 173,
+    "runMsMed": 63823,
+    "runMsMax": 82968
+  },
+  "r1/inproc": {
+    "runs": 28,
+    "failed": 8,
+    "failedWithoutRaisedError": 8,
+    "raisedAny": 0,
+    "recoveredOnly": 0,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {
+      "tx-not-applied": 8,
+      "spent-mismatch": 5,
+      "email-count-wrong": 1,
+      "email-task-count-wrong": 1
+    },
+    "errorsRuns": {},
+    "errorsTotal": {},
+    "pyPickup": {
+      "medP50": 138,
+      "medP95": 253,
+      "max": 272
+    },
+    "nodeEmailP50": 127,
+    "runMsMed": 5174,
+    "runMsMax": 5771
+  },
+  "r1/socket": {
+    "runs": 28,
+    "failed": 0,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 0,
+    "recoveredOnly": 0,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {},
+    "errorsRuns": {},
+    "errorsTotal": {},
+    "pyPickup": {
+      "medP50": 139,
+      "medP95": 253,
+      "max": 270
+    },
+    "nodeEmailP50": 140,
+    "runMsMed": 5208,
+    "runMsMax": 5933
+  },
+  "r2/inproc": {
+    "runs": 28,
+    "failed": 8,
+    "failedWithoutRaisedError": 8,
+    "raisedAny": 0,
+    "recoveredOnly": 0,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {
+      "tx-not-applied": 8,
+      "spent-mismatch": 4,
+      "email-count-wrong": 2,
+      "notified-flag-wrong": 2,
+      "email-task-count-wrong": 2
+    },
+    "errorsRuns": {},
+    "errorsTotal": {},
+    "pyPickup": {
+      "medP50": 142,
+      "medP95": 253,
+      "max": 279
+    },
+    "nodeEmailP50": 153,
+    "runMsMed": 5153,
+    "runMsMax": 5839
+  },
+  "r2/socket": {
+    "runs": 28,
+    "failed": 0,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 0,
+    "recoveredOnly": 0,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {},
+    "errorsRuns": {},
+    "errorsTotal": {},
+    "pyPickup": {
+      "medP50": 133,
+      "medP95": 252,
+      "max": 278
+    },
+    "nodeEmailP50": 179,
+    "runMsMed": 5284,
+    "runMsMax": 5830
+  },
+  "r3/inproc": {
+    "runs": 28,
+    "failed": 13,
+    "failedWithoutRaisedError": 0,
+    "raisedAny": 23,
+    "recoveredOnly": 10,
+    "slowRuns30s": 0,
+    "stalls": {},
+    "integrity": {
+      "spent-mismatch": 13,
+      "email-count-wrong": 1,
+      "tx-not-applied": 4,
+      "email-task-count-wrong": 1
+    },
+    "errorsRuns": {
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 14,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 14,
+      "absurd failed run, queue budget: got no result from the query": 15,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "errorsTotal": {
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 17,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 17,
+      "absurd failed run, queue budget: got no result from the query": 18,
+      "absurd failed run, queue budget: invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $n": 1
+    },
+    "pyPickup": {
+      "medP50": 133,
+      "medP95": 251,
+      "max": 271
+    },
+    "nodeEmailP50": 136,
+    "runMsMed": 5328,
+    "runMsMax": 5816
+  },
+  "r3/socket": {
+    "runs": 27,
+    "failed": 17,
+    "failedWithoutRaisedError": 2,
+    "raisedAny": 25,
+    "recoveredOnly": 10,
+    "slowRuns30s": 15,
+    "stalls": {
+      "python-worker-exited": 5
+    },
+    "integrity": {
+      "spent-mismatch": 8,
+      "email-count-wrong": 5,
+      "tx-not-applied": 8,
+      "stuck-tasks": 10,
+      "runs-not-final": 10,
+      "flaky-retry-wrong": 7,
+      "monthly-runs-not-1": 4
+    },
+    "errorsRuns": {
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 8,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 9,
+      "absurd failed run, queue budget: portal \"\" does not exist": 17,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 20,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 6,
+      "node main flow: Query read timeout": 6,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 3,
+      "absurd failed run, queue budget: got no result from the query": 6,
+      "absurd failed run, queue node: invalid input syntax for type integer: \"{\"sent\":true}\"": 1,
+      "absurd failed run, queue node: portal \"\" cannot be run": 1,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 6,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: insufficient data left in message": 1,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 2,
+      "node absurd worker: unnamed prepared statement does not exist": 2,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 2,
+      "node absurd worker: portal \"\" does not exist": 1,
+      "node main flow: monthly trigger: portal \"\" does not exist | Failed to spawn task": 1,
+      "absurd failed run, queue node: invalid input syntax for type uuid: \"bN\"": 1,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 1,
+      "absurd failed run, queue node: invalid input syntax for type json": 1,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 1
+    },
+    "errorsTotal": {
+      "node absurd worker: bind message supplies N parameters, but prepared statement \"\" requires M": 8,
+      "absurd failed run, queue budget: bind message supplies N parameters, but prepared statement \"\" requires M": 10,
+      "absurd failed run, queue budget: portal \"\" does not exist": 28,
+      "absurd failed run, queue budget: unnamed prepared statement does not exist": 44,
+      "absurd failed run, queue node: worker did not finish task within claim interval": 6,
+      "node main flow: Query read timeout": 6,
+      "absurd failed run, queue node: unnamed prepared statement does not exist": 4,
+      "absurd failed run, queue budget: got no result from the query": 6,
+      "absurd failed run, queue node: invalid input syntax for type integer: \"{\"sent\":true}\"": 1,
+      "absurd failed run, queue node: portal \"\" cannot be run": 1,
+      "absurd failed run, queue budget: worker did not finish task within claim interval": 8,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: insufficient data left in message": 1,
+      "python worker process crashed: psycopg.InternalError: got no result from the query": 2,
+      "node absurd worker: unnamed prepared statement does not exist": 2,
+      "absurd failed run, queue budget: portal \"\" cannot be run": 2,
+      "node absurd worker: portal \"\" does not exist": 1,
+      "node main flow: monthly trigger: portal \"\" does not exist | Failed to spawn task": 1,
+      "absurd failed run, queue node: invalid input syntax for type uuid: \"bN\"": 1,
+      "python worker process crashed: psycopg.errors.ProtocolViolation: bind message supplies N parameters, but prepared statement \"\" requires M": 2,
+      "absurd failed run, queue node: invalid input syntax for type json": 1,
+      "absurd failed run, queue node: bind message supplies N parameters, but prepared statement \"\" requires M": 1
+    },
+    "pyPickup": {
+      "medP50": 129,
+      "medP95": 244,
+      "max": 271
+    },
+    "nodeEmailP50": 168,
+    "runMsMed": 63874,
+    "runMsMax": 83198
+  }
+}

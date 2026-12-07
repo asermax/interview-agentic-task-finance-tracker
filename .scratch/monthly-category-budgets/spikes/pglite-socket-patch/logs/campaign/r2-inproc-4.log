@@ -1,0 +1,15 @@
+[node 15:02:52.253] python worker pid 40747
+[py   12:02:52.347] worker starting, poll_interval=0.25
+[node 15:02:52.366] PASS M1 sdk commit {"tx1":1}
+[node 15:02:52.369] PASS M1 sdk rollback {"rbId":2}
+[node 15:02:52.372] PASS M1 drizzle commit {"tx2":3}
+[node 15:02:52.375] PASS M1 drizzle rollback {"rbId":4}
+[py   12:02:53.319] spawned email 01a24be1-1a84-7fff-822b-fb84b69e4f1e again -> 01a24be1-1a84-7fff-822b-fb84b69e4f1e
+[py   12:02:53.669] spawned email 01a24be1-1be4-7000-9b10-057d5971e599 again -> 01a24be1-1be4-7000-9b10-057d5971e599
+[py   12:02:53.673] spawned email 01a24be1-1be7-7000-9fc9-9c81a07ce67a again -> 01a24be1-1be7-7000-9fc9-9c81a07ce67a
+[py   12:02:53.956] spawned email 01a24be1-1d03-7000-97ac-be13275ea8e2 again -> 01a24be1-1d03-7000-97ac-be13275ea8e2
+[py   12:02:53.987] spawned email 01a24be1-1d20-7fff-b423-4ea007aa20ca again -> 01a24be1-1d20-7fff-b423-4ea007aa20ca
+[node 15:02:55.899] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be1-1a84-7fff-822b-fb84b69e4f1e"}
+[node 15:02:55.899] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:02:56.074] worker stopped
+RESULT_JSON {"seed":4,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b2","spent":112,"txSum":147}],"emailWrong":[{"id":"b2","emails":1,"over":false}],"notifiedFlagWrong":["b2"],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":1,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","notified-flag-wrong","tx-not-applied","email-task-count-wrong"]},"latency":{"pyPickupP50":127,"pyPickupP95":243,"pyPickupMax":264,"n":57,"nodeEmailP50":209,"nodeEmailMax":232},"pyReadyMs":103,"burstMs":1716,"deliberateRollbacks":6,"drainMs":304,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4997},"unhandled":[],"failedChecks":[],"durationMs":5102}

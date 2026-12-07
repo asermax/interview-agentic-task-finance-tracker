@@ -1,0 +1,2693 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 2df9bb1c0fed79c036fa801b14ce62250657080f..c7279863c8656005461521a8c1a6e59b58c7f869 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -1,3 +1,1354 @@
+-"use strict";var f=Object.defineProperty;var E=Object.getOwnPropertyDescriptor;var w=Object.getOwnPropertyNames;var C=Object.prototype.hasOwnProperty;var T=(h,i)=>{for(var e in i)f(h,e,{get:i[e],enumerable:!0})},q=(h,i,e,s)=>{if(i&&typeof i=="object"||typeof i=="function")for(let t of w(i))!C.call(h,t)&&t!==e&&f(h,t,{get:()=>i[t],enumerable:!(s=E(i,t))||s.enumerable});return h};var S=h=>q(f({},"__esModule",{value:!0}),h);var k={};T(k,{CANCEL_REQUEST_CODE:()=>y,CANCEL_REQUEST_LENGTH:()=>u,CONNECTION_QUEUE_TIMEOUT:()=>I,PGLiteSocketHandler:()=>d,PGLiteSocketServer:()=>v,SSL_REQUEST_CODE:()=>b,SSL_REQUEST_LENGTH:()=>c});module.exports=S(k);var p=require("net"),I=6e4,b=80877103,c=8,y=80877102,u=16,m=class{constructor(i,e=!1){this.queue=[];this.processing=!1;this.lastHandlerId=null;this.db=i,this.debug=e}log(i,...e){this.debug&&console.log(`[QueryQueueManager] ${i}`,...e)}async enqueue(i,e,s){return new Promise((t,r)=>{let n={handlerId:i,message:e,resolve:t,reject:r,timestamp:Date.now(),onData:s};this.queue.push(n),this.log(`enqueued query from handler #${i}, queue size: ${this.queue.length}`),this.processing||this.processQueue()})}async processQueue(){if(!(this.processing||this.queue.length===0)){for(this.processing=!0;this.queue.length>0;){let i;if(this.db.isInTransaction()&&this.lastHandlerId){let t=this.queue.findIndex(r=>r.handlerId===this.lastHandlerId);t===-1?(this.log("transaction started, but no query from the same handler id found in queue",this.lastHandlerId),i=null):i=this.queue.splice(t,1)[0]}else i=this.queue.shift();if(!i)break;let e=Date.now()-i.timestamp;this.log(`processing query from handler #${i.handlerId} (waited ${e}ms)`);let s=0;try{await this.db.runExclusive(async()=>await this.db.execProtocolRawStream(i.message,{onRawData:t=>{s+=t.length,i.onData(t)}}))}catch(t){this.log(`query from handler #${i.handlerId} failed:`,t),i.reject(t);return}this.log(`query from handler #${i.handlerId} completed, ${s} bytes`),this.lastHandlerId=i.handlerId,i.resolve(s)}this.processing=!1,this.log("queue processing complete, queue length is",this.queue.length)}}getQueueLength(){return this.queue.length}clearQueueForHandler(i){let e=this.queue.length;this.queue=this.queue.filter(t=>t.handlerId===i?(t.reject(new Error("Handler disconnected")),!1):!0);let s=e-this.queue.length;s>0&&this.log(`cleared ${s} queries for handler #${i}`)}async clearTransactionIfNeeded(i){this.db.isInTransaction()&&this.lastHandlerId===i&&(await this.db.exec("ROLLBACK"),this.lastHandlerId=null,await this.processQueue())}},g=class g extends EventTarget{constructor(e){super();this.socket=null;this.active=!1;this.messageBuffer=Buffer.alloc(0);this.lastActivityTime=Date.now();this.queryQueue=e.queryQueue,this.closeOnDetach=e.closeOnDetach??!1,this.inspect=e.inspect??!1,this.debug=e.debug??!1,this.idleTimeout=e.idleTimeout??0,this.id=g.nextHandlerId++,this.log("constructor: created new handler")}get handlerId(){return this.id}log(e,...s){this.debug&&console.log(`[PGLiteSocketHandler#${this.id}] ${e}`,...s)}async attach(e){if(this.log(`attach: attaching socket from ${e.remoteAddress}:${e.remotePort}`),this.socket)throw new Error("Socket already attached");return this.socket=e,this.active=!0,this.lastActivityTime=Date.now(),e.setNoDelay(!0),this.idleTimeout>0&&this.resetIdleTimer(),this.log("attach: setting up socket event handlers"),e.on("data",s=>{this.lastActivityTime=Date.now(),this.resetIdleTimer(),setImmediate(async()=>{try{await this.handleData(s)}catch(t){this.log("socket on data error: ",t),this.handleError(t)}})}),e.on("error",s=>{setImmediate(()=>this.handleError(s))}),e.on("close",()=>{setImmediate(()=>this.handleClose())}),this.log("attach: socket handler ready"),this}resetIdleTimer(){this.idleTimeout<=0||(this.idleTimer&&clearTimeout(this.idleTimer),this.idleTimer=setTimeout(()=>{let e=Date.now()-this.lastActivityTime;this.log(`idle timeout after ${e}ms`),this.handleError(new Error("Idle timeout"))},this.idleTimeout))}async detach(e){if(this.log(`detach: detaching socket, close=${e??this.closeOnDetach}`),this.idleTimer&&(clearTimeout(this.idleTimer),this.idleTimer=void 0),!this.socket)return this.log("detach: no socket attached, nothing to do"),this;if(this.queryQueue.clearQueueForHandler(this.id),await this.queryQueue.clearTransactionIfNeeded(this.id),!this.socket)return this;if(this.socket.removeAllListeners("data"),this.socket.removeAllListeners("error"),this.socket.removeAllListeners("close"),(e??this.closeOnDetach)&&this.socket.writable){this.log("detach: closing socket");try{this.socket.end(),this.socket.destroy()}catch(s){this.log("detach: error closing socket:",s)}}return this.socket=null,this.active=!1,this.messageBuffer=Buffer.alloc(0),this.log("detach: handler cleaned up"),this}get isAttached(){return this.socket!==null}handleSslRequest(){if(this.messageBuffer.length<c)return!1;let e=this.messageBuffer.readInt32BE(0),s=this.messageBuffer.readInt32BE(4);return e===c&&s===b?(this.socket?.writable&&this.socket.write(Buffer.from("N")),this.messageBuffer=this.messageBuffer.slice(c),!0):!1}handleCancelRequest(){if(this.messageBuffer.length<u)return!1;let e=this.messageBuffer.readInt32BE(0),s=this.messageBuffer.readInt32BE(4);return e===u&&s===y?(this.messageBuffer=this.messageBuffer.slice(u),this.log("handleData: CancelRequest received, ignoring (not supported)"),!0):!1}async handleData(e){if(!this.socket||!this.active)return this.log("handleData: no active socket, ignoring data"),0;this.log(`handleData: received ${e.length} bytes`),this.messageBuffer=Buffer.concat([this.messageBuffer,e]),this.inspectData("incoming",e);try{let s=0;for(;this.messageBuffer.length>0;){if(this.handleSslRequest()||this.handleCancelRequest())continue;let t=0,r=!1;if(this.messageBuffer.length>=4){let o=this.messageBuffer.readInt32BE(0);if(this.messageBuffer.length>=8){let a=this.messageBuffer.readInt32BE(4);(a===196608||a===196608)&&(t=o,r=this.messageBuffer.length>=t)}!r&&this.messageBuffer.length>=5&&(t=1+this.messageBuffer.readInt32BE(1),r=this.messageBuffer.length>=t)}if(!r||t===0){this.log(`handleData: incomplete message, buffering ${this.messageBuffer.length} bytes`);break}let n=this.messageBuffer.slice(0,t);if(this.messageBuffer=this.messageBuffer.slice(t),this.log(`handleData: processing message of ${n.length} bytes`),!this.active||!this.socket){this.log("handleData: socket no longer active, stopping processing");break}let l;if(await this.queryQueue.enqueue(this.id,new Uint8Array(n),o=>{this.log(`handleData: received ${o.length} bytes from PGlite`),this.inspectData("outgoing",o),o.length>0&&this.socket&&this.socket.writable&&this.active&&(this.log("handleData: writing response to socket"),this.socket?.writable?this.socket.write(Buffer.from(o),a=>{a?(this.log("handleData: error writing to socket:",a),l=a):this.log(`handleData: socket sent: ${o.length} bytes`)}):this.log("handleData: socket no longer writable")),s+=o.length}),l)throw l}return this.dispatchEvent(new CustomEvent("data",{detail:{incoming:e.length,outgoing:s}})),s}catch(s){throw this.log("handleData: error processing data:",s),s}}handleError(e){if(!this.active){this.log("handleError: handler not active, ignoring error");return}e.message?.includes("ECONNRESET")?this.log("handleError: client disconnected (ECONNRESET) - normal behavior"):e.message?.includes("Idle timeout")?this.log("handleError: connection idle timeout"):this.log("handleError:",e),this.active=!1,this.dispatchEvent(new CustomEvent("error",{detail:e})),this.detach(!0)}handleClose(){this.log("handleClose: socket closed"),this.active=!1,this.dispatchEvent(new CustomEvent("close")),this.detach(!1)}inspectData(e,s){if(this.inspect){console.log("-".repeat(75)),console.log(e==="incoming"?"-> incoming":"<- outgoing",s.length,"bytes");for(let t=0;t<s.length;t+=16){let r=Math.min(16,s.length-t),n="";for(let o=0;o<16;o++)if(o<r){let a=s[t+o];n+=a.toString(16).padStart(2,"0")+" "}else n+="   ";let l="";for(let o=0;o<r;o++){let a=s[t+o];l+=a>=32&&a<=126?String.fromCharCode(a):"."}console.log(`${t.toString(16).padStart(8,"0")}  ${n} ${l}`)}}}};g.nextHandlerId=1;var d=g,v=class extends EventTarget{constructor(e){super();this.server=null;this.active=!1;this.handlers=new Set;this.db=e.db,e.path?this.path=e.path:(typeof e.port=="number"?this.port=e.port??e.port:this.port=5432,this.host=e.host||"127.0.0.1"),this.inspect=e.inspect??!1,this.debug=e.debug??!1,this.idleTimeout=e.idleTimeout??0,this.maxConnections=e.maxConnections??1,this.queryQueue=new m(this.db,this.debug),this.log(`constructor: created server on ${this.getServerConn()}`),this.log(`constructor: max connections: ${this.maxConnections}`),this.idleTimeout>0&&this.log(`constructor: idle timeout: ${this.idleTimeout}ms`)}log(e,...s){this.debug&&console.log(`[PGLiteSocketServer] ${e}`,...s)}async start(){if(this.log(`start: starting server on ${this.getServerConn()}`),this.server)throw new Error("Socket server already started");return await this.db.waitReady,this.active=!0,this.server=(0,p.createServer)(e=>{setImmediate(()=>this.handleConnection(e))}),this.server.maxConnections=this.maxConnections,new Promise((e,s)=>{if(!this.server)return s(new Error("Server not initialized"));let t=!1;if(this.server.on("error",r=>{this.log("start: server error:",r),this.dispatchEvent(new CustomEvent("error",{detail:r})),t||s(r)}),this.path)this.server.listen(this.path,()=>{t=!0,this.log(`start: server listening on ${this.getServerConn()}`),this.dispatchEvent(new CustomEvent("listening",{detail:{path:this.path}})),e()});else{let r=this.server;r.listen(this.port,this.host,()=>{t=!0;let n=r.address();if(n===null||typeof n!="object")throw Error("Expected address info");this.port=n.port,this.log(`start: server listening on ${this.getServerConn()}`),this.dispatchEvent(new CustomEvent("listening",{detail:{port:this.port,host:this.host}})),e()})}})}getServerConn(){return this.path?this.path:`${this.host}:${this.port}`}async stop(){this.log("stop: stopping server"),this.active=!1,this.log(`stop: detaching ${this.handlers.size} handlers`);for(let e of this.handlers)e.detach(!0);return this.handlers.clear(),this.server?new Promise(e=>{if(!this.server)return e();this.server.close(()=>{this.log("stop: server closed"),this.server=null,this.dispatchEvent(new CustomEvent("close")),e()})}):(this.log("stop: server not running, nothing to do"),Promise.resolve())}async handleConnection(e){let s={clientAddress:e.remoteAddress||"unknown",clientPort:e.remotePort||0};if(this.log(`handleConnection: new connection from ${s.clientAddress}:${s.clientPort}`),this.log(`handleConnection: active connections: ${this.handlers.size}, queued queries: ${this.queryQueue.getQueueLength()}`),!this.active){this.log("handleConnection: server not active, closing connection");try{e.end()}catch(r){this.log("handleConnection: error closing socket:",r)}return}if(this.handlers.size>=this.maxConnections){this.log("handleConnection: max connections reached, rejecting"),e.write(Buffer.from(`Too many connections
+-`)),e.end();return}let t=new d({queryQueue:this.queryQueue,closeOnDetach:!0,inspect:this.inspect,debug:this.debug,idleTimeout:this.idleTimeout});this.handlers.add(t),t.addEventListener("error",r=>{let n=r.detail;this.handlers.delete(t),n?.message?.includes("ECONNRESET")?this.log(`handler #${t.handlerId}: client disconnected (ECONNRESET)`):n?.message?.includes("Idle timeout")?this.log(`handler #${t.handlerId}: idle timeout`):this.log(`handler #${t.handlerId}: error:`,n)}),t.addEventListener("close",()=>{this.log(`handler #${t.handlerId}: closed`),this.handlers.delete(t),this.log(`handleConnection: active connections: ${this.handlers.size}`)});try{await t.attach(e),this.dispatchEvent(new CustomEvent("connection",{detail:s}))}catch(r){this.log("handleConnection: error attaching socket:",r),this.handlers.delete(t),this.dispatchEvent(new CustomEvent("error",{detail:r}));try{e.end()}catch(n){this.log("handleConnection: error closing socket:",n)}}}getStats(){return{activeConnections:this.handlers.size,queuedQueries:this.queryQueue.getQueueLength(),maxConnections:this.maxConnections}}};0&&(module.exports={CANCEL_REQUEST_CODE,CANCEL_REQUEST_LENGTH,CONNECTION_QUEUE_TIMEOUT,PGLiteSocketHandler,PGLiteSocketServer,SSL_REQUEST_CODE,SSL_REQUEST_LENGTH});
+-//# sourceMappingURL=index.cjs.map
+\ No newline at end of file
++var __defProp = Object.defineProperty;
++var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
++var __getOwnPropNames = Object.getOwnPropertyNames;
++var __hasOwnProp = Object.prototype.hasOwnProperty;
++var __export = (target, all) => {
++  for (var name in all)
++    __defProp(target, name, { get: all[name], enumerable: true });
++};
++var __copyProps = (to, from, except, desc) => {
++  if (from && typeof from === "object" || typeof from === "function") {
++    for (let key of __getOwnPropNames(from))
++      if (!__hasOwnProp.call(to, key) && key !== except)
++        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
++  }
++  return to;
++};
++var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
++
++// src/index.ts
++var index_exports = {};
++__export(index_exports, {
++  CANCEL_REQUEST_CODE: () => CANCEL_REQUEST_CODE,
++  CANCEL_REQUEST_LENGTH: () => CANCEL_REQUEST_LENGTH,
++  CONNECTION_QUEUE_TIMEOUT: () => CONNECTION_QUEUE_TIMEOUT,
++  PGLiteSocketHandler: () => PGLiteSocketHandler,
++  PGLiteSocketServer: () => PGLiteSocketServer,
++  SSL_REQUEST_CODE: () => SSL_REQUEST_CODE,
++  SSL_REQUEST_LENGTH: () => SSL_REQUEST_LENGTH
++});
++module.exports = __toCommonJS(index_exports);
++
++// ../repo/packages/pg-protocol/src/string-utils.ts
++function byteLengthUtf8(str) {
++  let byteLength = str.length;
++  for (let i = str.length - 1; i >= 0; i--) {
++    const code = str.charCodeAt(i);
++    if (code > 127 && code <= 2047) byteLength++;
++    else if (code > 2047 && code <= 65535) byteLength += 2;
++    if (code >= 56320 && code <= 57343) i--;
++  }
++  return byteLength;
++}
++
++// ../repo/packages/pg-protocol/src/buffer-writer.ts
++var Writer = class {
++  constructor(size = 256) {
++    this.size = size;
++    this.#bufferView = this.#allocateBuffer(size);
++  }
++  #bufferView;
++  #offset = 5;
++  #littleEndian = false;
++  #encoder = new TextEncoder();
++  #headerPosition = 0;
++  #allocateBuffer(size) {
++    return new DataView(new ArrayBuffer(size));
++  }
++  #ensure(size) {
++    const remaining = this.#bufferView.byteLength - this.#offset;
++    if (remaining < size) {
++      const oldBuffer = this.#bufferView.buffer;
++      const newSize = oldBuffer.byteLength + (oldBuffer.byteLength >> 1) + size;
++      this.#bufferView = this.#allocateBuffer(newSize);
++      new Uint8Array(this.#bufferView.buffer).set(new Uint8Array(oldBuffer));
++    }
++  }
++  addInt32(num) {
++    this.#ensure(4);
++    this.#bufferView.setInt32(this.#offset, num, this.#littleEndian);
++    this.#offset += 4;
++    return this;
++  }
++  addInt16(num) {
++    this.#ensure(2);
++    this.#bufferView.setInt16(this.#offset, num, this.#littleEndian);
++    this.#offset += 2;
++    return this;
++  }
++  addUint16(num) {
++    this.#ensure(2);
++    this.#bufferView.setUint16(this.#offset, num, this.#littleEndian);
++    this.#offset += 2;
++    return this;
++  }
++  addCString(string) {
++    if (string) {
++      this.addString(string);
++    }
++    this.#ensure(1);
++    this.#bufferView.setUint8(this.#offset, 0);
++    this.#offset++;
++    return this;
++  }
++  addString(string = "") {
++    const length = byteLengthUtf8(string);
++    this.#ensure(length);
++    this.#encoder.encodeInto(
++      string,
++      new Uint8Array(this.#bufferView.buffer, this.#offset)
++    );
++    this.#offset += length;
++    return this;
++  }
++  add(otherBuffer) {
++    this.#ensure(otherBuffer.byteLength);
++    new Uint8Array(this.#bufferView.buffer).set(
++      new Uint8Array(otherBuffer),
++      this.#offset
++    );
++    this.#offset += otherBuffer.byteLength;
++    return this;
++  }
++  #join(code) {
++    if (code) {
++      this.#bufferView.setUint8(this.#headerPosition, code);
++      const length = this.#offset - (this.#headerPosition + 1);
++      this.#bufferView.setInt32(
++        this.#headerPosition + 1,
++        length,
++        this.#littleEndian
++      );
++    }
++    return this.#bufferView.buffer.slice(code ? 0 : 5, this.#offset);
++  }
++  flush(code) {
++    const result = this.#join(code);
++    this.#offset = 5;
++    this.#bufferView = this.#allocateBuffer(this.size);
++    return new Uint8Array(result);
++  }
++};
++
++// ../repo/packages/pg-protocol/src/serializer.ts
++var writer = new Writer();
++var paramWriter = new Writer();
++var emptyExecute = new Uint8Array([
++  69 /* execute */,
++  0,
++  0,
++  0,
++  9,
++  0,
++  0,
++  0,
++  0,
++  0
++]);
++var emptyDescribePortal = writer.addCString("P").flush(68 /* describe */);
++var emptyDescribeStatement = writer.addCString("S").flush(68 /* describe */);
++var codeOnlyBuffer = (code) => new Uint8Array([code, 0, 0, 0, 4]);
++var flushBuffer = codeOnlyBuffer(72 /* flush */);
++var syncBuffer = codeOnlyBuffer(83 /* sync */);
++var endBuffer = codeOnlyBuffer(88 /* end */);
++var copyDoneBuffer = codeOnlyBuffer(99 /* copyDone */);
++
++// ../repo/packages/pg-protocol/src/messages.ts
++var parseComplete = {
++  name: "parseComplete",
++  length: 5
++};
++var bindComplete = {
++  name: "bindComplete",
++  length: 5
++};
++var closeComplete = {
++  name: "closeComplete",
++  length: 5
++};
++var noData = {
++  name: "noData",
++  length: 5
++};
++var portalSuspended = {
++  name: "portalSuspended",
++  length: 5
++};
++var replicationStart = {
++  name: "replicationStart",
++  length: 4
++};
++var emptyQuery = {
++  name: "emptyQuery",
++  length: 4
++};
++var copyDone = {
++  name: "copyDone",
++  length: 4
++};
++var AuthenticationOk = class {
++  constructor(length) {
++    this.length = length;
++    this.name = "authenticationOk";
++  }
++};
++var AuthenticationCleartextPassword = class {
++  constructor(length) {
++    this.length = length;
++    this.name = "authenticationCleartextPassword";
++  }
++};
++var AuthenticationMD5Password = class {
++  constructor(length, salt) {
++    this.length = length;
++    this.salt = salt;
++    this.name = "authenticationMD5Password";
++  }
++};
++var AuthenticationSASL = class {
++  constructor(length, mechanisms) {
++    this.length = length;
++    this.mechanisms = mechanisms;
++    this.name = "authenticationSASL";
++  }
++};
++var AuthenticationSASLContinue = class {
++  constructor(length, data) {
++    this.length = length;
++    this.data = data;
++    this.name = "authenticationSASLContinue";
++  }
++};
++var AuthenticationSASLFinal = class {
++  constructor(length, data) {
++    this.length = length;
++    this.data = data;
++    this.name = "authenticationSASLFinal";
++  }
++};
++var DatabaseError = class extends Error {
++  constructor(message, length, name) {
++    super(message);
++    this.length = length;
++    this.name = name;
++  }
++};
++var CopyDataMessage = class {
++  constructor(length, chunk) {
++    this.length = length;
++    this.chunk = chunk;
++    this.name = "copyData";
++  }
++};
++var CopyResponse = class {
++  constructor(length, name, binary, columnCount) {
++    this.length = length;
++    this.name = name;
++    this.binary = binary;
++    this.columnTypes = new Array(columnCount);
++  }
++};
++var Field = class {
++  constructor(name, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, format) {
++    this.name = name;
++    this.tableID = tableID;
++    this.columnID = columnID;
++    this.dataTypeID = dataTypeID;
++    this.dataTypeSize = dataTypeSize;
++    this.dataTypeModifier = dataTypeModifier;
++    this.format = format;
++  }
++};
++var RowDescriptionMessage = class {
++  constructor(length, fieldCount) {
++    this.length = length;
++    this.fieldCount = fieldCount;
++    this.name = "rowDescription";
++    this.fields = new Array(this.fieldCount);
++  }
++};
++var ParameterDescriptionMessage = class {
++  constructor(length, parameterCount) {
++    this.length = length;
++    this.parameterCount = parameterCount;
++    this.name = "parameterDescription";
++    this.dataTypeIDs = new Array(this.parameterCount);
++  }
++};
++var ParameterStatusMessage = class {
++  constructor(length, parameterName, parameterValue) {
++    this.length = length;
++    this.parameterName = parameterName;
++    this.parameterValue = parameterValue;
++    this.name = "parameterStatus";
++  }
++};
++var BackendKeyDataMessage = class {
++  constructor(length, processID, secretKey) {
++    this.length = length;
++    this.processID = processID;
++    this.secretKey = secretKey;
++    this.name = "backendKeyData";
++  }
++};
++var NotificationResponseMessage = class {
++  constructor(length, processId, channel, payload) {
++    this.length = length;
++    this.processId = processId;
++    this.channel = channel;
++    this.payload = payload;
++    this.name = "notification";
++  }
++};
++var ReadyForQueryMessage = class {
++  constructor(length, status) {
++    this.length = length;
++    this.status = status;
++    this.name = "readyForQuery";
++  }
++};
++var CommandCompleteMessage = class {
++  constructor(length, text) {
++    this.length = length;
++    this.text = text;
++    this.name = "commandComplete";
++  }
++};
++var DataRowMessage = class {
++  constructor(length, fields) {
++    this.length = length;
++    this.fields = fields;
++    this.name = "dataRow";
++    this.fieldCount = fields.length;
++  }
++};
++var NoticeMessage = class {
++  constructor(length, message) {
++    this.length = length;
++    this.message = message;
++    this.name = "notice";
++  }
++};
++
++// ../repo/packages/pg-protocol/src/types.ts
++var Modes = {
++  text: 0,
++  binary: 1
++};
++
++// ../repo/packages/pg-protocol/src/buffer-reader.ts
++var emptyBuffer = new ArrayBuffer(0);
++var BufferReader = class {
++  #bufferView = new DataView(emptyBuffer);
++  #offset;
++  // TODO(bmc): support non-utf8 encoding?
++  #encoding = "utf-8";
++  #decoder = new TextDecoder(this.#encoding);
++  #littleEndian = false;
++  constructor(offset = 0) {
++    this.#offset = offset;
++  }
++  setBuffer(offset, buffer) {
++    this.#offset = offset;
++    this.#bufferView = new DataView(buffer);
++  }
++  int16() {
++    const result = this.#bufferView.getInt16(this.#offset, this.#littleEndian);
++    this.#offset += 2;
++    return result;
++  }
++  uint16() {
++    const result = this.#bufferView.getUint16(this.#offset, this.#littleEndian);
++    this.#offset += 2;
++    return result;
++  }
++  byte() {
++    const result = this.#bufferView.getUint8(this.#offset);
++    this.#offset++;
++    return result;
++  }
++  int32() {
++    const result = this.#bufferView.getInt32(this.#offset, this.#littleEndian);
++    this.#offset += 4;
++    return result;
++  }
++  string(length) {
++    const result = this.#decoder.decode(this.bytes(length));
++    return result;
++  }
++  cstring() {
++    const start = this.#offset;
++    let end = start;
++    while (this.#bufferView.getUint8(end++) !== 0) {
++    }
++    const result = this.string(end - start - 1);
++    this.#offset = end;
++    return result;
++  }
++  bytes(length) {
++    const result = this.#bufferView.buffer.slice(
++      this.#offset,
++      this.#offset + length
++    );
++    this.#offset += length;
++    return new Uint8Array(result);
++  }
++};
++
++// ../repo/packages/pg-protocol/src/parser.ts
++var CODE_LENGTH = 1;
++var LEN_LENGTH = 4;
++var HEADER_LENGTH = CODE_LENGTH + LEN_LENGTH;
++var emptyBuffer2 = new ArrayBuffer(0);
++var Parser = class {
++  #bufferView = new DataView(emptyBuffer2);
++  #bufferRemainingLength = 0;
++  #bufferOffset = 0;
++  #reader = new BufferReader();
++  parse(buffer, callback) {
++    this.#mergeBuffer(
++      ArrayBuffer.isView(buffer) ? buffer.buffer.slice(
++        buffer.byteOffset,
++        buffer.byteOffset + buffer.byteLength
++      ) : buffer
++    );
++    const bufferFullLength = this.#bufferOffset + this.#bufferRemainingLength;
++    let offset = this.#bufferOffset;
++    while (offset + HEADER_LENGTH <= bufferFullLength) {
++      const code = this.#bufferView.getUint8(offset);
++      const length = this.#bufferView.getUint32(offset + CODE_LENGTH, false);
++      const fullMessageLength = CODE_LENGTH + length;
++      if (fullMessageLength + offset <= bufferFullLength && length > 0) {
++        let message;
++        try {
++          message = this.#handlePacket(
++            offset + HEADER_LENGTH,
++            code,
++            length,
++            this.#bufferView.buffer
++          );
++        } catch (error) {
++          this.#resetBuffer();
++          throw error;
++        }
++        callback(message);
++        offset += fullMessageLength;
++      } else {
++        break;
++      }
++    }
++    if (offset === bufferFullLength) {
++      this.#resetBuffer();
++    } else {
++      this.#bufferRemainingLength = bufferFullLength - offset;
++      this.#bufferOffset = offset;
++    }
++  }
++  #resetBuffer() {
++    this.#bufferView = new DataView(emptyBuffer2);
++    this.#bufferRemainingLength = 0;
++    this.#bufferOffset = 0;
++  }
++  #mergeBuffer(buffer) {
++    if (this.#bufferRemainingLength > 0) {
++      const newLength = this.#bufferRemainingLength + buffer.byteLength;
++      const newFullLength = newLength + this.#bufferOffset;
++      if (newFullLength > this.#bufferView.byteLength) {
++        let newBuffer;
++        if (newLength <= this.#bufferView.byteLength && this.#bufferOffset >= this.#bufferRemainingLength) {
++          newBuffer = this.#bufferView.buffer;
++        } else {
++          let newBufferLength = this.#bufferView.byteLength * 2;
++          while (newLength >= newBufferLength) {
++            newBufferLength *= 2;
++          }
++          newBuffer = new ArrayBuffer(newBufferLength);
++        }
++        new Uint8Array(newBuffer).set(
++          new Uint8Array(
++            this.#bufferView.buffer,
++            this.#bufferOffset,
++            this.#bufferRemainingLength
++          )
++        );
++        this.#bufferView = new DataView(newBuffer);
++        this.#bufferOffset = 0;
++      }
++      new Uint8Array(this.#bufferView.buffer).set(
++        new Uint8Array(buffer),
++        this.#bufferOffset + this.#bufferRemainingLength
++      );
++      this.#bufferRemainingLength = newLength;
++    } else {
++      this.#bufferView = new DataView(buffer);
++      this.#bufferOffset = 0;
++      this.#bufferRemainingLength = buffer.byteLength;
++    }
++  }
++  #handlePacket(offset, code, length, bytes) {
++    switch (code) {
++      case 50 /* BindComplete */:
++        return bindComplete;
++      case 49 /* ParseComplete */:
++        return parseComplete;
++      case 51 /* CloseComplete */:
++        return closeComplete;
++      case 110 /* NoData */:
++        return noData;
++      case 115 /* PortalSuspended */:
++        return portalSuspended;
++      case 99 /* CopyDone */:
++        return copyDone;
++      case 87 /* ReplicationStart */:
++        return replicationStart;
++      case 73 /* EmptyQuery */:
++        return emptyQuery;
++      case 68 /* DataRow */:
++        return this.#parseDataRowMessage(offset, length, bytes);
++      case 67 /* CommandComplete */:
++        return this.#parseCommandCompleteMessage(offset, length, bytes);
++      case 90 /* ReadyForQuery */:
++        return this.#parseReadyForQueryMessage(offset, length, bytes);
++      case 65 /* NotificationResponse */:
++        return this.#parseNotificationMessage(offset, length, bytes);
++      case 82 /* AuthenticationResponse */:
++        return this.#parseAuthenticationResponse(offset, length, bytes);
++      case 83 /* ParameterStatus */:
++        return this.#parseParameterStatusMessage(offset, length, bytes);
++      case 75 /* BackendKeyData */:
++        return this.#parseBackendKeyData(offset, length, bytes);
++      case 69 /* ErrorMessage */:
++        return this.#parseErrorMessage(offset, length, bytes, "error");
++      case 78 /* NoticeMessage */:
++        return this.#parseErrorMessage(offset, length, bytes, "notice");
++      case 84 /* RowDescriptionMessage */:
++        return this.#parseRowDescriptionMessage(offset, length, bytes);
++      case 116 /* ParameterDescriptionMessage */:
++        return this.#parseParameterDescriptionMessage(offset, length, bytes);
++      case 71 /* CopyIn */:
++        return this.#parseCopyInMessage(offset, length, bytes);
++      case 72 /* CopyOut */:
++        return this.#parseCopyOutMessage(offset, length, bytes);
++      case 100 /* CopyData */:
++        return this.#parseCopyData(offset, length, bytes);
++      default:
++        return new DatabaseError(
++          "received invalid response: " + code.toString(16),
++          length,
++          "error"
++        );
++    }
++  }
++  #parseReadyForQueryMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const status = this.#reader.string(1);
++    return new ReadyForQueryMessage(length, status);
++  }
++  #parseCommandCompleteMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const text = this.#reader.cstring();
++    return new CommandCompleteMessage(length, text);
++  }
++  #parseCopyData(offset, length, bytes) {
++    const chunk = bytes.slice(offset, offset + (length - 4));
++    return new CopyDataMessage(length, new Uint8Array(chunk));
++  }
++  #parseCopyInMessage(offset, length, bytes) {
++    return this.#parseCopyMessage(offset, length, bytes, "copyInResponse");
++  }
++  #parseCopyOutMessage(offset, length, bytes) {
++    return this.#parseCopyMessage(offset, length, bytes, "copyOutResponse");
++  }
++  #parseCopyMessage(offset, length, bytes, messageName) {
++    this.#reader.setBuffer(offset, bytes);
++    const isBinary = this.#reader.byte() !== 0;
++    const columnCount = this.#reader.int16();
++    const message = new CopyResponse(length, messageName, isBinary, columnCount);
++    for (let i = 0; i < columnCount; i++) {
++      message.columnTypes[i] = this.#reader.int16();
++    }
++    return message;
++  }
++  #parseNotificationMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const processId = this.#reader.int32();
++    const channel = this.#reader.cstring();
++    const payload = this.#reader.cstring();
++    return new NotificationResponseMessage(length, processId, channel, payload);
++  }
++  #parseRowDescriptionMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const fieldCount = this.#reader.int16();
++    const message = new RowDescriptionMessage(length, fieldCount);
++    for (let i = 0; i < fieldCount; i++) {
++      message.fields[i] = this.#parseField();
++    }
++    return message;
++  }
++  #parseField() {
++    const name = this.#reader.cstring();
++    const tableID = this.#reader.int32();
++    const columnID = this.#reader.int16();
++    const dataTypeID = this.#reader.int32();
++    const dataTypeSize = this.#reader.int16();
++    const dataTypeModifier = this.#reader.int32();
++    const mode = this.#reader.int16() === 0 ? Modes.text : Modes.binary;
++    return new Field(
++      name,
++      tableID,
++      columnID,
++      dataTypeID,
++      dataTypeSize,
++      dataTypeModifier,
++      mode
++    );
++  }
++  #parseParameterDescriptionMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const parameterCount = this.#reader.uint16();
++    const message = new ParameterDescriptionMessage(length, parameterCount);
++    for (let i = 0; i < parameterCount; i++) {
++      message.dataTypeIDs[i] = this.#reader.int32();
++    }
++    return message;
++  }
++  #parseDataRowMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const fieldCount = this.#reader.int16();
++    const fields = new Array(fieldCount);
++    for (let i = 0; i < fieldCount; i++) {
++      const len = this.#reader.int32();
++      fields[i] = len === -1 ? null : this.#reader.string(len);
++    }
++    return new DataRowMessage(length, fields);
++  }
++  #parseParameterStatusMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const name = this.#reader.cstring();
++    const value = this.#reader.cstring();
++    return new ParameterStatusMessage(length, name, value);
++  }
++  #parseBackendKeyData(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const processID = this.#reader.int32();
++    const secretKey = this.#reader.int32();
++    return new BackendKeyDataMessage(length, processID, secretKey);
++  }
++  #parseAuthenticationResponse(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const code = this.#reader.int32();
++    switch (code) {
++      case 0:
++        return new AuthenticationOk(length);
++      case 3:
++        return new AuthenticationCleartextPassword(length);
++      case 5:
++        return new AuthenticationMD5Password(length, this.#reader.bytes(4));
++      case 10: {
++        const mechanisms = [];
++        while (true) {
++          const mechanism = this.#reader.cstring();
++          if (mechanism.length === 0) {
++            return new AuthenticationSASL(length, mechanisms);
++          }
++          mechanisms.push(mechanism);
++        }
++      }
++      case 11:
++        return new AuthenticationSASLContinue(
++          length,
++          this.#reader.string(length - 8)
++        );
++      case 12:
++        return new AuthenticationSASLFinal(
++          length,
++          this.#reader.string(length - 8)
++        );
++      default:
++        throw new Error("Unknown authenticationOk message type " + code);
++    }
++  }
++  #parseErrorMessage(offset, length, bytes, name) {
++    this.#reader.setBuffer(offset, bytes);
++    const fields = {};
++    let fieldType = this.#reader.string(1);
++    while (fieldType !== "\0") {
++      fields[fieldType] = this.#reader.cstring();
++      fieldType = this.#reader.string(1);
++    }
++    const messageValue = fields.M;
++    const message = name === "notice" ? new NoticeMessage(length, messageValue) : new DatabaseError(messageValue, length, name);
++    message.severity = fields.S;
++    message.code = fields.C;
++    message.detail = fields.D;
++    message.hint = fields.H;
++    message.position = fields.P;
++    message.internalPosition = fields.p;
++    message.internalQuery = fields.q;
++    message.where = fields.W;
++    message.schema = fields.s;
++    message.table = fields.t;
++    message.column = fields.c;
++    message.dataType = fields.d;
++    message.constraint = fields.n;
++    message.file = fields.F;
++    message.line = fields.L;
++    message.routine = fields.R;
++    return message;
++  }
++};
++
++// src/index.ts
++var import_net = require("net");
++var CONNECTION_QUEUE_TIMEOUT = 6e4;
++var SSL_REQUEST_CODE = 80877103;
++var SSL_REQUEST_LENGTH = 8;
++var CANCEL_REQUEST_CODE = 80877102;
++var CANCEL_REQUEST_LENGTH = 16;
++var QueryQueueManager = class {
++  queue = [];
++  processing = false;
++  db;
++  debug;
++  activeHandlerId = null;
++  constructor(db, debug = false) {
++    this.db = db;
++    this.debug = debug;
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[QueryQueueManager] ${message}`, ...args);
++    }
++  }
++  async enqueue(handlerId, message, onData) {
++    return new Promise((resolve, reject) => {
++      const query = {
++        handlerId,
++        message,
++        resolve,
++        reject,
++        timestamp: Date.now(),
++        onData
++      };
++      this.queue.push(query);
++      this.log(
++        `enqueued query from handler #${handlerId}, queue size: ${this.queue.length}`
++      );
++      if (!this.processing) {
++        this.processQueue();
++      }
++    });
++  }
++  dequeueNextQuery() {
++    if (this.activeHandlerId === null) {
++      return this.queue.shift() ?? null;
++    }
++    const index = this.queue.findIndex(
++      (query) => query.handlerId === this.activeHandlerId
++    );
++    if (index === -1) {
++      this.log(
++        `waiting for more protocol messages from handler #${this.activeHandlerId}`
++      );
++      return null;
++    }
++    return this.queue.splice(index, 1)[0];
++  }
++  updateActiveHandler(handlerId, readyForQueryStatus, message) {
++    if (readyForQueryStatus === "I") {
++      this.log(`handler #${handlerId} released protocol ownership`);
++      this.activeHandlerId = null;
++      return;
++    }
++    if (readyForQueryStatus === null && message[0] === 88) {
++      this.log(`handler #${handlerId} released protocol ownership on terminate`);
++      this.activeHandlerId = null;
++      return;
++    }
++    this.activeHandlerId = handlerId;
++    if (readyForQueryStatus) {
++      this.log(
++        `handler #${handlerId} retained protocol ownership with ReadyForQuery status ${readyForQueryStatus}`
++      );
++    } else {
++      this.log(
++        `handler #${handlerId} retained protocol ownership until ReadyForQuery`
++      );
++    }
++  }
++  async processQueue() {
++    if (this.processing || this.queue.length === 0) {
++      return;
++    }
++    this.processing = true;
++    try {
++      while (this.queue.length > 0) {
++        const query = this.dequeueNextQuery();
++        if (!query) break;
++        const waitTime = Date.now() - query.timestamp;
++        this.log(
++          `processing query from handler #${query.handlerId} (waited ${waitTime}ms)`
++        );
++        let result = 0;
++        let readyForQueryStatus = null;
++        const parser = new Parser();
++        try {
++          await this.db.runExclusive(async () => {
++            return await this.db.execProtocolRawStream(query.message, {
++              onRawData: (data) => {
++                result += data.length;
++                parser.parse(data, (message) => {
++                  if (message.name === "readyForQuery") {
++                    readyForQueryStatus = message.status;
++                  }
++                });
++                query.onData(data);
++              }
++            });
++          });
++        } catch (error) {
++          this.log(`query from handler #${query.handlerId} failed:`, error);
++          if (this.activeHandlerId === query.handlerId) {
++            this.activeHandlerId = null;
++          }
++          query.reject(error);
++          continue;
++        }
++        this.log(
++          `query from handler #${query.handlerId} completed, ${result} bytes`
++        );
++        this.updateActiveHandler(
++          query.handlerId,
++          readyForQueryStatus,
++          query.message
++        );
++        query.resolve(result);
++      }
++    } finally {
++      this.processing = false;
++      this.log(`queue processing complete, queue length is`, this.queue.length);
++    }
++  }
++  getQueueLength() {
++    return this.queue.length;
++  }
++  clearQueueForHandler(handlerId) {
++    const before = this.queue.length;
++    this.queue = this.queue.filter((q) => {
++      if (q.handlerId === handlerId) {
++        q.reject(new Error("Handler disconnected"));
++        return false;
++      }
++      return true;
++    });
++    const removed = before - this.queue.length;
++    if (removed > 0) {
++      this.log(`cleared ${removed} queries for handler #${handlerId}`);
++    }
++  }
++  async clearTransactionIfNeeded(handlerId) {
++    if (this.activeHandlerId !== handlerId) {
++      return;
++    }
++    if (this.db.isInTransaction()) {
++      await this.db.exec("ROLLBACK");
++    }
++    this.activeHandlerId = null;
++    await this.processQueue();
++  }
++};
++var PGLiteSocketHandler = class _PGLiteSocketHandler extends EventTarget {
++  queryQueue;
++  socket = null;
++  active = false;
++  closeOnDetach;
++  inspect;
++  debug;
++  id;
++  messageBuffer = Buffer.alloc(0);
++  idleTimer;
++  idleTimeout;
++  lastActivityTime = Date.now();
++  // Static counter for generating unique handler IDs
++  static nextHandlerId = 1;
++  constructor(options) {
++    super();
++    this.queryQueue = options.queryQueue;
++    this.closeOnDetach = options.closeOnDetach ?? false;
++    this.inspect = options.inspect ?? false;
++    this.debug = options.debug ?? false;
++    this.idleTimeout = options.idleTimeout ?? 0;
++    this.id = _PGLiteSocketHandler.nextHandlerId++;
++    this.log("constructor: created new handler");
++  }
++  get handlerId() {
++    return this.id;
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[PGLiteSocketHandler#${this.id}] ${message}`, ...args);
++    }
++  }
++  async attach(socket) {
++    this.log(
++      `attach: attaching socket from ${socket.remoteAddress}:${socket.remotePort}`
++    );
++    if (this.socket) {
++      throw new Error("Socket already attached");
++    }
++    this.socket = socket;
++    this.active = true;
++    this.lastActivityTime = Date.now();
++    socket.setNoDelay(true);
++    if (this.idleTimeout > 0) {
++      this.resetIdleTimer();
++    }
++    this.log(`attach: setting up socket event handlers`);
++    socket.on("data", (data) => {
++      this.lastActivityTime = Date.now();
++      this.resetIdleTimer();
++      setImmediate(async () => {
++        try {
++          await this.handleData(data);
++        } catch (err) {
++          this.log("socket on data error: ", err);
++          this.handleError(err);
++        }
++      });
++    });
++    socket.on("error", (err) => {
++      setImmediate(() => this.handleError(err));
++    });
++    socket.on("close", () => {
++      setImmediate(() => this.handleClose());
++    });
++    this.log(`attach: socket handler ready`);
++    return this;
++  }
++  resetIdleTimer() {
++    if (this.idleTimeout <= 0) return;
++    if (this.idleTimer) {
++      clearTimeout(this.idleTimer);
++    }
++    this.idleTimer = setTimeout(() => {
++      const idleTime = Date.now() - this.lastActivityTime;
++      this.log(`idle timeout after ${idleTime}ms`);
++      this.handleError(new Error("Idle timeout"));
++    }, this.idleTimeout);
++  }
++  async detach(close) {
++    this.log(`detach: detaching socket, close=${close ?? this.closeOnDetach}`);
++    if (this.idleTimer) {
++      clearTimeout(this.idleTimer);
++      this.idleTimer = void 0;
++    }
++    if (!this.socket) {
++      this.log(`detach: no socket attached, nothing to do`);
++      return this;
++    }
++    this.queryQueue.clearQueueForHandler(this.id);
++    await this.queryQueue.clearTransactionIfNeeded(this.id);
++    if (!this.socket) {
++      return this;
++    }
++    this.socket.removeAllListeners("data");
++    this.socket.removeAllListeners("error");
++    this.socket.removeAllListeners("close");
++    if (close ?? this.closeOnDetach) {
++      if (this.socket.writable) {
++        this.log(`detach: closing socket`);
++        try {
++          this.socket.end();
++          this.socket.destroy();
++        } catch (err) {
++          this.log(`detach: error closing socket:`, err);
++        }
++      }
++    }
++    this.socket = null;
++    this.active = false;
++    this.messageBuffer = Buffer.alloc(0);
++    this.log(`detach: handler cleaned up`);
++    return this;
++  }
++  get isAttached() {
++    return this.socket !== null;
++  }
++  handleSslRequest() {
++    var _a;
++    if (this.messageBuffer.length < SSL_REQUEST_LENGTH) {
++      return false;
++    }
++    const len = this.messageBuffer.readInt32BE(0);
++    const code = this.messageBuffer.readInt32BE(4);
++    if (len === SSL_REQUEST_LENGTH && code === SSL_REQUEST_CODE) {
++      if ((_a = this.socket) == null ? void 0 : _a.writable) {
++        this.socket.write(Buffer.from("N"));
++      }
++      this.messageBuffer = this.messageBuffer.slice(SSL_REQUEST_LENGTH);
++      return true;
++    }
++    return false;
++  }
++  // CancelRequest arrives on its own connection during startup, before any
++  // typed message. PGlite has no backend process to signal, so we consume the
++  // message and silently drop it (the wire protocol expects no response).
++  handleCancelRequest() {
++    if (this.messageBuffer.length < CANCEL_REQUEST_LENGTH) {
++      return false;
++    }
++    const len = this.messageBuffer.readInt32BE(0);
++    const code = this.messageBuffer.readInt32BE(4);
++    if (len === CANCEL_REQUEST_LENGTH && code === CANCEL_REQUEST_CODE) {
++      this.messageBuffer = this.messageBuffer.slice(CANCEL_REQUEST_LENGTH);
++      this.log("handleData: CancelRequest received, ignoring (not supported)");
++      return true;
++    }
++    return false;
++  }
++  async handleData(data) {
++    if (!this.socket || !this.active) {
++      this.log(`handleData: no active socket, ignoring data`);
++      return 0;
++    }
++    this.log(`handleData: received ${data.length} bytes`);
++    this.messageBuffer = Buffer.concat([this.messageBuffer, data]);
++    this.inspectData("incoming", data);
++    try {
++      let totalProcessed = 0;
++      while (this.messageBuffer.length > 0) {
++        if (this.handleSslRequest()) {
++          continue;
++        }
++        if (this.handleCancelRequest()) {
++          continue;
++        }
++        let messageLength = 0;
++        let isComplete = false;
++        if (this.messageBuffer.length >= 4) {
++          const firstInt = this.messageBuffer.readInt32BE(0);
++          if (this.messageBuffer.length >= 8) {
++            const secondInt = this.messageBuffer.readInt32BE(4);
++            if (secondInt === 196608 || secondInt === 196608) {
++              messageLength = firstInt;
++              isComplete = this.messageBuffer.length >= messageLength;
++            }
++          }
++          if (!isComplete && this.messageBuffer.length >= 5) {
++            const msgLength = this.messageBuffer.readInt32BE(1);
++            messageLength = 1 + msgLength;
++            isComplete = this.messageBuffer.length >= messageLength;
++          }
++        }
++        if (!isComplete || messageLength === 0) {
++          this.log(
++            `handleData: incomplete message, buffering ${this.messageBuffer.length} bytes`
++          );
++          break;
++        }
++        const message = this.messageBuffer.slice(0, messageLength);
++        this.messageBuffer = this.messageBuffer.slice(messageLength);
++        this.log(`handleData: processing message of ${message.length} bytes`);
++        if (!this.active || !this.socket) {
++          this.log(`handleData: socket no longer active, stopping processing`);
++          break;
++        }
++        let socketWriteError = void 0;
++        await this.queryQueue.enqueue(
++          this.id,
++          new Uint8Array(message),
++          (data2) => {
++            var _a;
++            this.log(`handleData: received ${data2.length} bytes from PGlite`);
++            this.inspectData("outgoing", data2);
++            if (data2.length > 0 && this.socket && this.socket.writable && this.active) {
++              this.log(`handleData: writing response to socket`);
++              if ((_a = this.socket) == null ? void 0 : _a.writable) {
++                this.socket.write(Buffer.from(data2), (err) => {
++                  if (err) {
++                    this.log(`handleData: error writing to socket:`, err);
++                    socketWriteError = err;
++                  } else {
++                    this.log(`handleData: socket sent: ${data2.length} bytes`);
++                  }
++                });
++              } else {
++                this.log(`handleData: socket no longer writable`);
++              }
++            }
++            totalProcessed += data2.length;
++          }
++        );
++        if (socketWriteError) throw socketWriteError;
++      }
++      this.dispatchEvent(
++        new CustomEvent("data", {
++          detail: { incoming: data.length, outgoing: totalProcessed }
++        })
++      );
++      return totalProcessed;
++    } catch (err) {
++      this.log(`handleData: error processing data:`, err);
++      throw err;
++    }
++  }
++  handleError(err) {
++    var _a, _b;
++    if (!this.active) {
++      this.log(`handleError: handler not active, ignoring error`);
++      return;
++    }
++    if ((_a = err.message) == null ? void 0 : _a.includes("ECONNRESET")) {
++      this.log(
++        `handleError: client disconnected (ECONNRESET) - normal behavior`
++      );
++    } else if ((_b = err.message) == null ? void 0 : _b.includes("Idle timeout")) {
++      this.log(`handleError: connection idle timeout`);
++    } else {
++      this.log(`handleError:`, err);
++    }
++    this.active = false;
++    this.dispatchEvent(new CustomEvent("error", { detail: err }));
++    this.detach(true);
++  }
++  handleClose() {
++    this.log(`handleClose: socket closed`);
++    this.active = false;
++    this.dispatchEvent(new CustomEvent("close"));
++    this.detach(false);
++  }
++  inspectData(direction, data) {
++    if (!this.inspect) return;
++    console.log("-".repeat(75));
++    if (direction === "incoming") {
++      console.log("-> incoming", data.length, "bytes");
++    } else {
++      console.log("<- outgoing", data.length, "bytes");
++    }
++    for (let offset = 0; offset < data.length; offset += 16) {
++      const chunkSize = Math.min(16, data.length - offset);
++      let hexPart = "";
++      for (let i = 0; i < 16; i++) {
++        if (i < chunkSize) {
++          const byte = data[offset + i];
++          hexPart += byte.toString(16).padStart(2, "0") + " ";
++        } else {
++          hexPart += "   ";
++        }
++      }
++      let asciiPart = "";
++      for (let i = 0; i < chunkSize; i++) {
++        const byte = data[offset + i];
++        asciiPart += byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : ".";
++      }
++      console.log(
++        `${offset.toString(16).padStart(8, "0")}  ${hexPart} ${asciiPart}`
++      );
++    }
++  }
++};
++var PGLiteSocketServer = class extends EventTarget {
++  db;
++  server = null;
++  port;
++  host;
++  path;
++  active = false;
++  inspect;
++  debug;
++  idleTimeout;
++  maxConnections;
++  handlers = /* @__PURE__ */ new Set();
++  queryQueue;
++  constructor(options) {
++    super();
++    this.db = options.db;
++    if (options.path) {
++      this.path = options.path;
++    } else {
++      if (typeof options.port === "number") {
++        this.port = options.port ?? options.port;
++      } else {
++        this.port = 5432;
++      }
++      this.host = options.host || "127.0.0.1";
++    }
++    this.inspect = options.inspect ?? false;
++    this.debug = options.debug ?? false;
++    this.idleTimeout = options.idleTimeout ?? 0;
++    this.maxConnections = options.maxConnections ?? 1;
++    this.queryQueue = new QueryQueueManager(this.db, this.debug);
++    this.log(`constructor: created server on ${this.getServerConn()}`);
++    this.log(`constructor: max connections: ${this.maxConnections}`);
++    if (this.idleTimeout > 0) {
++      this.log(`constructor: idle timeout: ${this.idleTimeout}ms`);
++    }
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[PGLiteSocketServer] ${message}`, ...args);
++    }
++  }
++  async start() {
++    this.log(`start: starting server on ${this.getServerConn()}`);
++    if (this.server) {
++      throw new Error("Socket server already started");
++    }
++    await this.db.waitReady;
++    this.active = true;
++    this.server = (0, import_net.createServer)((socket) => {
++      setImmediate(() => this.handleConnection(socket));
++    });
++    this.server.maxConnections = this.maxConnections;
++    return new Promise((resolve, reject) => {
++      if (!this.server) return reject(new Error("Server not initialized"));
++      let listening = false;
++      this.server.on("error", (err) => {
++        this.log(`start: server error:`, err);
++        this.dispatchEvent(new CustomEvent("error", { detail: err }));
++        if (!listening) {
++          reject(err);
++        }
++      });
++      if (this.path) {
++        this.server.listen(this.path, () => {
++          listening = true;
++          this.log(`start: server listening on ${this.getServerConn()}`);
++          this.dispatchEvent(
++            new CustomEvent("listening", {
++              detail: { path: this.path }
++            })
++          );
++          resolve();
++        });
++      } else {
++        const server = this.server;
++        server.listen(this.port, this.host, () => {
++          listening = true;
++          const address = server.address();
++          if (address === null || typeof address !== "object") {
++            throw Error("Expected address info");
++          }
++          this.port = address.port;
++          this.log(`start: server listening on ${this.getServerConn()}`);
++          this.dispatchEvent(
++            new CustomEvent("listening", {
++              detail: { port: this.port, host: this.host }
++            })
++          );
++          resolve();
++        });
++      }
++    });
++  }
++  getServerConn() {
++    if (this.path) return this.path;
++    return `${this.host}:${this.port}`;
++  }
++  async stop() {
++    this.log(`stop: stopping server`);
++    this.active = false;
++    this.log(`stop: detaching ${this.handlers.size} handlers`);
++    for (const handler of this.handlers) {
++      handler.detach(true);
++    }
++    this.handlers.clear();
++    if (!this.server) {
++      this.log(`stop: server not running, nothing to do`);
++      return Promise.resolve();
++    }
++    return new Promise((resolve) => {
++      if (!this.server) return resolve();
++      this.server.close(() => {
++        this.log(`stop: server closed`);
++        this.server = null;
++        this.dispatchEvent(new CustomEvent("close"));
++        resolve();
++      });
++    });
++  }
++  async handleConnection(socket) {
++    const clientInfo = {
++      clientAddress: socket.remoteAddress || "unknown",
++      clientPort: socket.remotePort || 0
++    };
++    this.log(
++      `handleConnection: new connection from ${clientInfo.clientAddress}:${clientInfo.clientPort}`
++    );
++    this.log(
++      `handleConnection: active connections: ${this.handlers.size}, queued queries: ${this.queryQueue.getQueueLength()}`
++    );
++    if (!this.active) {
++      this.log(`handleConnection: server not active, closing connection`);
++      try {
++        socket.end();
++      } catch (err) {
++        this.log(`handleConnection: error closing socket:`, err);
++      }
++      return;
++    }
++    if (this.handlers.size >= this.maxConnections) {
++      this.log(`handleConnection: max connections reached, rejecting`);
++      socket.write(Buffer.from("Too many connections\n"));
++      socket.end();
++      return;
++    }
++    const handler = new PGLiteSocketHandler({
++      queryQueue: this.queryQueue,
++      closeOnDetach: true,
++      inspect: this.inspect,
++      debug: this.debug,
++      idleTimeout: this.idleTimeout
++    });
++    this.handlers.add(handler);
++    handler.addEventListener("error", (event) => {
++      var _a, _b;
++      const error = event.detail;
++      this.handlers.delete(handler);
++      if ((_a = error == null ? void 0 : error.message) == null ? void 0 : _a.includes("ECONNRESET")) {
++        this.log(
++          `handler #${handler.handlerId}: client disconnected (ECONNRESET)`
++        );
++      } else if ((_b = error == null ? void 0 : error.message) == null ? void 0 : _b.includes("Idle timeout")) {
++        this.log(`handler #${handler.handlerId}: idle timeout`);
++      } else {
++        this.log(`handler #${handler.handlerId}: error:`, error);
++      }
++    });
++    handler.addEventListener("close", () => {
++      this.log(`handler #${handler.handlerId}: closed`);
++      this.handlers.delete(handler);
++      this.log(`handleConnection: active connections: ${this.handlers.size}`);
++    });
++    try {
++      await handler.attach(socket);
++      this.dispatchEvent(new CustomEvent("connection", { detail: clientInfo }));
++    } catch (err) {
++      this.log(`handleConnection: error attaching socket:`, err);
++      this.handlers.delete(handler);
++      this.dispatchEvent(new CustomEvent("error", { detail: err }));
++      try {
++        socket.end();
++      } catch (closeErr) {
++        this.log(`handleConnection: error closing socket:`, closeErr);
++      }
++    }
++  }
++  getStats() {
++    return {
++      activeConnections: this.handlers.size,
++      queuedQueries: this.queryQueue.getQueueLength(),
++      maxConnections: this.maxConnections
++    };
++  }
++};
++// Annotate the CommonJS export names for ESM import in node:
++0 && (module.exports = {
++  CANCEL_REQUEST_CODE,
++  CANCEL_REQUEST_LENGTH,
++  CONNECTION_QUEUE_TIMEOUT,
++  PGLiteSocketHandler,
++  PGLiteSocketServer,
++  SSL_REQUEST_CODE,
++  SSL_REQUEST_LENGTH
++});
+diff --git a/dist/index.js b/dist/index.js
+index 81de4b6b2c5e58a09393a7020e1ffc2c34aa9749..a63a79a1bc2d3fb84b1c173c8ebe683f89951f68 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,2 +1,1322 @@
+-import{a,b,c,d,e,f,g}from"./chunk-4D4OME7M.js";export{d as CANCEL_REQUEST_CODE,e as CANCEL_REQUEST_LENGTH,a as CONNECTION_QUEUE_TIMEOUT,f as PGLiteSocketHandler,g as PGLiteSocketServer,b as SSL_REQUEST_CODE,c as SSL_REQUEST_LENGTH};
+-//# sourceMappingURL=index.js.map
+\ No newline at end of file
++// ../repo/packages/pg-protocol/src/string-utils.ts
++function byteLengthUtf8(str) {
++  let byteLength = str.length;
++  for (let i = str.length - 1; i >= 0; i--) {
++    const code = str.charCodeAt(i);
++    if (code > 127 && code <= 2047) byteLength++;
++    else if (code > 2047 && code <= 65535) byteLength += 2;
++    if (code >= 56320 && code <= 57343) i--;
++  }
++  return byteLength;
++}
++
++// ../repo/packages/pg-protocol/src/buffer-writer.ts
++var Writer = class {
++  constructor(size = 256) {
++    this.size = size;
++    this.#bufferView = this.#allocateBuffer(size);
++  }
++  #bufferView;
++  #offset = 5;
++  #littleEndian = false;
++  #encoder = new TextEncoder();
++  #headerPosition = 0;
++  #allocateBuffer(size) {
++    return new DataView(new ArrayBuffer(size));
++  }
++  #ensure(size) {
++    const remaining = this.#bufferView.byteLength - this.#offset;
++    if (remaining < size) {
++      const oldBuffer = this.#bufferView.buffer;
++      const newSize = oldBuffer.byteLength + (oldBuffer.byteLength >> 1) + size;
++      this.#bufferView = this.#allocateBuffer(newSize);
++      new Uint8Array(this.#bufferView.buffer).set(new Uint8Array(oldBuffer));
++    }
++  }
++  addInt32(num) {
++    this.#ensure(4);
++    this.#bufferView.setInt32(this.#offset, num, this.#littleEndian);
++    this.#offset += 4;
++    return this;
++  }
++  addInt16(num) {
++    this.#ensure(2);
++    this.#bufferView.setInt16(this.#offset, num, this.#littleEndian);
++    this.#offset += 2;
++    return this;
++  }
++  addUint16(num) {
++    this.#ensure(2);
++    this.#bufferView.setUint16(this.#offset, num, this.#littleEndian);
++    this.#offset += 2;
++    return this;
++  }
++  addCString(string) {
++    if (string) {
++      this.addString(string);
++    }
++    this.#ensure(1);
++    this.#bufferView.setUint8(this.#offset, 0);
++    this.#offset++;
++    return this;
++  }
++  addString(string = "") {
++    const length = byteLengthUtf8(string);
++    this.#ensure(length);
++    this.#encoder.encodeInto(
++      string,
++      new Uint8Array(this.#bufferView.buffer, this.#offset)
++    );
++    this.#offset += length;
++    return this;
++  }
++  add(otherBuffer) {
++    this.#ensure(otherBuffer.byteLength);
++    new Uint8Array(this.#bufferView.buffer).set(
++      new Uint8Array(otherBuffer),
++      this.#offset
++    );
++    this.#offset += otherBuffer.byteLength;
++    return this;
++  }
++  #join(code) {
++    if (code) {
++      this.#bufferView.setUint8(this.#headerPosition, code);
++      const length = this.#offset - (this.#headerPosition + 1);
++      this.#bufferView.setInt32(
++        this.#headerPosition + 1,
++        length,
++        this.#littleEndian
++      );
++    }
++    return this.#bufferView.buffer.slice(code ? 0 : 5, this.#offset);
++  }
++  flush(code) {
++    const result = this.#join(code);
++    this.#offset = 5;
++    this.#bufferView = this.#allocateBuffer(this.size);
++    return new Uint8Array(result);
++  }
++};
++
++// ../repo/packages/pg-protocol/src/serializer.ts
++var writer = new Writer();
++var paramWriter = new Writer();
++var emptyExecute = new Uint8Array([
++  69 /* execute */,
++  0,
++  0,
++  0,
++  9,
++  0,
++  0,
++  0,
++  0,
++  0
++]);
++var emptyDescribePortal = writer.addCString("P").flush(68 /* describe */);
++var emptyDescribeStatement = writer.addCString("S").flush(68 /* describe */);
++var codeOnlyBuffer = (code) => new Uint8Array([code, 0, 0, 0, 4]);
++var flushBuffer = codeOnlyBuffer(72 /* flush */);
++var syncBuffer = codeOnlyBuffer(83 /* sync */);
++var endBuffer = codeOnlyBuffer(88 /* end */);
++var copyDoneBuffer = codeOnlyBuffer(99 /* copyDone */);
++
++// ../repo/packages/pg-protocol/src/messages.ts
++var parseComplete = {
++  name: "parseComplete",
++  length: 5
++};
++var bindComplete = {
++  name: "bindComplete",
++  length: 5
++};
++var closeComplete = {
++  name: "closeComplete",
++  length: 5
++};
++var noData = {
++  name: "noData",
++  length: 5
++};
++var portalSuspended = {
++  name: "portalSuspended",
++  length: 5
++};
++var replicationStart = {
++  name: "replicationStart",
++  length: 4
++};
++var emptyQuery = {
++  name: "emptyQuery",
++  length: 4
++};
++var copyDone = {
++  name: "copyDone",
++  length: 4
++};
++var AuthenticationOk = class {
++  constructor(length) {
++    this.length = length;
++    this.name = "authenticationOk";
++  }
++};
++var AuthenticationCleartextPassword = class {
++  constructor(length) {
++    this.length = length;
++    this.name = "authenticationCleartextPassword";
++  }
++};
++var AuthenticationMD5Password = class {
++  constructor(length, salt) {
++    this.length = length;
++    this.salt = salt;
++    this.name = "authenticationMD5Password";
++  }
++};
++var AuthenticationSASL = class {
++  constructor(length, mechanisms) {
++    this.length = length;
++    this.mechanisms = mechanisms;
++    this.name = "authenticationSASL";
++  }
++};
++var AuthenticationSASLContinue = class {
++  constructor(length, data) {
++    this.length = length;
++    this.data = data;
++    this.name = "authenticationSASLContinue";
++  }
++};
++var AuthenticationSASLFinal = class {
++  constructor(length, data) {
++    this.length = length;
++    this.data = data;
++    this.name = "authenticationSASLFinal";
++  }
++};
++var DatabaseError = class extends Error {
++  constructor(message, length, name) {
++    super(message);
++    this.length = length;
++    this.name = name;
++  }
++};
++var CopyDataMessage = class {
++  constructor(length, chunk) {
++    this.length = length;
++    this.chunk = chunk;
++    this.name = "copyData";
++  }
++};
++var CopyResponse = class {
++  constructor(length, name, binary, columnCount) {
++    this.length = length;
++    this.name = name;
++    this.binary = binary;
++    this.columnTypes = new Array(columnCount);
++  }
++};
++var Field = class {
++  constructor(name, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, format) {
++    this.name = name;
++    this.tableID = tableID;
++    this.columnID = columnID;
++    this.dataTypeID = dataTypeID;
++    this.dataTypeSize = dataTypeSize;
++    this.dataTypeModifier = dataTypeModifier;
++    this.format = format;
++  }
++};
++var RowDescriptionMessage = class {
++  constructor(length, fieldCount) {
++    this.length = length;
++    this.fieldCount = fieldCount;
++    this.name = "rowDescription";
++    this.fields = new Array(this.fieldCount);
++  }
++};
++var ParameterDescriptionMessage = class {
++  constructor(length, parameterCount) {
++    this.length = length;
++    this.parameterCount = parameterCount;
++    this.name = "parameterDescription";
++    this.dataTypeIDs = new Array(this.parameterCount);
++  }
++};
++var ParameterStatusMessage = class {
++  constructor(length, parameterName, parameterValue) {
++    this.length = length;
++    this.parameterName = parameterName;
++    this.parameterValue = parameterValue;
++    this.name = "parameterStatus";
++  }
++};
++var BackendKeyDataMessage = class {
++  constructor(length, processID, secretKey) {
++    this.length = length;
++    this.processID = processID;
++    this.secretKey = secretKey;
++    this.name = "backendKeyData";
++  }
++};
++var NotificationResponseMessage = class {
++  constructor(length, processId, channel, payload) {
++    this.length = length;
++    this.processId = processId;
++    this.channel = channel;
++    this.payload = payload;
++    this.name = "notification";
++  }
++};
++var ReadyForQueryMessage = class {
++  constructor(length, status) {
++    this.length = length;
++    this.status = status;
++    this.name = "readyForQuery";
++  }
++};
++var CommandCompleteMessage = class {
++  constructor(length, text) {
++    this.length = length;
++    this.text = text;
++    this.name = "commandComplete";
++  }
++};
++var DataRowMessage = class {
++  constructor(length, fields) {
++    this.length = length;
++    this.fields = fields;
++    this.name = "dataRow";
++    this.fieldCount = fields.length;
++  }
++};
++var NoticeMessage = class {
++  constructor(length, message) {
++    this.length = length;
++    this.message = message;
++    this.name = "notice";
++  }
++};
++
++// ../repo/packages/pg-protocol/src/types.ts
++var Modes = {
++  text: 0,
++  binary: 1
++};
++
++// ../repo/packages/pg-protocol/src/buffer-reader.ts
++var emptyBuffer = new ArrayBuffer(0);
++var BufferReader = class {
++  #bufferView = new DataView(emptyBuffer);
++  #offset;
++  // TODO(bmc): support non-utf8 encoding?
++  #encoding = "utf-8";
++  #decoder = new TextDecoder(this.#encoding);
++  #littleEndian = false;
++  constructor(offset = 0) {
++    this.#offset = offset;
++  }
++  setBuffer(offset, buffer) {
++    this.#offset = offset;
++    this.#bufferView = new DataView(buffer);
++  }
++  int16() {
++    const result = this.#bufferView.getInt16(this.#offset, this.#littleEndian);
++    this.#offset += 2;
++    return result;
++  }
++  uint16() {
++    const result = this.#bufferView.getUint16(this.#offset, this.#littleEndian);
++    this.#offset += 2;
++    return result;
++  }
++  byte() {
++    const result = this.#bufferView.getUint8(this.#offset);
++    this.#offset++;
++    return result;
++  }
++  int32() {
++    const result = this.#bufferView.getInt32(this.#offset, this.#littleEndian);
++    this.#offset += 4;
++    return result;
++  }
++  string(length) {
++    const result = this.#decoder.decode(this.bytes(length));
++    return result;
++  }
++  cstring() {
++    const start = this.#offset;
++    let end = start;
++    while (this.#bufferView.getUint8(end++) !== 0) {
++    }
++    const result = this.string(end - start - 1);
++    this.#offset = end;
++    return result;
++  }
++  bytes(length) {
++    const result = this.#bufferView.buffer.slice(
++      this.#offset,
++      this.#offset + length
++    );
++    this.#offset += length;
++    return new Uint8Array(result);
++  }
++};
++
++// ../repo/packages/pg-protocol/src/parser.ts
++var CODE_LENGTH = 1;
++var LEN_LENGTH = 4;
++var HEADER_LENGTH = CODE_LENGTH + LEN_LENGTH;
++var emptyBuffer2 = new ArrayBuffer(0);
++var Parser = class {
++  #bufferView = new DataView(emptyBuffer2);
++  #bufferRemainingLength = 0;
++  #bufferOffset = 0;
++  #reader = new BufferReader();
++  parse(buffer, callback) {
++    this.#mergeBuffer(
++      ArrayBuffer.isView(buffer) ? buffer.buffer.slice(
++        buffer.byteOffset,
++        buffer.byteOffset + buffer.byteLength
++      ) : buffer
++    );
++    const bufferFullLength = this.#bufferOffset + this.#bufferRemainingLength;
++    let offset = this.#bufferOffset;
++    while (offset + HEADER_LENGTH <= bufferFullLength) {
++      const code = this.#bufferView.getUint8(offset);
++      const length = this.#bufferView.getUint32(offset + CODE_LENGTH, false);
++      const fullMessageLength = CODE_LENGTH + length;
++      if (fullMessageLength + offset <= bufferFullLength && length > 0) {
++        let message;
++        try {
++          message = this.#handlePacket(
++            offset + HEADER_LENGTH,
++            code,
++            length,
++            this.#bufferView.buffer
++          );
++        } catch (error) {
++          this.#resetBuffer();
++          throw error;
++        }
++        callback(message);
++        offset += fullMessageLength;
++      } else {
++        break;
++      }
++    }
++    if (offset === bufferFullLength) {
++      this.#resetBuffer();
++    } else {
++      this.#bufferRemainingLength = bufferFullLength - offset;
++      this.#bufferOffset = offset;
++    }
++  }
++  #resetBuffer() {
++    this.#bufferView = new DataView(emptyBuffer2);
++    this.#bufferRemainingLength = 0;
++    this.#bufferOffset = 0;
++  }
++  #mergeBuffer(buffer) {
++    if (this.#bufferRemainingLength > 0) {
++      const newLength = this.#bufferRemainingLength + buffer.byteLength;
++      const newFullLength = newLength + this.#bufferOffset;
++      if (newFullLength > this.#bufferView.byteLength) {
++        let newBuffer;
++        if (newLength <= this.#bufferView.byteLength && this.#bufferOffset >= this.#bufferRemainingLength) {
++          newBuffer = this.#bufferView.buffer;
++        } else {
++          let newBufferLength = this.#bufferView.byteLength * 2;
++          while (newLength >= newBufferLength) {
++            newBufferLength *= 2;
++          }
++          newBuffer = new ArrayBuffer(newBufferLength);
++        }
++        new Uint8Array(newBuffer).set(
++          new Uint8Array(
++            this.#bufferView.buffer,
++            this.#bufferOffset,
++            this.#bufferRemainingLength
++          )
++        );
++        this.#bufferView = new DataView(newBuffer);
++        this.#bufferOffset = 0;
++      }
++      new Uint8Array(this.#bufferView.buffer).set(
++        new Uint8Array(buffer),
++        this.#bufferOffset + this.#bufferRemainingLength
++      );
++      this.#bufferRemainingLength = newLength;
++    } else {
++      this.#bufferView = new DataView(buffer);
++      this.#bufferOffset = 0;
++      this.#bufferRemainingLength = buffer.byteLength;
++    }
++  }
++  #handlePacket(offset, code, length, bytes) {
++    switch (code) {
++      case 50 /* BindComplete */:
++        return bindComplete;
++      case 49 /* ParseComplete */:
++        return parseComplete;
++      case 51 /* CloseComplete */:
++        return closeComplete;
++      case 110 /* NoData */:
++        return noData;
++      case 115 /* PortalSuspended */:
++        return portalSuspended;
++      case 99 /* CopyDone */:
++        return copyDone;
++      case 87 /* ReplicationStart */:
++        return replicationStart;
++      case 73 /* EmptyQuery */:
++        return emptyQuery;
++      case 68 /* DataRow */:
++        return this.#parseDataRowMessage(offset, length, bytes);
++      case 67 /* CommandComplete */:
++        return this.#parseCommandCompleteMessage(offset, length, bytes);
++      case 90 /* ReadyForQuery */:
++        return this.#parseReadyForQueryMessage(offset, length, bytes);
++      case 65 /* NotificationResponse */:
++        return this.#parseNotificationMessage(offset, length, bytes);
++      case 82 /* AuthenticationResponse */:
++        return this.#parseAuthenticationResponse(offset, length, bytes);
++      case 83 /* ParameterStatus */:
++        return this.#parseParameterStatusMessage(offset, length, bytes);
++      case 75 /* BackendKeyData */:
++        return this.#parseBackendKeyData(offset, length, bytes);
++      case 69 /* ErrorMessage */:
++        return this.#parseErrorMessage(offset, length, bytes, "error");
++      case 78 /* NoticeMessage */:
++        return this.#parseErrorMessage(offset, length, bytes, "notice");
++      case 84 /* RowDescriptionMessage */:
++        return this.#parseRowDescriptionMessage(offset, length, bytes);
++      case 116 /* ParameterDescriptionMessage */:
++        return this.#parseParameterDescriptionMessage(offset, length, bytes);
++      case 71 /* CopyIn */:
++        return this.#parseCopyInMessage(offset, length, bytes);
++      case 72 /* CopyOut */:
++        return this.#parseCopyOutMessage(offset, length, bytes);
++      case 100 /* CopyData */:
++        return this.#parseCopyData(offset, length, bytes);
++      default:
++        return new DatabaseError(
++          "received invalid response: " + code.toString(16),
++          length,
++          "error"
++        );
++    }
++  }
++  #parseReadyForQueryMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const status = this.#reader.string(1);
++    return new ReadyForQueryMessage(length, status);
++  }
++  #parseCommandCompleteMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const text = this.#reader.cstring();
++    return new CommandCompleteMessage(length, text);
++  }
++  #parseCopyData(offset, length, bytes) {
++    const chunk = bytes.slice(offset, offset + (length - 4));
++    return new CopyDataMessage(length, new Uint8Array(chunk));
++  }
++  #parseCopyInMessage(offset, length, bytes) {
++    return this.#parseCopyMessage(offset, length, bytes, "copyInResponse");
++  }
++  #parseCopyOutMessage(offset, length, bytes) {
++    return this.#parseCopyMessage(offset, length, bytes, "copyOutResponse");
++  }
++  #parseCopyMessage(offset, length, bytes, messageName) {
++    this.#reader.setBuffer(offset, bytes);
++    const isBinary = this.#reader.byte() !== 0;
++    const columnCount = this.#reader.int16();
++    const message = new CopyResponse(length, messageName, isBinary, columnCount);
++    for (let i = 0; i < columnCount; i++) {
++      message.columnTypes[i] = this.#reader.int16();
++    }
++    return message;
++  }
++  #parseNotificationMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const processId = this.#reader.int32();
++    const channel = this.#reader.cstring();
++    const payload = this.#reader.cstring();
++    return new NotificationResponseMessage(length, processId, channel, payload);
++  }
++  #parseRowDescriptionMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const fieldCount = this.#reader.int16();
++    const message = new RowDescriptionMessage(length, fieldCount);
++    for (let i = 0; i < fieldCount; i++) {
++      message.fields[i] = this.#parseField();
++    }
++    return message;
++  }
++  #parseField() {
++    const name = this.#reader.cstring();
++    const tableID = this.#reader.int32();
++    const columnID = this.#reader.int16();
++    const dataTypeID = this.#reader.int32();
++    const dataTypeSize = this.#reader.int16();
++    const dataTypeModifier = this.#reader.int32();
++    const mode = this.#reader.int16() === 0 ? Modes.text : Modes.binary;
++    return new Field(
++      name,
++      tableID,
++      columnID,
++      dataTypeID,
++      dataTypeSize,
++      dataTypeModifier,
++      mode
++    );
++  }
++  #parseParameterDescriptionMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const parameterCount = this.#reader.uint16();
++    const message = new ParameterDescriptionMessage(length, parameterCount);
++    for (let i = 0; i < parameterCount; i++) {
++      message.dataTypeIDs[i] = this.#reader.int32();
++    }
++    return message;
++  }
++  #parseDataRowMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const fieldCount = this.#reader.int16();
++    const fields = new Array(fieldCount);
++    for (let i = 0; i < fieldCount; i++) {
++      const len = this.#reader.int32();
++      fields[i] = len === -1 ? null : this.#reader.string(len);
++    }
++    return new DataRowMessage(length, fields);
++  }
++  #parseParameterStatusMessage(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const name = this.#reader.cstring();
++    const value = this.#reader.cstring();
++    return new ParameterStatusMessage(length, name, value);
++  }
++  #parseBackendKeyData(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const processID = this.#reader.int32();
++    const secretKey = this.#reader.int32();
++    return new BackendKeyDataMessage(length, processID, secretKey);
++  }
++  #parseAuthenticationResponse(offset, length, bytes) {
++    this.#reader.setBuffer(offset, bytes);
++    const code = this.#reader.int32();
++    switch (code) {
++      case 0:
++        return new AuthenticationOk(length);
++      case 3:
++        return new AuthenticationCleartextPassword(length);
++      case 5:
++        return new AuthenticationMD5Password(length, this.#reader.bytes(4));
++      case 10: {
++        const mechanisms = [];
++        while (true) {
++          const mechanism = this.#reader.cstring();
++          if (mechanism.length === 0) {
++            return new AuthenticationSASL(length, mechanisms);
++          }
++          mechanisms.push(mechanism);
++        }
++      }
++      case 11:
++        return new AuthenticationSASLContinue(
++          length,
++          this.#reader.string(length - 8)
++        );
++      case 12:
++        return new AuthenticationSASLFinal(
++          length,
++          this.#reader.string(length - 8)
++        );
++      default:
++        throw new Error("Unknown authenticationOk message type " + code);
++    }
++  }
++  #parseErrorMessage(offset, length, bytes, name) {
++    this.#reader.setBuffer(offset, bytes);
++    const fields = {};
++    let fieldType = this.#reader.string(1);
++    while (fieldType !== "\0") {
++      fields[fieldType] = this.#reader.cstring();
++      fieldType = this.#reader.string(1);
++    }
++    const messageValue = fields.M;
++    const message = name === "notice" ? new NoticeMessage(length, messageValue) : new DatabaseError(messageValue, length, name);
++    message.severity = fields.S;
++    message.code = fields.C;
++    message.detail = fields.D;
++    message.hint = fields.H;
++    message.position = fields.P;
++    message.internalPosition = fields.p;
++    message.internalQuery = fields.q;
++    message.where = fields.W;
++    message.schema = fields.s;
++    message.table = fields.t;
++    message.column = fields.c;
++    message.dataType = fields.d;
++    message.constraint = fields.n;
++    message.file = fields.F;
++    message.line = fields.L;
++    message.routine = fields.R;
++    return message;
++  }
++};
++
++// src/index.ts
++import { createServer } from "net";
++var CONNECTION_QUEUE_TIMEOUT = 6e4;
++var SSL_REQUEST_CODE = 80877103;
++var SSL_REQUEST_LENGTH = 8;
++var CANCEL_REQUEST_CODE = 80877102;
++var CANCEL_REQUEST_LENGTH = 16;
++var QueryQueueManager = class {
++  queue = [];
++  processing = false;
++  db;
++  debug;
++  activeHandlerId = null;
++  constructor(db, debug = false) {
++    this.db = db;
++    this.debug = debug;
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[QueryQueueManager] ${message}`, ...args);
++    }
++  }
++  async enqueue(handlerId, message, onData) {
++    return new Promise((resolve, reject) => {
++      const query = {
++        handlerId,
++        message,
++        resolve,
++        reject,
++        timestamp: Date.now(),
++        onData
++      };
++      this.queue.push(query);
++      this.log(
++        `enqueued query from handler #${handlerId}, queue size: ${this.queue.length}`
++      );
++      if (!this.processing) {
++        this.processQueue();
++      }
++    });
++  }
++  dequeueNextQuery() {
++    if (this.activeHandlerId === null) {
++      return this.queue.shift() ?? null;
++    }
++    const index = this.queue.findIndex(
++      (query) => query.handlerId === this.activeHandlerId
++    );
++    if (index === -1) {
++      this.log(
++        `waiting for more protocol messages from handler #${this.activeHandlerId}`
++      );
++      return null;
++    }
++    return this.queue.splice(index, 1)[0];
++  }
++  updateActiveHandler(handlerId, readyForQueryStatus, message) {
++    if (readyForQueryStatus === "I") {
++      this.log(`handler #${handlerId} released protocol ownership`);
++      this.activeHandlerId = null;
++      return;
++    }
++    if (readyForQueryStatus === null && message[0] === 88) {
++      this.log(`handler #${handlerId} released protocol ownership on terminate`);
++      this.activeHandlerId = null;
++      return;
++    }
++    this.activeHandlerId = handlerId;
++    if (readyForQueryStatus) {
++      this.log(
++        `handler #${handlerId} retained protocol ownership with ReadyForQuery status ${readyForQueryStatus}`
++      );
++    } else {
++      this.log(
++        `handler #${handlerId} retained protocol ownership until ReadyForQuery`
++      );
++    }
++  }
++  async processQueue() {
++    if (this.processing || this.queue.length === 0) {
++      return;
++    }
++    this.processing = true;
++    try {
++      while (this.queue.length > 0) {
++        const query = this.dequeueNextQuery();
++        if (!query) break;
++        const waitTime = Date.now() - query.timestamp;
++        this.log(
++          `processing query from handler #${query.handlerId} (waited ${waitTime}ms)`
++        );
++        let result = 0;
++        let readyForQueryStatus = null;
++        const parser = new Parser();
++        try {
++          await this.db.runExclusive(async () => {
++            return await this.db.execProtocolRawStream(query.message, {
++              onRawData: (data) => {
++                result += data.length;
++                parser.parse(data, (message) => {
++                  if (message.name === "readyForQuery") {
++                    readyForQueryStatus = message.status;
++                  }
++                });
++                query.onData(data);
++              }
++            });
++          });
++        } catch (error) {
++          this.log(`query from handler #${query.handlerId} failed:`, error);
++          if (this.activeHandlerId === query.handlerId) {
++            this.activeHandlerId = null;
++          }
++          query.reject(error);
++          continue;
++        }
++        this.log(
++          `query from handler #${query.handlerId} completed, ${result} bytes`
++        );
++        this.updateActiveHandler(
++          query.handlerId,
++          readyForQueryStatus,
++          query.message
++        );
++        query.resolve(result);
++      }
++    } finally {
++      this.processing = false;
++      this.log(`queue processing complete, queue length is`, this.queue.length);
++    }
++  }
++  getQueueLength() {
++    return this.queue.length;
++  }
++  clearQueueForHandler(handlerId) {
++    const before = this.queue.length;
++    this.queue = this.queue.filter((q) => {
++      if (q.handlerId === handlerId) {
++        q.reject(new Error("Handler disconnected"));
++        return false;
++      }
++      return true;
++    });
++    const removed = before - this.queue.length;
++    if (removed > 0) {
++      this.log(`cleared ${removed} queries for handler #${handlerId}`);
++    }
++  }
++  async clearTransactionIfNeeded(handlerId) {
++    if (this.activeHandlerId !== handlerId) {
++      return;
++    }
++    if (this.db.isInTransaction()) {
++      await this.db.exec("ROLLBACK");
++    }
++    this.activeHandlerId = null;
++    await this.processQueue();
++  }
++};
++var PGLiteSocketHandler = class _PGLiteSocketHandler extends EventTarget {
++  queryQueue;
++  socket = null;
++  active = false;
++  closeOnDetach;
++  inspect;
++  debug;
++  id;
++  messageBuffer = Buffer.alloc(0);
++  idleTimer;
++  idleTimeout;
++  lastActivityTime = Date.now();
++  // Static counter for generating unique handler IDs
++  static nextHandlerId = 1;
++  constructor(options) {
++    super();
++    this.queryQueue = options.queryQueue;
++    this.closeOnDetach = options.closeOnDetach ?? false;
++    this.inspect = options.inspect ?? false;
++    this.debug = options.debug ?? false;
++    this.idleTimeout = options.idleTimeout ?? 0;
++    this.id = _PGLiteSocketHandler.nextHandlerId++;
++    this.log("constructor: created new handler");
++  }
++  get handlerId() {
++    return this.id;
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[PGLiteSocketHandler#${this.id}] ${message}`, ...args);
++    }
++  }
++  async attach(socket) {
++    this.log(
++      `attach: attaching socket from ${socket.remoteAddress}:${socket.remotePort}`
++    );
++    if (this.socket) {
++      throw new Error("Socket already attached");
++    }
++    this.socket = socket;
++    this.active = true;
++    this.lastActivityTime = Date.now();
++    socket.setNoDelay(true);
++    if (this.idleTimeout > 0) {
++      this.resetIdleTimer();
++    }
++    this.log(`attach: setting up socket event handlers`);
++    socket.on("data", (data) => {
++      this.lastActivityTime = Date.now();
++      this.resetIdleTimer();
++      setImmediate(async () => {
++        try {
++          await this.handleData(data);
++        } catch (err) {
++          this.log("socket on data error: ", err);
++          this.handleError(err);
++        }
++      });
++    });
++    socket.on("error", (err) => {
++      setImmediate(() => this.handleError(err));
++    });
++    socket.on("close", () => {
++      setImmediate(() => this.handleClose());
++    });
++    this.log(`attach: socket handler ready`);
++    return this;
++  }
++  resetIdleTimer() {
++    if (this.idleTimeout <= 0) return;
++    if (this.idleTimer) {
++      clearTimeout(this.idleTimer);
++    }
++    this.idleTimer = setTimeout(() => {
++      const idleTime = Date.now() - this.lastActivityTime;
++      this.log(`idle timeout after ${idleTime}ms`);
++      this.handleError(new Error("Idle timeout"));
++    }, this.idleTimeout);
++  }
++  async detach(close) {
++    this.log(`detach: detaching socket, close=${close ?? this.closeOnDetach}`);
++    if (this.idleTimer) {
++      clearTimeout(this.idleTimer);
++      this.idleTimer = void 0;
++    }
++    if (!this.socket) {
++      this.log(`detach: no socket attached, nothing to do`);
++      return this;
++    }
++    this.queryQueue.clearQueueForHandler(this.id);
++    await this.queryQueue.clearTransactionIfNeeded(this.id);
++    if (!this.socket) {
++      return this;
++    }
++    this.socket.removeAllListeners("data");
++    this.socket.removeAllListeners("error");
++    this.socket.removeAllListeners("close");
++    if (close ?? this.closeOnDetach) {
++      if (this.socket.writable) {
++        this.log(`detach: closing socket`);
++        try {
++          this.socket.end();
++          this.socket.destroy();
++        } catch (err) {
++          this.log(`detach: error closing socket:`, err);
++        }
++      }
++    }
++    this.socket = null;
++    this.active = false;
++    this.messageBuffer = Buffer.alloc(0);
++    this.log(`detach: handler cleaned up`);
++    return this;
++  }
++  get isAttached() {
++    return this.socket !== null;
++  }
++  handleSslRequest() {
++    var _a;
++    if (this.messageBuffer.length < SSL_REQUEST_LENGTH) {
++      return false;
++    }
++    const len = this.messageBuffer.readInt32BE(0);
++    const code = this.messageBuffer.readInt32BE(4);
++    if (len === SSL_REQUEST_LENGTH && code === SSL_REQUEST_CODE) {
++      if ((_a = this.socket) == null ? void 0 : _a.writable) {
++        this.socket.write(Buffer.from("N"));
++      }
++      this.messageBuffer = this.messageBuffer.slice(SSL_REQUEST_LENGTH);
++      return true;
++    }
++    return false;
++  }
++  // CancelRequest arrives on its own connection during startup, before any
++  // typed message. PGlite has no backend process to signal, so we consume the
++  // message and silently drop it (the wire protocol expects no response).
++  handleCancelRequest() {
++    if (this.messageBuffer.length < CANCEL_REQUEST_LENGTH) {
++      return false;
++    }
++    const len = this.messageBuffer.readInt32BE(0);
++    const code = this.messageBuffer.readInt32BE(4);
++    if (len === CANCEL_REQUEST_LENGTH && code === CANCEL_REQUEST_CODE) {
++      this.messageBuffer = this.messageBuffer.slice(CANCEL_REQUEST_LENGTH);
++      this.log("handleData: CancelRequest received, ignoring (not supported)");
++      return true;
++    }
++    return false;
++  }
++  async handleData(data) {
++    if (!this.socket || !this.active) {
++      this.log(`handleData: no active socket, ignoring data`);
++      return 0;
++    }
++    this.log(`handleData: received ${data.length} bytes`);
++    this.messageBuffer = Buffer.concat([this.messageBuffer, data]);
++    this.inspectData("incoming", data);
++    try {
++      let totalProcessed = 0;
++      while (this.messageBuffer.length > 0) {
++        if (this.handleSslRequest()) {
++          continue;
++        }
++        if (this.handleCancelRequest()) {
++          continue;
++        }
++        let messageLength = 0;
++        let isComplete = false;
++        if (this.messageBuffer.length >= 4) {
++          const firstInt = this.messageBuffer.readInt32BE(0);
++          if (this.messageBuffer.length >= 8) {
++            const secondInt = this.messageBuffer.readInt32BE(4);
++            if (secondInt === 196608 || secondInt === 196608) {
++              messageLength = firstInt;
++              isComplete = this.messageBuffer.length >= messageLength;
++            }
++          }
++          if (!isComplete && this.messageBuffer.length >= 5) {
++            const msgLength = this.messageBuffer.readInt32BE(1);
++            messageLength = 1 + msgLength;
++            isComplete = this.messageBuffer.length >= messageLength;
++          }
++        }
++        if (!isComplete || messageLength === 0) {
++          this.log(
++            `handleData: incomplete message, buffering ${this.messageBuffer.length} bytes`
++          );
++          break;
++        }
++        const message = this.messageBuffer.slice(0, messageLength);
++        this.messageBuffer = this.messageBuffer.slice(messageLength);
++        this.log(`handleData: processing message of ${message.length} bytes`);
++        if (!this.active || !this.socket) {
++          this.log(`handleData: socket no longer active, stopping processing`);
++          break;
++        }
++        let socketWriteError = void 0;
++        await this.queryQueue.enqueue(
++          this.id,
++          new Uint8Array(message),
++          (data2) => {
++            var _a;
++            this.log(`handleData: received ${data2.length} bytes from PGlite`);
++            this.inspectData("outgoing", data2);
++            if (data2.length > 0 && this.socket && this.socket.writable && this.active) {
++              this.log(`handleData: writing response to socket`);
++              if ((_a = this.socket) == null ? void 0 : _a.writable) {
++                this.socket.write(Buffer.from(data2), (err) => {
++                  if (err) {
++                    this.log(`handleData: error writing to socket:`, err);
++                    socketWriteError = err;
++                  } else {
++                    this.log(`handleData: socket sent: ${data2.length} bytes`);
++                  }
++                });
++              } else {
++                this.log(`handleData: socket no longer writable`);
++              }
++            }
++            totalProcessed += data2.length;
++          }
++        );
++        if (socketWriteError) throw socketWriteError;
++      }
++      this.dispatchEvent(
++        new CustomEvent("data", {
++          detail: { incoming: data.length, outgoing: totalProcessed }
++        })
++      );
++      return totalProcessed;
++    } catch (err) {
++      this.log(`handleData: error processing data:`, err);
++      throw err;
++    }
++  }
++  handleError(err) {
++    var _a, _b;
++    if (!this.active) {
++      this.log(`handleError: handler not active, ignoring error`);
++      return;
++    }
++    if ((_a = err.message) == null ? void 0 : _a.includes("ECONNRESET")) {
++      this.log(
++        `handleError: client disconnected (ECONNRESET) - normal behavior`
++      );
++    } else if ((_b = err.message) == null ? void 0 : _b.includes("Idle timeout")) {
++      this.log(`handleError: connection idle timeout`);
++    } else {
++      this.log(`handleError:`, err);
++    }
++    this.active = false;
++    this.dispatchEvent(new CustomEvent("error", { detail: err }));
++    this.detach(true);
++  }
++  handleClose() {
++    this.log(`handleClose: socket closed`);
++    this.active = false;
++    this.dispatchEvent(new CustomEvent("close"));
++    this.detach(false);
++  }
++  inspectData(direction, data) {
++    if (!this.inspect) return;
++    console.log("-".repeat(75));
++    if (direction === "incoming") {
++      console.log("-> incoming", data.length, "bytes");
++    } else {
++      console.log("<- outgoing", data.length, "bytes");
++    }
++    for (let offset = 0; offset < data.length; offset += 16) {
++      const chunkSize = Math.min(16, data.length - offset);
++      let hexPart = "";
++      for (let i = 0; i < 16; i++) {
++        if (i < chunkSize) {
++          const byte = data[offset + i];
++          hexPart += byte.toString(16).padStart(2, "0") + " ";
++        } else {
++          hexPart += "   ";
++        }
++      }
++      let asciiPart = "";
++      for (let i = 0; i < chunkSize; i++) {
++        const byte = data[offset + i];
++        asciiPart += byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : ".";
++      }
++      console.log(
++        `${offset.toString(16).padStart(8, "0")}  ${hexPart} ${asciiPart}`
++      );
++    }
++  }
++};
++var PGLiteSocketServer = class extends EventTarget {
++  db;
++  server = null;
++  port;
++  host;
++  path;
++  active = false;
++  inspect;
++  debug;
++  idleTimeout;
++  maxConnections;
++  handlers = /* @__PURE__ */ new Set();
++  queryQueue;
++  constructor(options) {
++    super();
++    this.db = options.db;
++    if (options.path) {
++      this.path = options.path;
++    } else {
++      if (typeof options.port === "number") {
++        this.port = options.port ?? options.port;
++      } else {
++        this.port = 5432;
++      }
++      this.host = options.host || "127.0.0.1";
++    }
++    this.inspect = options.inspect ?? false;
++    this.debug = options.debug ?? false;
++    this.idleTimeout = options.idleTimeout ?? 0;
++    this.maxConnections = options.maxConnections ?? 1;
++    this.queryQueue = new QueryQueueManager(this.db, this.debug);
++    this.log(`constructor: created server on ${this.getServerConn()}`);
++    this.log(`constructor: max connections: ${this.maxConnections}`);
++    if (this.idleTimeout > 0) {
++      this.log(`constructor: idle timeout: ${this.idleTimeout}ms`);
++    }
++  }
++  log(message, ...args) {
++    if (this.debug) {
++      console.log(`[PGLiteSocketServer] ${message}`, ...args);
++    }
++  }
++  async start() {
++    this.log(`start: starting server on ${this.getServerConn()}`);
++    if (this.server) {
++      throw new Error("Socket server already started");
++    }
++    await this.db.waitReady;
++    this.active = true;
++    this.server = createServer((socket) => {
++      setImmediate(() => this.handleConnection(socket));
++    });
++    this.server.maxConnections = this.maxConnections;
++    return new Promise((resolve, reject) => {
++      if (!this.server) return reject(new Error("Server not initialized"));
++      let listening = false;
++      this.server.on("error", (err) => {
++        this.log(`start: server error:`, err);
++        this.dispatchEvent(new CustomEvent("error", { detail: err }));
++        if (!listening) {
++          reject(err);
++        }
++      });
++      if (this.path) {
++        this.server.listen(this.path, () => {
++          listening = true;
++          this.log(`start: server listening on ${this.getServerConn()}`);
++          this.dispatchEvent(
++            new CustomEvent("listening", {
++              detail: { path: this.path }
++            })
++          );
++          resolve();
++        });
++      } else {
++        const server = this.server;
++        server.listen(this.port, this.host, () => {
++          listening = true;
++          const address = server.address();
++          if (address === null || typeof address !== "object") {
++            throw Error("Expected address info");
++          }
++          this.port = address.port;
++          this.log(`start: server listening on ${this.getServerConn()}`);
++          this.dispatchEvent(
++            new CustomEvent("listening", {
++              detail: { port: this.port, host: this.host }
++            })
++          );
++          resolve();
++        });
++      }
++    });
++  }
++  getServerConn() {
++    if (this.path) return this.path;
++    return `${this.host}:${this.port}`;
++  }
++  async stop() {
++    this.log(`stop: stopping server`);
++    this.active = false;
++    this.log(`stop: detaching ${this.handlers.size} handlers`);
++    for (const handler of this.handlers) {
++      handler.detach(true);
++    }
++    this.handlers.clear();
++    if (!this.server) {
++      this.log(`stop: server not running, nothing to do`);
++      return Promise.resolve();
++    }
++    return new Promise((resolve) => {
++      if (!this.server) return resolve();
++      this.server.close(() => {
++        this.log(`stop: server closed`);
++        this.server = null;
++        this.dispatchEvent(new CustomEvent("close"));
++        resolve();
++      });
++    });
++  }
++  async handleConnection(socket) {
++    const clientInfo = {
++      clientAddress: socket.remoteAddress || "unknown",
++      clientPort: socket.remotePort || 0
++    };
++    this.log(
++      `handleConnection: new connection from ${clientInfo.clientAddress}:${clientInfo.clientPort}`
++    );
++    this.log(
++      `handleConnection: active connections: ${this.handlers.size}, queued queries: ${this.queryQueue.getQueueLength()}`
++    );
++    if (!this.active) {
++      this.log(`handleConnection: server not active, closing connection`);
++      try {
++        socket.end();
++      } catch (err) {
++        this.log(`handleConnection: error closing socket:`, err);
++      }
++      return;
++    }
++    if (this.handlers.size >= this.maxConnections) {
++      this.log(`handleConnection: max connections reached, rejecting`);
++      socket.write(Buffer.from("Too many connections\n"));
++      socket.end();
++      return;
++    }
++    const handler = new PGLiteSocketHandler({
++      queryQueue: this.queryQueue,
++      closeOnDetach: true,
++      inspect: this.inspect,
++      debug: this.debug,
++      idleTimeout: this.idleTimeout
++    });
++    this.handlers.add(handler);
++    handler.addEventListener("error", (event) => {
++      var _a, _b;
++      const error = event.detail;
++      this.handlers.delete(handler);
++      if ((_a = error == null ? void 0 : error.message) == null ? void 0 : _a.includes("ECONNRESET")) {
++        this.log(
++          `handler #${handler.handlerId}: client disconnected (ECONNRESET)`
++        );
++      } else if ((_b = error == null ? void 0 : error.message) == null ? void 0 : _b.includes("Idle timeout")) {
++        this.log(`handler #${handler.handlerId}: idle timeout`);
++      } else {
++        this.log(`handler #${handler.handlerId}: error:`, error);
++      }
++    });
++    handler.addEventListener("close", () => {
++      this.log(`handler #${handler.handlerId}: closed`);
++      this.handlers.delete(handler);
++      this.log(`handleConnection: active connections: ${this.handlers.size}`);
++    });
++    try {
++      await handler.attach(socket);
++      this.dispatchEvent(new CustomEvent("connection", { detail: clientInfo }));
++    } catch (err) {
++      this.log(`handleConnection: error attaching socket:`, err);
++      this.handlers.delete(handler);
++      this.dispatchEvent(new CustomEvent("error", { detail: err }));
++      try {
++        socket.end();
++      } catch (closeErr) {
++        this.log(`handleConnection: error closing socket:`, closeErr);
++      }
++    }
++  }
++  getStats() {
++    return {
++      activeConnections: this.handlers.size,
++      queuedQueries: this.queryQueue.getQueueLength(),
++      maxConnections: this.maxConnections
++    };
++  }
++};
++export {
++  CANCEL_REQUEST_CODE,
++  CANCEL_REQUEST_LENGTH,
++  CONNECTION_QUEUE_TIMEOUT,
++  PGLiteSocketHandler,
++  PGLiteSocketServer,
++  SSL_REQUEST_CODE,
++  SSL_REQUEST_LENGTH
++};

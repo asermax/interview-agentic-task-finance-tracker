@@ -1,0 +1,94 @@
+[node 15:17:05.009] python worker pid 51661
+[py   12:17:05.152] worker starting, poll_interval=0.25
+[node 15:17:05.252] PASS M1 sdk commit {"tx1":1}
+[node 15:17:05.261] PASS M1 sdk rollback {"rbId":2}
+[node 15:17:05.269] PASS M1 drizzle commit {"tx2":3}
+[node 15:17:05.277] PASS M1 drizzle rollback {"rbId":4}
+[py   12:17:05.920] spawned email 01a24bee-1cfc-7fff-a3e3-c08c25d600a1 again -> 01a24bee-1cfc-7fff-a3e3-c08c25d600a1
+[node 15:17:06.007] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:17:06.245] spawned email 01a24bee-1e43-7000-bf39-1ca307f91bd0 again -> 01a24bee-1e43-7000-bf39-1ca307f91bd0
+[py   12:17:06.276] spawned email 01a24bee-1e60-7fff-9c12-3a5f50fd4da5 again -> 01a24bee-1e60-7fff-9c12-3a5f50fd4da5
+[absurd] task execution failed: error: unnamed prepared statement does not exist
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.lookupCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:174:24)
+    at async TaskContext.beginStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:111:23)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:95:24)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 106,
+  severity: 'ERROR',
+  code: '26000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1784',
+  routine: 'exec_bind_message'
+}
+[absurd] task execution failed: error: bind message supplies 6 parameters, but prepared statement "" requires 3
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async TaskContext.queryWithTaskStateCheck (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:83:20)
+    at async TaskContext.persistCheckpoint (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:184:9)
+    at async TaskContext.completeStep (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:134:9)
+    at async TaskContext.step (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:100:16)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/run-heavy.mjs:101:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 137,
+  severity: 'ERROR',
+  code: '08P01',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1843',
+  routine: 'exec_bind_message'
+}
+[absurd] task execution failed: error: unnamed prepared statement does not exist
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async completeTaskRun (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:896:9)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:823:17)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 106,
+  severity: 'ERROR',
+  code: '26000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '1784',
+  routine: 'exec_bind_message'
+}
+[py   12:17:06.729] spawned email 01a24bee-2027-7000-8b07-981eb1db6c3e again -> 01a24bee-2027-7000-8b07-981eb1db6c3e
+[py   12:17:07.019] spawned email 01a24bee-2148-7fff-b9ab-3faacf8d02ee again -> 01a24bee-2148-7fff-b9ab-3faacf8d02ee
+[node 15:18:06.339] RUN_ERROR during burst Query read timeout
+[py   12:18:06.378] worker stopped
+RESULT_JSON {"seed":16,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[{"id":"b2","emails":2,"over":true},{"id":"b5","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":2},{"q":"node","state":"pending","n":1},{"q":"node","state":"running","n":2}],"stuckTasks":3,"runsNotFinal":3,"flakyOk":false,"flakyAttempts":"1,2,3","failedRunReasons":[{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"node","m":"bind message supplies 6 parameters, but prepared statement \"\" requires 3","n":1},{"q":"node","m":"unnamed prepared statement does not exist","n":2},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":56,"problems":["email-count-wrong","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":156,"pyPickupP95":254,"pyPickupMax":262,"n":56,"nodeEmailP50":91,"nodeEmailMax":158},"pyReadyMs":219,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":63050},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":83062}

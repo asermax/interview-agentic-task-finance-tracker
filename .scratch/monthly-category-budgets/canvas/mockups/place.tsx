@@ -1,0 +1,1 @@
+/home/agus/workspace/asermax/claude-plugins/mahou/skills/shape-with-canvas/mockups/place.tsx

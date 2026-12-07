@@ -1,0 +1,28 @@
+Variant V4 Chancy 0.26 - recreate environments and re-run both modes
+(run from the variant folder: .scratch/monthly-category-budgets/spikes/pg-queues/v4-chancy)
+
+# Node side (pnpm, Node 26)
+cd node
+pnpm install --frozen-lockfile
+cd ..
+
+# Python side (poetry, in-project venv; poetry.toml sets virtualenvs.in-project = true)
+cd py
+poetry env use /home/agus/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+poetry install
+cd ..
+
+# Mode 1: embedded PGlite 0.6.1 + pglite-socket 0.3.1 on 127.0.0.1:55414 (port must be free)
+cd node
+MODE=pglite node run.mjs
+
+# Mode 2: real Postgres 17 (database v4 is dropped/recreated at schema level: DROP SCHEMA public CASCADE)
+MODE=pg DATABASE_URL=postgresql://postgres:<password>@127.0.0.1:55499/v4 node run.mjs
+
+# run.mjs runs chancy's schema install itself (poetry run python worker.py migrate), spawns two
+# workers (poetry run python worker.py work w1|w2, poetry execs so the spawned PID is the Python PID),
+# stops them with SIGTERM by PID and prints a JSON summary with pass/fail per step.
+
+# Cleanup afterwards
+rm -rf node/node_modules py/.venv
+find . -name __pycache__ -type d -prune -exec rm -rf {} +

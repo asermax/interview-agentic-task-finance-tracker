@@ -1,0 +1,12 @@
+[node 15:28:49.639] python worker pid 60083
+[py   12:28:49.784] worker starting, poll_interval=0.25
+[node 15:28:49.874] PASS M1 sdk commit {"tx1":1}
+[node 15:28:49.879] PASS M1 sdk rollback {"rbId":2}
+[node 15:28:49.885] PASS M1 drizzle commit {"tx2":3}
+[node 15:28:49.890] PASS M1 drizzle rollback {"rbId":4}
+[py   12:28:50.868] spawned email 01a24bf8-deaf-7000-a5da-7c6adf0aef6f again -> 01a24bf8-deaf-7000-a5da-7c6adf0aef6f
+[py   12:28:50.973] spawned email 01a24bf8-df1b-7000-8705-9f8c6fb28746 again -> 01a24bf8-df1b-7000-8705-9f8c6fb28746
+[py   12:28:51.282] spawned email 01a24bf8-e050-7fff-bcea-3e522ca47ce5 again -> 01a24bf8-e050-7fff-bcea-3e522ca47ce5
+[py   12:28:52.227] spawned email 01a24bf8-e400-7fff-85ea-0f7e8c11fdf7 again -> 01a24bf8-e400-7fff-85ea-0f7e8c11fdf7
+RESULT_JSON {"seed":28,"nodeClient":"socket","step":"burst","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"killed-by-outer-timeout","step":"burst"},"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{},"latency":{},"pyReadyMs":215,"durationMs":59953}
+[py   12:29:48.460] worker stopped

@@ -1,0 +1,14 @@
+[node 15:28:37.890] python worker pid 59912
+[py   12:28:37.987] worker starting, poll_interval=0.25
+[node 15:28:38.005] PASS M1 sdk commit {"tx1":1}
+[node 15:28:38.008] PASS M1 sdk rollback {"rbId":2}
+[node 15:28:38.011] PASS M1 drizzle commit {"tx2":3}
+[node 15:28:38.015] PASS M1 drizzle rollback {"rbId":4}
+[py   12:28:38.342] spawned email 01a24bf8-adc4-7000-8371-0d15310b2a02 again -> 01a24bf8-adc4-7000-8371-0d15310b2a02
+[py   12:28:39.033] spawned email 01a24bf8-b074-7fff-a5f9-8bf94a40e941 again -> 01a24bf8-b074-7fff-a5f9-8bf94a40e941
+[py   12:28:39.054] spawned email 01a24bf8-b08c-7000-a66b-de6e3424984c again -> 01a24bf8-b08c-7000-a66b-de6e3424984c
+[py   12:28:39.072] spawned email 01a24bf8-b09c-7fff-b553-948113534b96 again -> 01a24bf8-b09c-7fff-b553-948113534b96
+[node 15:28:41.294] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf8-adc4-7000-8371-0d15310b2a02"}
+[node 15:28:41.294] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:28:41.358] worker stopped
+RESULT_JSON {"seed":27,"nodeClient":"inproc","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b3","spent":187,"txSum":204}],"emailWrong":[{"id":"b7","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":4,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"got no result from the query","n":2},{"q":"budget","m":"invalid byte sequence for encoding \"UTF8\": 0x00\nCONTEXT:  unnamed portal parameter $2","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","email-task-count-wrong"]},"latency":{"pyPickupP50":135,"pyPickupP95":254,"pyPickupMax":262,"n":56,"nodeEmailP50":226,"nodeEmailMax":248},"pyReadyMs":104,"burstMs":1475,"deliberateRollbacks":6,"drainMs":302,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":4676},"unhandled":[],"failedChecks":[],"durationMs":4866}

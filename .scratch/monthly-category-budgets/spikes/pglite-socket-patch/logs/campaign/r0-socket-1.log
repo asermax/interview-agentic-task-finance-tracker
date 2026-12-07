@@ -1,0 +1,14 @@
+[node 15:00:48.264] python worker pid 39128
+[py   12:00:48.377] worker starting, poll_interval=0.25
+[node 15:00:48.406] PASS M1 sdk commit {"tx1":1}
+[node 15:00:48.412] PASS M1 sdk rollback {"rbId":2}
+[node 15:00:48.418] PASS M1 drizzle commit {"tx2":3}
+[node 15:00:48.423] PASS M1 drizzle rollback {"rbId":4}
+[py   12:00:49.015] spawned email 01a24bdf-34f4-7000-bd59-ebc6107caa1d again -> 01a24bdf-34f4-7000-bd59-ebc6107caa1d
+[py   12:00:49.727] spawned email 01a24bdf-37bc-7fff-89fc-c215f871bfd5 again -> 01a24bdf-37bc-7fff-89fc-c215f871bfd5
+[node 15:00:49.940] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:00:50.043] spawned email 01a24bdf-38f9-7fff-9443-323d4790e6d8 again -> 01a24bdf-38f9-7fff-9443-323d4790e6d8
+[node 15:01:51.892] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bdf-34f4-7000-bd59-ebc6107caa1d"}
+[node 15:01:51.893] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:01:51.998] worker stopped
+RESULT_JSON {"seed":1,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":3,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":3,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":3}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":1},{"q":"budget","m":"unnamed prepared statement does not exist","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":175,"pyPickupP95":257,"pyPickupMax":264,"n":56,"nodeEmailP50":160,"nodeEmailMax":60629},"pyReadyMs":123,"burstMs":1567,"deliberateRollbacks":6,"drainMs":60398,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":65055},"unhandled":[],"failedChecks":[],"durationMs":65160}

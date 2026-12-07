@@ -1,0 +1,46 @@
+# pglite-socket patch spike (PR #977 / PR #1094) — recreate and re-run
+# S = this directory
+S=/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch
+# Upstream commits used: see patches/upstream-main-commit.txt (main fb283018c0d5, pr977 head bb4e8b07, pr1094 head 68a7c063)
+
+## 1. Python worker venv (shared by every round)
+cd $S/baseline/py && poetry config virtualenvs.in-project true --local \
+  && poetry env use /home/agus/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13 && poetry install
+
+## 2. Patched pglite-socket builds (R1, R2, R3, R0src)
+mkdir -p $S/work && cd $S/work && git clone --filter=blob:none --no-checkout https://github.com/electric-sql/pglite.git repo
+cd $S/work/repo && git sparse-checkout set packages/pglite-socket packages/pg-protocol && git checkout fb283018c0d5700a9e972069e6861e8bf2f86a22
+# main's packages/pglite-socket/src/index.ts is byte-identical to the npm 0.3.1 tarball's src/index.ts (blob 6e45ebc1)
+git checkout -b r1 && git apply --3way $S/patches/pr977-src.upstream.patch && git commit -qm r1      # applies cleanly (3-way)
+git checkout -b r2 && git apply $S/patches/r2-pr1094-on-r1.patch && git commit -qam r2              # #1094 conflicts with #977; resolved to #977 code + #1094 comment
+git checkout -b r3 fb283018c0d5700a9e972069e6861e8bf2f86a22 && git apply --3way $S/patches/pr1094-src.upstream.patch && git commit -qm r3
+mkdir -p $S/work/build-env && cp $S/harness/build-env.package.json $S/work/build-env/package.json && cp $S/harness/build-env.pnpm-lock.yaml $S/work/build-env/pnpm-lock.yaml
+cd $S/work/build-env && pnpm install --frozen-lockfile
+NPM=$S/rounds/r0/node/node_modules/@electric-sql/pglite-socket   # needs step 3 for r0 first (types + package.json come from the npm tarball)
+(cd $S/rounds/r0/node && pnpm install --frozen-lockfile)
+for v in r0src:fb283018c0d5700a9e972069e6861e8bf2f86a22 r1:r1 r2:r2 r3:r3; do
+  name=${v%%:*}; ref=${v#*:}; bd=$S/work/build-env/variants/$name; out=$S/pkgs/pglite-socket-$name
+  rm -rf $bd $out && mkdir -p $bd/src/scripts $out
+  (cd $S/work/repo && git show $ref:packages/pglite-socket/src/index.ts > $bd/src/index.ts && git show $ref:packages/pglite-socket/src/scripts/server.ts > $bd/src/scripts/server.ts)
+  cp $S/harness/tsup.config.mjs $NPM/package.json $bd/
+  (cd $bd && $S/work/build-env/node_modules/.bin/tsup --config tsup.config.mjs && cp $NPM/dist/*.d.ts $NPM/dist/*.d.cts dist/ && cp $NPM/dist/scripts/*.d.ts $NPM/dist/scripts/*.d.cts dist/scripts/ && cp -r dist package.json $out/)
+done
+
+## 3. Round node environments (each depends on one pglite-socket build; everything else identical)
+for r in r0 r1 r2 r3 r0src; do (cd $S/rounds/$r/node && pnpm install --frozen-lockfile); done
+
+## 4. One run (MODE: NODE_CLIENT=socket -> Node over the socket via node-postgres; NODE_CLIENT=inproc -> Node on the PGlite object)
+cd $S/rounds/r1/node && PORT=56101 SEED=1 NODE_CLIENT=socket PY_DIR=$S/baseline/py timeout -k 5 240 node run-heavy.mjs
+# prints one RESULT_JSON line (errors, integrity audit, stall, latency); exit 0 = clean
+
+## 5. Campaign as run: seeds 1..40, configs {r0,r1,r2,r3,r0src} x {socket,inproc}, rotated order, 3 runs at a time on ports 56100-56102,
+#    log per run in logs/campaign/<round>-<mode>-<seed>.log. Interrupted after ~seed 29 by request; 5 in-flight runs were killed and excluded.
+for seed in $(seq 1 40); do for r in r0 r1 r2 r3 r0src; do for m in socket inproc; do
+  (cd $S/rounds/$r/node && PORT=56100 SEED=$seed NODE_CLIENT=$m PY_DIR=$S/baseline/py timeout -k 5 240 node run-heavy.mjs > $S/logs/campaign/$r-$m-$seed.log 2>&1)
+done; done; done
+
+## 6. Isolation probe per round
+for r in r0 r1 r2 r3 r0src; do (cd $S/rounds/$r/node && node isolation-probe.mjs); done
+
+## 7. Cleanup
+rm -rf $S/baseline/py/.venv $S/rounds/*/node/node_modules $S/pkgs $S/work

@@ -1,0 +1,31 @@
+[node 14:58:29.048] python worker pid 36846
+[py   11:58:29.194] worker starting, poll_interval=0.25
+[node 14:58:29.291] PASS M1 sdk commit {"tx1":1}
+[node 14:58:29.298] PASS M1 sdk rollback {"rbId":2}
+[node 14:58:29.307] PASS M1 drizzle commit {"tx2":3}
+[node 14:58:29.314] PASS M1 drizzle rollback {"rbId":4}
+[py   11:58:30.407] spawned email 01a24bdd-1786-7000-a985-d38da67d0a87 again -> 01a24bdd-1786-7000-a985-d38da67d0a87
+Task exception was never retrieved
+future: <Task finished name='Task-43' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=InvalidSqlStatementName('unnamed prepared statement does not exist')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[py   11:58:30.475] spawned email 01a24bdd-17c8-7fff-971f-25c9e91669b5 again -> 01a24bdd-17c8-7fff-971f-25c9e91669b5
+[py   11:58:30.496] spawned email 01a24bdd-17dc-7fff-b73d-8a54072b1862 again -> 01a24bdd-17dc-7fff-b73d-8a54072b1862
+[py   11:59:30.697] spawned email 01a24bde-0308-7000-a553-b56b7d026726 again -> 01a24bde-0308-7000-a553-b56b7d026726
+[node 14:59:32.561] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bdd-1786-7000-a985-d38da67d0a87"}
+[node 14:59:32.561] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   11:59:32.739] worker stopped
+RESULT_JSON {"seed":2,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":7,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":4,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":4}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"bind message supplies 2 parameters, but prepared statement \"\" requires 4","n":1},{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"budget","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":112,"pyPickupP95":253,"pyPickupMax":255,"n":55,"nodeEmailP50":115,"nodeEmailMax":150},"pyReadyMs":218,"burstMs":1608,"deliberateRollbacks":6,"drainMs":60134,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":65659},"unhandled":[],"failedChecks":[],"durationMs":65742}

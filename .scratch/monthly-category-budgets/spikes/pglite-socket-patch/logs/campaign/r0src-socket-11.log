@@ -1,0 +1,57 @@
+[node 15:11:07.585] python worker pid 46803
+[py   12:11:07.681] worker starting, poll_interval=0.25
+[node 15:11:07.713] PASS M1 sdk commit {"tx1":1}
+[node 15:11:07.718] PASS M1 sdk rollback {"rbId":2}
+[node 15:11:07.723] PASS M1 drizzle commit {"tx2":3}
+[node 15:11:07.727] PASS M1 drizzle rollback {"rbId":4}
+Task exception was never retrieved
+future: <Task finished name='Task-3' coro=<AsyncAbsurd._execute_task() done, defined at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py:2232> exception=ProtocolViolation('bind message supplies 3 parameters, but prepared statement "" requires 4')>
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2277, in _execute_task
+    ctx = await _create_async_task_context(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        task["task_id"], self._conn, queue_name, task, claim_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 656, in _create_async_task_context
+    await cursor.execute(
+    ...<3 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:11:08.331] spawned email 01a24be8-a829-7fff-b8d2-9f4bb32f4762 again -> 01a24be8-a829-7fff-b8d2-9f4bb32f4762
+[py   12:11:08.672] spawned email 01a24be8-a97c-7fff-8b4c-03d4403b3301 again -> 01a24be8-a97c-7fff-8b4c-03d4403b3301
+[node 15:11:08.737] node worker error bind message supplies 3 parameters, but prepared statement "" requires 4
+[py   12:11:09.032] spawned email 01a24be8-aae7-7000-9e29-92291de63d01 again -> 01a24be8-aae7-7000-9e29-92291de63d01
+[py   12:11:09.045] spawned email 01a24be8-aaf3-7000-a22f-0a7c8d987771 again -> 01a24be8-aaf3-7000-a22f-0a7c8d987771
+[absurd] task execution failed: error: portal "" cannot be run
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/run-heavy.mjs:100:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 87,
+  severity: 'ERROR',
+  code: '55000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'portalmem.c',
+  line: '402',
+  routine: 'MarkPortalActive'
+}
+[py   12:11:09.312] spawned email 01a24be8-abfe-7000-ae30-ba6bcfec7d8e again -> 01a24be8-abfe-7000-ae30-ba6bcfec7d8e
+[node 15:12:10.588] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be8-a829-7fff-b8d2-9f4bb32f4762"}
+[node 15:12:10.588] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:12:10.684] worker stopped
+RESULT_JSON {"seed":11,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":["bind message supplies 3 parameters, but prepared statement \"\" requires 4"],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":3,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 2 parameters, but prepared statement \"\" requires 3","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"worker did not finish task within claim interval","n":1},{"q":"node","m":"portal \"\" cannot be run","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":132,"pyPickupP95":250,"pyPickupMax":254,"n":55,"nodeEmailP50":221,"nodeEmailMax":60301},"pyReadyMs":114,"burstMs":1563,"deliberateRollbacks":6,"drainMs":59791,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":64307},"unhandled":[],"failedChecks":[],"durationMs":64349}

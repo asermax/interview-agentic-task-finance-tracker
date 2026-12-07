@@ -1,0 +1,63 @@
+[node 15:12:58.703] python worker pid 48468
+[py   12:12:58.805] worker starting, poll_interval=0.25
+[node 15:12:58.835] PASS M1 sdk commit {"tx1":1}
+[node 15:12:58.840] PASS M1 sdk rollback {"rbId":2}
+[node 15:12:58.846] PASS M1 drizzle commit {"tx2":3}
+[node 15:12:58.852] PASS M1 drizzle rollback {"rbId":4}
+[py   12:12:59.725] spawned email 01a24bea-5b49-7fff-a5e0-94df4a1265e5 again -> 01a24bea-5b49-7fff-a5e0-94df4a1265e5
+[py   12:12:59.731] spawned email 01a24bea-5b50-7fff-9faf-bb1ba9c92934 again -> 01a24bea-5b50-7fff-9faf-bb1ba9c92934
+[py   12:12:59.784] spawned email 01a24bea-5b87-7000-a99c-d9415bf4c479 again -> 01a24bea-5b87-7000-a99c-d9415bf4c479
+[absurd] task execution failed: error: portal "" cannot be run
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/run-heavy.mjs:100:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 87,
+  severity: 'ERROR',
+  code: '55000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'portalmem.c',
+  line: '402',
+  routine: 'MarkPortalActive'
+}
+[absurd] task execution failed: error: invalid input syntax for type integer: "{"sent":true}"
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async completeTaskRun (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:896:9)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:823:17)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r3/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 156,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "unnamed portal parameter $3 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'numutils.c',
+  line: '617',
+  routine: 'pg_strtoint32_safe'
+}
+[py   12:13:00.079] spawned email 01a24bea-5cac-7000-a414-08f066041ff2 again -> 01a24bea-5cac-7000-a414-08f066041ff2
+[py   12:13:00.571] spawned email 01a24bea-5e98-7000-be19-55f8d5acaafe again -> 01a24bea-5e98-7000-be19-55f8d5acaafe
+[py   12:13:00.591] spawned email 01a24bea-5eae-7000-ae92-2914ae389f43 again -> 01a24bea-5eae-7000-ae92-2914ae389f43
+[node 15:14:00.256] RUN_ERROR during burst Query read timeout
+[py   12:14:00.529] worker stopped
+RESULT_JSON {"seed":13,"nodeClient":"socket","step":"shutdown","mainError":"Query read timeout","nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":6,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":8,"emailTasks":6,"emailTasksWrongKey":0,"emailsTotal":6,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":57},{"q":"node","state":"completed","n":5},{"q":"node","state":"pending","n":1}],"stuckTasks":1,"runsNotFinal":1,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"bind message supplies 1 parameters, but prepared statement \"\" requires 3","n":1},{"q":"budget","m":"got no result from the query","n":1},{"q":"budget","m":"portal \"\" does not exist","n":3},{"q":"budget","m":"unnamed prepared statement does not exist","n":3},{"q":"node","m":"invalid input syntax for type integer: \"{\"sent\":true}\"","n":1},{"q":"node","m":"portal \"\" cannot be run","n":1},{"q":"node","m":"worker did not finish task within claim interval","n":1}],"transactionsCommitted":56,"problems":["stuck-tasks","runs-not-final"]},"latency":{"pyPickupP50":119,"pyPickupP95":241,"pyPickupMax":257,"n":55,"nodeEmailP50":131,"nodeEmailMax":317},"pyReadyMs":111,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":63188},"shutdownError":"timeout 10000ms: pool end","unhandled":[],"failedChecks":[],"durationMs":83198}

@@ -1,0 +1,5087 @@
+{
+  "canvasVersion": 3,
+  "title": "Monthly Category Budgets (Shape)",
+  "room": {
+    "tombstoneHistoryStartsAtClock": 0,
+    "documentClock": 266,
+    "documents": [
+      {
+        "state": {
+          "x": 41.40793777545673,
+          "y": 2215.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b2" },
+          "id": "shape:b2-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Spent is the sum of negative amounts in the current UTC month, in the category and every descendant, from accounts in the budget's currency (TASK.md; decisions.md 3, 4, 15)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Income and refunds (positive amounts) never reduce spent (TASK.md)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The app has no transfers; spending in a \"Transfers\" category counts like any other (follows from the schema)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Uncategorised spending counts toward no budget (follows from the definition)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Each check sets spent to the month's sum (recompute) (decisions.md 5)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Every change to what a budget counts emits an event in the write's transaction: transaction create, edit, delete, CSV import, import batch delete, receipt create, rule apply, bulk re-categorise, category delete with reassign, category re-parent, account currency change, budget create, budget limit change (decisions.md 8, 24)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Deleting an account emits nothing: an account with transactions can't be deleted (follows from deleteAccount)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Hard-deleting a user emits nothing: budgets and tasks go with the user (decisions.md 1, 33)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Past months send no email; a future-dated transaction counts in its own month (decisions.md 7, 14)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The budget stores its month; a check in a new month clears the flag and moves the month first (decisions.md 30)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The page reads the stored spent, which can lag the latest change by a moment (decisions.md 5)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Deleting a category refuses one of its own descendants as the reassign target; today that moves the transactions onto a deleted category, out of every budget (shape Q9: fix pre-existing bugs that affect budgets)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Re-parenting a category runs its cycle check inside the write's transaction (shape Q9; branch 5 moves the reads that decide a write into its transaction)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q12 Every write that emits an event marks the budgets it touches as out of sync in the same transaction; the check marks its budget in sync when it commits (shape Q12, from the breadboard)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q1 The browser compares the budget's stored month with the current UTC month and shows spent only when they match; otherwise the card shows the limit with no spent, left or status until a check moves the budget into the month (shape Q1)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a5IOr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 4117.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The page follows prototype B1 as its last round left it, and reuses the app's look: the sea-green gradient, Fraunces page titles, Manrope text, a black primary button and white bordered cards."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Budgets sits in the sidebar right after Categories, because a budget is set on a category. The header reads \"Budgets\" with the subtitle \"Monthly spending limits per category · December 2026\", so the user always sees which month the numbers belong to. The month is the UTC calendar month, the same month the check uses."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Each budget is one card. The first round compared a table, cards and cards grouped by parent category; cards won because each budget's progress reads on its own, while Accounts and Categories keep their row lists. A card's title is the category and the currency, such as \"Groceries · PLN\", with a status pill on the right: On track, Near limit or Over budget. Under the title sit the amount spent and \"of 1000.00 PLN this month\", then the bar, then \"120.00 PLN left\" or \"Over by 43.20 PLN\"."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The bar runs to the larger of limit and spent. A dark tick marks the limit, and spending past it continues as a striped red segment. The second round tried three encodings of \"over\"; this one won because the overrun gets a visible length, so 5% over and 60% over look different. The share used sits above the bar."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "\"Near limit\" means 10% or less of the limit is left. The browser computes it from limit and spent, and it does the same with the month: when the budget's stored month isn't the current UTC month, the card shows only the limit, with no spent, left or status, so last month's numbers never appear under this month's header."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Add opens a dialog with category, currency and monthly limit; Edit opens one with the limit only, since category and currency are fixed once the budget exists. Delete asks for confirmation. On the Free plan, a fourth budget shows the same error as a fourth account: red text in the dialog after Create, plus the page's red banner, with the Add button still enabled. The page also has empty, loading and error states. Round three dropped the \"includes …\" line under parent categories and the red border on over cards."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "While a budget is out of sync, its card keeps the last values it stored, faded, and shows \"Updating…\" where the status pill goes, so the user still sees roughly where the budget stood. A new budget before its first check shows its limit faded the same way. The page refetches every 3 seconds while any card is updating and stops when none is."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aOrz1",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2840,
+          "y": 5534.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-shot-4",
+          "type": "mock",
+          "props": {
+            "w": 620,
+            "h": 463,
+            "kind": "html",
+            "data": {
+              "file": "prototypes/budgets-page.html",
+              "state": "Stored month is last month",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0JcLQ",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 6167.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b8" },
+          "id": "shape:b8-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Budgets are user data, so they follow the same rules as everything else the app stores per user. Three pieces of code enforce those rules today, and each one lists its tables by hand because the schema has no foreign-key cascades."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hard delete. hardDeleteUser in compliance.server.ts runs one database transaction that deletes, in order: receipt_items, receipts, transactions, import_batches, categorization_rules, ai_usage, subscriptions, accounts, categories, auth_tokens, sessions and users. After it commits, it deletes the receipt images from storage, deletes the Stripe customer and sends the \"account deleted\" email. The budgets table joins that list, and the same transaction deletes the user's Absurd tasks by the userId every task carries, so no event, check or email job outlives the account. A job that was already claimed finds no budget and completes, as Q4 settled for deleted budgets."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Export. GET /api/export-data calls buildExportZip, which reads 9 tables through collectUserExport and writes export.json, one CSV per table (transactions.csv, accounts.csv, categories.csv and others) and the receipt images. Budgets join export.json and get a budgets.csv. Each budget row carries its stored month and the notification flag, so the export shows which month's email went out. The user's queue tasks go into export.json as well."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Retention sweep. runComplianceSweep runs in-process every hour, armed by the first request and switched off in TEST_MODE. It hard-deletes users 14 days after they requested deletion, and nulls the raw AI responses on receipts after 90 days. It gains one step: Absurd's cleanup, which deletes finished tasks older than 30 days. The TTL is set explicitly on each queue, because Absurd's docs say data lives forever unless cleanup runs. Tests reach the sweep the way they do today: unit tests call it directly, and E2E calls POST /test-run-sweep after moving timestamps back with /test-backdate."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "During the 14-day grace period nothing else in the app changes, so budgets keep being checked and emails keep going out."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aQXHM",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "name": "Agent",
+          "color": "#BD54C6",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:23mDAxnBb3up4KJB4WyaY",
+          "typeName": "user"
+        },
+        "lastChangedClock": 1
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 4939.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b10" },
+          "id": "shape:b10-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ One repository for now (a monorepo); the Python service lives in its own top-level folder with src/ and tests/ (shape)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ That folder is its own poetry project, with pytest (follows from the global coding guide)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ CI's check job runs the service's tests, and the image build uses that folder (follows from shape Q8)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The folder's name is settled in program design (shape)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0Pf4Q",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "name": "Agus",
+          "color": "#F2555A",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:05GljVehUGiCo0xVfmsMU",
+          "typeName": "user"
+        },
+        "lastChangedClock": 4
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 340.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b1" },
+          "id": "shape:b1-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ One budget per category and currency; a duplicate is refused in the dialog (decisions.md 9; the refusal follows from it)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Currency typed like an account's: 3 capital letters, default PLN; a currency no account uses is allowed and shows 0 spent (decisions.md 10; follows from the free-text currency)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Limit entered like a transaction amount and stored in minor units; it must be above 0 (follows from parseAmountToMinor and the amount validation)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Editing changes only the limit; category and currency are fixed once created (decisions.md 23)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Free: 3 budgets; Pro: unlimited, read from getEntitlements (TASK.md; follows from checkAccountLimit)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ After a downgrade, extra budgets keep working; only creating is blocked (decisions.md 12)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Two creates at once can both pass the Free count, as accounts can today (follows from checkAccountLimit)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A limit change emits an event like every other change, so every check runs through the same path; lowering the limit below spent sends the email through that check, moments later; no limit change clears the flag (decisions.md 11, 24, changed in shape)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Creating a budget on a category already over its limit this month sends the email (follows from decisions.md 24, 30: budget created, then check)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Deleting a budget emits no event; deleting a category deletes the budgets on it and on its descendants (decisions.md 24, 32)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q13 The category delete dialog adds a line when the category or its sub-categories have budgets, such as \"This will also delete {n} budget(s).\" (shape Q13; follows the dialog's existing sub-category line)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q15 Out of sync is two timestamps on the budget: changed_at, set by each write that emits an event for it, and checked_at, set by the check; the budget is out of sync while changed_at is later than checked_at (shape Q15)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a3KNI",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 6889.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b9" },
+          "id": "shape:b9-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": " " }] }]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aSU21",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2086.1878184686248,
+          "y": 8014.78844725415,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a2" },
+          "id": "shape:bb-d-dup",
+          "type": "geo",
+          "props": {
+            "w": 300,
+            "h": 220,
+            "geo": "diamond",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "black",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Category and currency already budgeted?" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aqQgb",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:oKAx60pcKeVJ2pSNc0wWk",
+          "type": "arrow",
+          "fromId": "shape:bb-ar18",
+          "toId": "shape:bb-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 8288.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a1" },
+          "id": "shape:bb-page",
+          "type": "mock",
+          "props": {
+            "w": 560,
+            "h": 735,
+            "kind": "place",
+            "data": {
+              "title": "Budgets page",
+              "subtitle": "Monthly spending limits per category · current UTC month",
+              "items": [
+                { "kind": "button", "label": "+ Add Budget", "id": "bb-page-0" },
+                { "kind": "list", "label": "Budget cards", "id": "bb-page-1" },
+                {
+                  "kind": "text",
+                  "label": "Card: category · currency, status pill, spent of limit, bar, left or over by",
+                  "id": "bb-page-2"
+                },
+                {
+                  "kind": "text",
+                  "label": "Stored month is not the current UTC month: limit only",
+                  "id": "bb-page-3"
+                },
+                {
+                  "kind": "text",
+                  "label": "Out-of-sync card: last values faded, \"Updating…\" pill",
+                  "id": "bb-page-sync"
+                },
+                { "kind": "button", "label": "Edit", "id": "bb-page-4" },
+                { "kind": "button", "label": "Delete", "id": "bb-page-5" },
+                {
+                  "kind": "text",
+                  "label": "Red banner after a blocked Create (Free)",
+                  "id": "bb-page-6"
+                },
+                {
+                  "kind": "text",
+                  "label": "Refetches every 3 s while any card is out of sync",
+                  "id": "bb-page-poll"
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "akuBX",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:oA1sl8W6C7Rpp7ORyIRCT",
+          "type": "arrow",
+          "fromId": "shape:bb-ar3",
+          "toId": "shape:bb-loading",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 320,
+          "y": 6082.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar10",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 1360, "y": -181 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Edit" }] }]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "arxQUG",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 7569.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:bb-title",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "l",
+            "w": 3000,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Breadboard, from the tree above" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "ahvnU",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 265
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 7668.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:bb-a1",
+          "type": "mock",
+          "props": {
+            "w": 1300,
+            "h": 1394.999999999999,
+            "kind": "area",
+            "data": { "label": "1 Budgets page", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZrODr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 320,
+          "y": 6082.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar11",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 1360, "y": 153.25 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Delete" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "atz23",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 1400,
+          "y": 7668.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:bb-a2",
+          "type": "mock",
+          "props": {
+            "w": 1300,
+            "h": 1188.5,
+            "kind": "area",
+            "data": { "label": "2 Budget dialogs", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "Zq5uf",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 1680,
+          "y": 6236.231283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar12",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": -80,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -1360, "y": -153.25 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Delete: card goes, no event" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aucyr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 1620.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b6" },
+          "id": "shape:b6-spike",
+          "type": "geo",
+          "props": {
+            "w": 1160,
+            "h": 1311.8833361497107,
+            "geo": "rectangle",
+            "dash": "solid",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "grey",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "start",
+            "verticalAlign": "start",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Spike result · E2E through the queue and the worker (spikes/e2e-worker/findings.md)"
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Question: can a Playwright test run one budget case through the Absurd queue and the Python worker, and check the result with the same polling the existing tests use?"
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Answer: yes, every run passed." }]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "What the spike built, in a throwaway copy of the app (spikes/e2e-worker/app and worker, never merged):"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• In TEST_MODE the app starts PGlite 0.6.1 in memory, starts the patched pglite-socket server on port 5499, and connects to it with node-postgres. Migrations run through that connection."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• One migration adds Absurd's schema, two queues (budget-jobs and budget-emails) and a minimal budgets table."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• createTransaction runs in one database transaction: it inserts the row and spawns a \"transaction-created\" task on the same connection."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• Two internal routes behind an API key: GET /internal/budgets finds the budgets for a category and its ancestors, and POST /internal/budgets/:id/check locks the budget, sets spent to the month's sum and, when it goes over with no email sent, sets the flag and spawns the email task."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• An email worker inside the app takes email tasks and calls the existing sendEmail."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• A Python worker (poetry, Absurd SDK, httpx) takes \"transaction-created\", asks GET budgets, spawns one check per budget, and runs each check by calling POST check."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• playwright.config.ts starts two servers: the app, and the Python worker once the app answers /health/ready."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "What the test does, step by step:" }]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "1. Creates a signed-in user with the default categories and a \"Main\" PLN account (/test-create-user?seed=defaults)."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "2. Creates a Groceries · PLN budget with a 100.00 limit through a spike-only test route."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "3. Adds a -150.00 Groceries transaction dated today through the Transactions page dialog, as a user would."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "4. Polls /test-emails with expect.poll until \"You went over your Groceries budget — Finance Tracker\" arrives, and checks the Limit, Spent and Over by lines."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "5. Reads the budget through a second spike-only route: spent 150.00, flag set, month equal to the current UTC month."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Rounds (the code never changed between them; only how the test was run):"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "• R0, one run: passed." }]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• R1, ten separate runs, each building the app and starting both servers from scratch: 10 of 10 passed, 15 to 16 s per run including the build."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• R2, the test repeated 10 times on 8 Playwright workers at once, all sharing one app, one socket and one Python worker: 10 of 10 passed, no wrong values."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• Side check, the existing unit tests (vitest) in the same copy: 9 of 23 files failed, which is Q16."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Timing: on the server the email went out 0.1 to 0.4 s after the transaction was saved. The test saw it about 0.12, 0.38 or 0.9 s after the save; the values cluster because expect.poll waits 100, 250, 500 and then 1000 ms between attempts."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Surprises:" }] },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• Playwright starts all its servers at the same time, so the worker started while the app was still building. The worker waits for the app's /health/ready before connecting, and its server entry waits for the worker's \"ready\" line."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• The production build bundled the patched pglite-socket and the Absurd SDK without changes, and PGlite 0.6.1's files copy the same way 0.5.4's did."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• Drizzle's node-postgres migrator applies Absurd's SQL file as one statement. Drizzle's PGlite migrator, which two unit tests use, rejects it."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "• Moving TEST_MODE to the socket also moved the unit tests to it, and every test file tried to open the same socket port."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "What the real change must do differently: keep the unit tests working (Q16), give the dev and E2E sockets different ports, start the email worker from the app rather than from the database module, and use the Paraglide email template."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0L9Zb",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:GHQeTilKvL-Q0Lk0A-KgG",
+          "type": "arrow",
+          "fromId": "shape:bb-ar16",
+          "toId": "shape:bb-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 2800,
+          "y": 7668.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:bb-a3",
+          "type": "mock",
+          "props": {
+            "w": 1300,
+            "h": 1213.749999999999,
+            "kind": "area",
+            "data": { "label": "3 Changes elsewhere and the check", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZpkUe",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 3120,
+          "y": 5423.606283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar13",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 373.375 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "save: event + changed_at in the same transaction" }
+                  ]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "awovGV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 250
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:5aDxcJwgjQDpocGnWOdc8",
+          "type": "arrow",
+          "fromId": "shape:bb-ar13",
+          "toId": "shape:bb-other",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 4200,
+          "y": 7668.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:bb-a4",
+          "type": "mock",
+          "props": {
+            "w": 1000,
+            "h": 1257.5,
+            "kind": "area",
+            "data": { "label": "4 Over-budget email", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZoTmA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2230,
+          "y": 5701.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar14",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 890, "y": 95 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "no: budget saved, event" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "awcDn8",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:L6An4GY7cAJDYudhJuJWU",
+          "type": "arrow",
+          "fromId": "shape:bb-ar18",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 7998.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a1" },
+          "id": "shape:bb-loading",
+          "type": "mock",
+          "props": {
+            "w": 360,
+            "h": 92.25,
+            "kind": "place",
+            "data": {
+              "title": "Budgets page · loading",
+              "subtitle": null,
+              "items": [{ "kind": "text", "label": "Loading…", "id": "bb-loading-0" }]
+            }
+          },
+          "parentId": "page:page",
+          "index": "ajvL6",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 270.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b1",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 1808.0000000000002,
+            "kind": "area",
+            "data": { "label": "1 Budgets and their limits · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "a0i8Q",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:6aEGHtpEoBGBOfx3OBD2l",
+          "type": "arrow",
+          "fromId": "shape:bb-ar10",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 4869.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b10",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 278,
+            "kind": "area",
+            "data": {
+              "label": "9 The Python service in the repository · settled",
+              "isFocus": false
+            }
+          },
+          "parentId": "page:page",
+          "index": "ZnqvA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 1680,
+          "y": 5901.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar15",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 1440, "y": -105 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Save Changes: event" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "awWfOS",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:fPyZzaK2FLVbriDuNdblQ",
+          "type": "arrow",
+          "fromId": "shape:bb-ar11",
+          "toId": "shape:bb-del",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:p57zxkUpxESFe8rb7qVwR",
+          "type": "arrow",
+          "fromId": "shape:bb-ar14",
+          "toId": "shape:bb-d-dup",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 2138.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b2",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 1052.7867000582564,
+            "kind": "area",
+            "data": { "label": "2 Spent and when it changes · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "Zzgqj",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2110.156296030828,
+          "y": 7690.305950323224,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a2" },
+          "id": "shape:bb-d-free",
+          "type": "geo",
+          "props": {
+            "w": 300,
+            "h": 220,
+            "geo": "diamond",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "black",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Free plan with 3 or more budgets?" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "apzfY",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 2972.8789950242226,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b6" },
+          "id": "shape:q11-seq",
+          "type": "mock",
+          "props": {
+            "w": 1609,
+            "h": 975,
+            "kind": "mermaid",
+            "data": {
+              "source": "sequenceDiagram\n    autonumber\n    participant T as Playwright test\n    participant B as Browser\n    participant A as App (Node, TEST_MODE)\n    participant D as PGlite in memory<br/>behind patched pglite-socket\n    participant P as Python worker\n    Note over T,P: Playwright starts two webServers: the app (pnpm run preview),<br/>then the worker (poetry run worker) on the app's socket and internal URL\n    T->>A: GET /test-create-user?seed=defaults\n    A-->>T: signed-in user, account Main (PLN), default categories\n    T->>A: POST /test-create-budget (spike route): Groceries, PLN, limit 100.00\n    T->>B: open Transactions, add -150.00 in Groceries\n    B->>A: createTransaction (server function)\n    A->>D: one transaction: insert row + spawn \"transaction created\"\n    P->>D: claim event\n    P->>A: GET /internal/budgets?userId, categoryIds, currency (API key)\n    P->>D: spawn one check job per budget\n    P->>D: claim check job\n    P->>A: POST /internal/budgets/{id}/check (API key)\n    A->>D: lock row, set spent = 150.00,<br/>over and flag unset: set flag + spawn email job\n    A->>D: Absurd worker in the app claims the email job\n    A->>A: sendEmail, test provider keeps it in memory\n    loop expect.poll, like pollEmails\n        T->>A: GET /test-emails?to=user\n    end\n    A-->>T: \"You went over your Groceries budget — Finance Tracker\"\n    T->>A: GET /test-budget-state (spike route)\n    A-->>T: spent 15000, flag set for this month"
+            }
+          },
+          "parentId": "page:page",
+          "index": "b07LYU",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 3120,
+          "y": 5796.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar16",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 365 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "after setting spent" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "axpxVV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 3251.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b3",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 811.9999999999995,
+            "kind": "area",
+            "data": { "label": "3 Over-budget email · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZyF1I",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 4240,
+          "y": 8548.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a4" },
+          "id": "shape:bb-mail",
+          "type": "mock",
+          "props": {
+            "w": 480,
+            "h": 259.5,
+            "kind": "place",
+            "data": {
+              "title": "Over-budget email",
+              "subtitle": "You went over your <category> budget — Finance Tracker",
+              "items": [
+                { "kind": "text", "label": "Category and month", "id": "bb-mail-0" },
+                { "kind": "text", "label": "Limit, Spent, Over by", "id": "bb-mail-1" },
+                { "kind": "button", "label": "See your budgets: <link>", "id": "bb-mail-2" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b01AOr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 3120,
+          "y": 6161.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar17",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 590.9868016697278, "y": -5.025435490664677 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "yes: set flag, queue email" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "azo2z",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:1epdn-oHDduhtt7oOCDSN",
+          "type": "arrow",
+          "fromId": "shape:bb-ar11",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 4123.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b4",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 686,
+            "kind": "area",
+            "data": {
+              "label": "4 Event processing and the Python worker · settled",
+              "isFocus": false
+            }
+          },
+          "parentId": "page:page",
+          "index": "Zxw9f",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:fupgjdX8A57yyNCTlc1oR",
+          "type": "arrow",
+          "fromId": "shape:bb-ar7",
+          "toId": "shape:bb-d-free",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 3120,
+          "y": 5796.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar18",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": -153.92460030735117,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -2800, "y": 286 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "stored spent, on the next refetch" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "awT5rQ",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 250
+      },
+      {
+        "state": {
+          "x": 220,
+          "y": 5287.668783569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar1",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 250.4375 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "click Budgets" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "ajz4CS",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 2140,
+          "y": 270.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b5",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 998,
+            "kind": "area",
+            "data": { "label": "5 What the existing code needs · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZwWgj",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 3710.986801669728,
+          "y": 6156.955848078671,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar19",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 769.0131983302722, "y": 14.775435490664677 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "delivers" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "b02hib",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 60
+      },
+      {
+        "state": {
+          "x": 220,
+          "y": 5538.106283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar2",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 100, "y": 544.875 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "budgets load" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "akxNVd",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 2140,
+          "y": 1328.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b6",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 2658.883336149711,
+            "kind": "area",
+            "data": { "label": "6 Local dev, tests and demo · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "Zv2Xn",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 1440,
+          "y": 7738.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a2" },
+          "id": "shape:bb-add",
+          "type": "mock",
+          "props": {
+            "w": 480,
+            "h": 355.5,
+            "kind": "place",
+            "data": {
+              "title": "Add Budget dialog",
+              "subtitle": null,
+              "items": [
+                {
+                  "kind": "field",
+                  "label": "Category (tree with subcategories)",
+                  "id": "bb-add-0"
+                },
+                { "kind": "field", "label": "Currency (default PLN)", "id": "bb-add-1" },
+                { "kind": "field", "label": "Monthly limit", "id": "bb-add-2" },
+                { "kind": "text", "label": "Red error text", "id": "bb-add-3" },
+                { "kind": "button", "label": "Create Budget", "id": "bb-add-4" },
+                { "kind": "button", "label": "Cancel", "id": "bb-add-5" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aoMun",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 220,
+          "y": 5538.106283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar3",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 800, "y": 28.875 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "no budgets" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aliBH",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:poESINZ5I5ol_K0_cZUZP",
+          "type": "arrow",
+          "fromId": "shape:bb-ar8",
+          "toId": "shape:bb-d-free",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2140,
+          "y": 4047.8789950242226,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b7",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 1990.000000000001,
+            "kind": "area",
+            "data": { "label": "7 Budgets page · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZuUxH",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 7738.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a1" },
+          "id": "shape:bb-nav",
+          "type": "mock",
+          "props": {
+            "w": 360,
+            "h": 111.375,
+            "kind": "place",
+            "data": {
+              "title": "Sidebar",
+              "subtitle": null,
+              "items": [
+                { "kind": "button", "label": "Budgets (after Categories)", "id": "bb-nav-0" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aifTj",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:sePf3mE-T6ADZk4Tma44x",
+          "type": "arrow",
+          "fromId": "shape:bb-ar16",
+          "toId": "shape:bb-d-over",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 220,
+          "y": 5538.106283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar4",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 800, "y": 295.125 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "load fails" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "anAnA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "name": "Agent",
+          "color": "#F2555A",
+          "imageUrl": "",
+          "meta": {},
+          "id": "user:Io2inW7MLkpg7QmxcPnOC",
+          "typeName": "user"
+        },
+        "lastChangedClock": 48
+      },
+      {
+        "state": {
+          "x": 2140,
+          "y": 6097.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b8",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 662,
+            "kind": "area",
+            "data": { "label": "8 Compliance · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZtXsX",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 320,
+          "y": 6082.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar5",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 1360, "y": -673.25 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "+ Add Budget" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aojDIV",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2140,
+          "y": 6819.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:b9",
+          "type": "mock",
+          "props": {
+            "w": 2040,
+            "h": 590,
+            "kind": "area",
+            "data": { "label": "10 Out of scope · settled", "isFocus": false }
+          },
+          "parentId": "page:page",
+          "index": "ZsyPj",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:lYhk7FJIB2X9BvzJHyvSg",
+          "type": "arrow",
+          "fromId": "shape:bb-ar12",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 1680,
+          "y": 5409.731283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar6",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 550, "y": -57.75 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Create Budget" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "apzyZAl",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2900,
+          "y": 8548.628995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a3" },
+          "id": "shape:bb-d-over",
+          "type": "geo",
+          "props": {
+            "w": 440,
+            "h": 240,
+            "geo": "diamond",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "black",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Over the limit and no email yet this month?" }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "axU4m",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:mR4DXaiw2wJua1czPB_qN",
+          "type": "arrow",
+          "fromId": "shape:bb-ar5",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2230,
+          "y": 5351.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar7",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 80,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -550, "y": 57.75 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "yes: limit text + banner" }]
+                }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "apzlWTG",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 1315.995658874512,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b1" },
+          "id": "shape:b1-er",
+          "type": "mock",
+          "props": {
+            "w": 890,
+            "h": 723,
+            "kind": "mermaid",
+            "data": {
+              "source": "erDiagram\n    USERS ||--o{ BUDGETS : user_id\n    CATEGORIES ||--o{ BUDGETS : category_id\n    CATEGORIES |o--o{ CATEGORIES : parent_id\n    USERS {\n        text id PK\n    }\n    CATEGORIES {\n        text id PK\n        text user_id FK\n        text parent_id \"descendants count toward the budget\"\n    }\n    BUDGETS {\n        text id PK\n        text user_id FK\n        text category_id FK\n        text currency \"3 capital letters, as accounts\"\n        int limit_minor \"monthly limit, above 0\"\n        text month \"YYYY-MM the state belongs to, null until the first check\"\n        int spent_minor \"set by the check\"\n        bool over_budget_notification_sent \"set with the email job\"\n        timestamptz changed_at \"new: set by each write that emits an event for the budget\"\n        timestamptz checked_at \"new: set by the check, out of sync while changed_at is later\"\n        timestamptz created_at\n        timestamptz updated_at\n    }"
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0FrBA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:HSgU6qLLh-OEqBGMuJGZv",
+          "type": "arrow",
+          "fromId": "shape:bb-ar9",
+          "toId": "shape:bb-d-dup",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2230,
+          "y": 5351.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar8",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": 0,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": 0, "y": 350 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "no" }] }]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aqiOg",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:nWhRj-ZLlQeE8o9yCgwQj",
+          "type": "arrow",
+          "fromId": "shape:bb-ar15",
+          "toId": "shape:bb-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Y8acl9ZN093OTrGpl_jmM",
+          "type": "arrow",
+          "fromId": "shape:bb-ar9",
+          "toId": "shape:bb-add",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2840,
+          "y": 8228.628995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a3" },
+          "id": "shape:bb-check",
+          "type": "geo",
+          "props": {
+            "w": 560,
+            "h": 150,
+            "geo": "rectangle",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "black",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Event, orchestrator, one check per budget: sets spent to the month's sum"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "awRqn",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2230,
+          "y": 5701.981283569336,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": {},
+          "id": "shape:bb-ar9",
+          "type": "arrow",
+          "props": {
+            "kind": "arc",
+            "elbowMidPoint": 0.5,
+            "dash": "draw",
+            "size": "s",
+            "fill": "none",
+            "color": "black",
+            "labelColor": "black",
+            "bend": -60,
+            "start": { "x": 0, "y": 0 },
+            "end": { "x": -550, "y": -292.25 },
+            "arrowheadStart": "none",
+            "arrowheadEnd": "arrow",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "yes: error text" }] }
+              ]
+            },
+            "labelPosition": 0.5,
+            "font": "draw",
+            "scale": 1
+          },
+          "parentId": "page:page",
+          "index": "aqXNHd",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 816.827396956515,
+          "y": 7746.160927396214,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a1" },
+          "id": "shape:bb-error",
+          "type": "mock",
+          "props": {
+            "w": 400,
+            "h": 102.5,
+            "kind": "place",
+            "data": {
+              "title": "Budgets page · error",
+              "subtitle": null,
+              "items": [
+                {
+                  "kind": "text",
+                  "label": "Could not load budgets. Try again.",
+                  "id": "bb-error-0"
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "amCaQ",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 79,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:top-agent",
+          "type": "geo",
+          "props": {
+            "w": 2040,
+            "h": 111.99565887451172,
+            "geo": "rectangle",
+            "dash": "dashed",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "grey",
+            "labelColor": "black",
+            "fill": "none",
+            "size": "s",
+            "font": "draw",
+            "align": "start",
+            "verticalAlign": "start",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Agent" }] },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The shape tree is complete: every branch is settled and the breadboard is approved. The settled tree, the breadboard and the data model are in shape.md."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a2ZSI",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 265
+      },
+      {
+        "state": {
+          "x": 3560,
+          "y": 8568.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a3" },
+          "id": "shape:bb-mailsvc",
+          "type": "geo",
+          "props": {
+            "w": 300,
+            "h": 190,
+            "geo": "cloud",
+            "dash": "draw",
+            "growY": 0,
+            "url": "",
+            "scale": 1,
+            "flipX": false,
+            "flipY": false,
+            "color": "black",
+            "labelColor": "black",
+            "fill": "semi",
+            "size": "s",
+            "font": "draw",
+            "align": "middle",
+            "verticalAlign": "middle",
+            "richText": {
+              "type": "doc",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Email provider" }] }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aybLb",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:0X1n2A0E_DLLccavIMoQ3",
+          "type": "arrow",
+          "fromId": "shape:bb-ar8",
+          "toId": "shape:bb-d-dup",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:325uPUN32vfcJRg6TDuIP",
+          "type": "arrow",
+          "fromId": "shape:bb-ar1",
+          "toId": "shape:bb-nav",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 4983.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-cap-0",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 620,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Cards on Pro: on track, near limit and over" }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aZR86",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:_2oMfaOdPwti9dQTtewo_",
+          "type": "arrow",
+          "fromId": "shape:bb-ar2",
+          "toId": "shape:bb-page",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:te84fSse1DCKS7CqHfIle",
+          "type": "arrow",
+          "fromId": "shape:bb-ar10",
+          "toId": "shape:bb-edit",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:TRHay1JjFVV_t64kaaK0q",
+          "type": "arrow",
+          "fromId": "shape:bb-ar4",
+          "toId": "shape:bb-loading",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:4g-ichEDyTQEl9akhQzk_",
+          "type": "arrow",
+          "fromId": "shape:bb-ar19",
+          "toId": "shape:bb-mail",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 60
+      },
+      {
+        "state": {
+          "x": 2840,
+          "y": 5079.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-cap-1",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 620,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Free plan, a fourth budget: dialog error plus banner"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "abbGA",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2900,
+          "y": 8818.628995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a3" },
+          "id": "shape:bb-n1",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 440,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "no: nothing is sent" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b00O8I",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 1440,
+          "y": 8668.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a2" },
+          "id": "shape:bb-del",
+          "type": "mock",
+          "props": {
+            "w": 480,
+            "h": 148.5,
+            "kind": "place",
+            "data": {
+              "title": "Delete budget?",
+              "subtitle": null,
+              "items": [
+                { "kind": "button", "label": "Delete", "id": "bb-del-0" },
+                { "kind": "button", "label": "Cancel", "id": "bb-del-1" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "asHBf",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:ZcQ6HeW1HM5WzrPX-CZC7",
+          "type": "arrow",
+          "fromId": "shape:bb-ar7",
+          "toId": "shape:bb-add",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:ORKxSInithIa6ICmFi8L-",
+          "type": "arrow",
+          "fromId": "shape:bb-ar4",
+          "toId": "shape:bb-error",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 3500,
+          "y": 4887.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-cap-2",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 620,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Edit changes only the limit" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "adxjv",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 4240,
+          "y": 8838.378995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a4" },
+          "id": "shape:bb-n2",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 480,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "See your budgets: opens the Budgets page (area 1), after sign-in when needed"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0Bq7j",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Fjsta0uH3JAqPXTd17Sms",
+          "type": "arrow",
+          "fromId": "shape:bb-ar6",
+          "toId": "shape:bb-add",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 5498.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-cap-3",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 620,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Transaction just added: Groceries and Home updating"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0GC1M",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 820,
+          "y": 7998.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a1" },
+          "id": "shape:bb-empty",
+          "type": "mock",
+          "props": {
+            "w": 400,
+            "h": 150,
+            "kind": "place",
+            "data": {
+              "title": "Budgets page · empty",
+              "subtitle": null,
+              "items": [
+                { "kind": "text", "label": "No budgets yet", "id": "bb-empty-0" },
+                { "kind": "button", "label": "+ Add Budget", "id": "bb-empty-1" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "alCFb",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 6889.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b9" },
+          "id": "shape:b9-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "✓ Notifying past months (decisions.md 7)" }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ More than one Python worker process (assumptions-and-decisions.md)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Advisory locks for checks, kept for later (decisions.md 13)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Per-user email language: the app has English only (follows from project.inlang)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ README fixes (CLAUDE.md link, check vs check:e2e): outside the feature (status.md)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Worker stopped at the month start and started days later (shape Q4)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A check job failing until Absurd stops retrying it (shape Q4)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The email provider failing after the flag is set (shape Q4)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A second email after a crash between sendEmail and the job's completion (shape Q4)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Skipping a check while another check for the same budget waits: Absurd has no built-in way (shape Q10)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Keeping an existing ./data/pg readable after the PGlite 0.5.4 to 0.6.x upgrade (shape Q7)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Pre-existing bugs that don't affect budgets stay as they are: deleteAccount's misleading error, updateAccount's success with no matching row, the Dockerfile's Node 22 against .nvmrc's Node 24 (shape Q9)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aRwPv",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 840,
+          "y": 3495.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b3" },
+          "id": "shape:b3-email",
+          "type": "mock",
+          "props": {
+            "w": 1160,
+            "h": 528,
+            "kind": "html",
+            "data": { "file": "prototypes/over-budget-email.html", "state": null, "width": 1280 }
+          },
+          "parentId": "page:page",
+          "index": "b08gKQ",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:Of1OqDHYy9cPJwD0DeDFP",
+          "type": "arrow",
+          "fromId": "shape:bb-ar12",
+          "toId": "shape:bb-del",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "page:page",
+          "name": "Page 1",
+          "index": "a1",
+          "typeName": "page"
+        },
+        "lastChangedClock": 0
+      },
+      {
+        "state": {
+          "gridSize": 10,
+          "name": "",
+          "meta": {},
+          "id": "document:document",
+          "typeName": "document"
+        },
+        "lastChangedClock": 0
+      },
+      {
+        "state": {
+          "x": 2840,
+          "y": 5498.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-cap-4",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 620,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Stored month is last month: limit only" }]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0IuL2",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 6167.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b8" },
+          "id": "shape:b8-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The budgets table joins hardDeleteUser's delete list and the export; budgets also get a budgets.csv next to accounts.csv, each with a test (decisions.md 1; the CSV follows from the export's per-table CSVs)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The budget row carries the month and the flag, so the export records which month's email went out (follows from decisions.md 5, 30)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Queue tasks carry the userId; hardDeleteUser deletes them in its transaction; the export includes them (decisions.md 1, 24, 33)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The hourly sweep runs Absurd's cleanup with a 30-day TTL set explicitly on each queue (decisions.md 33; Absurd's docs say data lives forever by default)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A check or email job for a user deleted after it was queued finds nothing and completes (follows from shape Q4 and the hard delete removing the user's tasks)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Emails keep going out during the 14-day deletion grace period (decisions.md 2)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aP6fI",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 840,
+          "y": 340.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b1" },
+          "id": "shape:b1-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A budget is a category, a currency and a monthly limit in minor units. The user adds, edits and deletes budgets on the Budgets page. Editing changes only the limit; the category and the currency are fixed once the budget exists. The Free plan stops at 3 budgets the way it stops at its account limit, and Pro has no limit."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Every budget change runs in one transaction that locks the budget row. Creating a budget and changing its limit each emit an event in that transaction, and the check that follows is the same one every other change goes through: the only code that sets spent and the flag. Lowering a limit below what is spent sends the email from that check, and creating a budget on a category already over sends it the same way. Deleting a budget emits nothing."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a4kaf",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 840,
+          "y": 4939.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b10" },
+          "id": "shape:b10-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The Python worker lives next to the TypeScript app in the same repository, in a top-level folder of its own. The folder is a self-contained poetry project with its code in src/ and its tests in tests/, so it builds, tests and ships on its own: CI runs its pytest suite in the check job and builds its image from that folder."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0QNzW",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:eYhDX1FfhJ8mqZziYAJFk",
+          "type": "arrow",
+          "fromId": "shape:bb-ar19",
+          "toId": "shape:bb-mailsvc",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 60
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:F2ywo7_BFU32PRuqjGHo5",
+          "type": "arrow",
+          "fromId": "shape:bb-ar2",
+          "toId": "shape:bb-loading",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:UxRSVP6pptEFCA0BW75zB",
+          "type": "arrow",
+          "fromId": "shape:bb-ar5",
+          "toId": "shape:bb-add",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 4117.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Budgets sits after Categories in the sidebar (decisions.md 22)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ One card per budget: category · currency, spent of limit, left or over by, a status pill (decisions.md 18; prototypes/budgets-page.html)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The bar runs to the larger of limit and spent, a tick marks the limit, the overrun is striped red (decisions.md 20)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Near limit at 10% or less left, computed in the browser (decisions.md 19)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Free limit: red text in the dialog after Create plus the page banner; the button stays enabled (decisions.md 21)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The header subtitle names the current month (prototypes/budgets-page.html)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Empty, loading and error states; deleting asks for confirmation (prototypes/budgets-page.html)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Add dialog: category, currency, monthly limit; Edit dialog: limit only (prototypes/budgets-page.html; decisions.md 23)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A card whose stored month isn't the current UTC month shows the limit only, with no spent, left or status (shape Q1)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ An out-of-sync budget's card shows an updating state; while any budget is out of sync the page refetches every 3 seconds and stops when none is left (shape Q12; refetch follows billing.tsx's refetchInterval)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q14 An out-of-sync card keeps its last values faded, with an \"Updating…\" pill where the status goes; a new budget shows its limit faded (shape Q14; prototypes/budgets-page.html, option A of prototypes/budget-card-pending.html)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "✓ All text goes through Paraglide (AGENTS.md)" }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aNZQM",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 841.4079377754567,
+          "y": 2215.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b2" },
+          "id": "shape:b2-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Spent counts the current UTC month's spending in the budget's category and all its descendants, only from accounts in the budget's currency. Each change to what a budget counts emits an event in the same transaction as the write, and the check that follows sets spent to the month's sum. The page shows the spent the last check stored."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a6meQ",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 840,
+          "y": 3321.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b3" },
+          "id": "shape:b3-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "When a check takes spent over the limit and the month's flag is unset, it sets the flag and spawns the email job in the same transaction. A worker inside the Node process sends it with the existing sendEmail, so the console, test and Resend providers all work as they do for the other emails."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The email follows the existing ones: plain text, a subject ending in \"— Finance Tracker\". The body names the category and month, lists limit, spent and over-by in the budget's currency, and links to the Budgets page."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a996I",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:lYTvFzALPaJOBHPuDMRKB",
+          "type": "arrow",
+          "fromId": "shape:bb-ar13",
+          "toId": "shape:bb-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 5019.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-shot-0",
+          "type": "mock",
+          "props": {
+            "w": 620,
+            "h": 439,
+            "kind": "html",
+            "data": { "file": "prototypes/budgets-page.html", "state": "Pro, mixed", "width": 1280 }
+          },
+          "parentId": "page:page",
+          "index": "aaV5b",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2834.9528917836537,
+          "y": 7711.832378680888,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a3" },
+          "id": "shape:bb-other",
+          "type": "mock",
+          "props": {
+            "w": 560,
+            "h": 449.75,
+            "kind": "place",
+            "data": {
+              "title": "Pages that change spending",
+              "subtitle": "Transactions, Import, Receipts, Categories, Accounts",
+              "items": [
+                {
+                  "kind": "text",
+                  "label": "Create, edit, delete a transaction",
+                  "id": "bb-other-0"
+                },
+                { "kind": "text", "label": "CSV import, import batch delete", "id": "bb-other-1" },
+                { "kind": "text", "label": "Save a receipt", "id": "bb-other-2" },
+                { "kind": "text", "label": "Rule apply, bulk re-categorise", "id": "bb-other-3" },
+                { "kind": "text", "label": "Category delete or re-parent", "id": "bb-other-4" },
+                { "kind": "text", "label": "Account currency change", "id": "bb-other-5" },
+                {
+                  "kind": "text",
+                  "label": "Category delete dialog: \"This will also delete {n} budget(s).\"",
+                  "id": "bb-other-catdel"
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "avJ46",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 1398.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b6" },
+          "id": "shape:b6-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The app serves PGlite through pglite-socket (PR #977 patched in, PGlite 0.6.x) wherever another process connects: pnpm dev and E2E. A setting of its own turns the socket on, not TEST_MODE, and dev and E2E use different ports (decisions.md 29, 35, narrowed by shape Q16)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The E2E database stays in memory, hosted by the app process's socket server (follows from decisions.md 29, 35 and E2E's memory:// today)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The Python worker has its own optional command next to pnpm dev (decisions.md 34)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Absurd's schema and queues ship as Drizzle migrations (decisions.md 29)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Month rollover is tested by moving a budget's stored month back through a TEST_MODE route, like test-backdate; the app has no clock control (follows from the test-* routes)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ In the local demo, emails print to the terminal through the console provider (follows from email.server.ts)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q8 CI builds and pushes a second image, for the Python worker, to GHCR tagged with the commit SHA, next to the app image. In production the worker connects to the same Postgres as the app (through DATABASE_URL) for the queue, and calls the app's internal endpoints. Deploying either image stays unwired, as ci.yml says (no hosting provider yet) (shape Q8)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ CI's check job also runs the Python worker's tests (follows from ci.yml running the full check on every PR)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q6 E2E starts the Python worker next to the app, connected to the app's socket and internal endpoints; tests wait for the processed event the way they wait for emails today: they poll the Budgets page (web-first expect) and /test-emails (expect.poll) until spent and the email show up (shape Q6; follows the pollEmails helper)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q11 Spike: a Playwright test drives a transaction save through the Absurd queue, the Python worker, the check and the email job, and sees the email with expect.poll on /test-emails; 21 of 21 runs passed on the production build, the email went out 0.1 to 0.4 s after the save (spikes/e2e-worker/findings.md)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The worker waits for the app's /health/ready before connecting, since Playwright starts both webServers at once; the worker's webServer waits for its \"ready\" line (follows from the spike)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q16 Unit tests keep today's in-memory PGlite inside the test runner, with no socket; Absurd's migration is split into statements by hand so Drizzle's PGlite migrator applies it too; E2E covers the socket path (shape Q16)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The Python worker has its own pytest suite, mostly integration tests: one test or set per job scenario, checking inputs, outputs and the resulting state across the orchestrator and the jobs it spawns (shape)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q17 The Python integration tests run against PGlite behind the patched socket, started by the pytest conftest; the worker calls the internal endpoints with aiohttp directly, and the tests mock those calls with pook. No api-toolkit and no stamina: a failed call fails the job, and Absurd's job retries cover it (shape Q17)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The conftest starts the socket through a small Node process from the app's dependencies, since only Node can host PGlite, and applies the app's migrations to it (follows from Q17 and the socket findings)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aICNr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:vDtO2yb9Dtl52SWXnTxCe",
+          "type": "arrow",
+          "fromId": "shape:bb-ar14",
+          "toId": "shape:bb-check",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:N7OmyB5PPTBSyOZcaxTwk",
+          "type": "arrow",
+          "fromId": "shape:bb-ar17",
+          "toId": "shape:bb-d-over",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "x": 2840,
+          "y": 4915.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-shot-1",
+          "type": "mock",
+          "props": {
+            "w": 620,
+            "h": 423,
+            "kind": "html",
+            "data": {
+              "file": "prototypes/budgets-page.html",
+              "state": "Free, tried to add a 4th",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "acEyr",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 340.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b5" },
+          "id": "shape:b5-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Every write in branch 2's list runs in one DB transaction together with its event; today only hardDeleteUser uses a transaction, and every other path writes statement by statement (decisions.md 8; code scout)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A failed write leaves nothing behind; today a CSV import that fails after its batch row leaves an orphan batch (follows from the line above)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ No AI, storage, Stripe or email call runs inside a transaction: on pglite-socket an open transaction holds PGlite's only session and stalls every other connection (follows from the pglite-socket findings)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ One shared module builds the event entries from the rows before and after a write and spawns the event; the 3 separate transaction inserts and the other write paths call it (follows from decisions.md 24: one payload shape for every path; no shared helper today)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Budget create, limit edit, delete and the check lock the budget row in their transaction (decisions.md 28)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Internal endpoints are server routes outside the CSRF middleware, behind an API key (decisions.md 36)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The DB client becomes node-postgres everywhere: in dev and E2E the app process hosts PGlite and the socket server and connects to it the way Python does (decisions.md 29, 35)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The Node email worker also runs in TEST_MODE, unlike the compliance sweep, because the test email provider keeps messages in the app process's memory (follows from email.server.ts)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Budgets, email jobs and queue cleanup join hardDeleteUser, the export and the sweep (decisions.md 1, 33)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The shared event module also finds the budgets each entry touches (the GET budgets lookup: the category and its ancestors, the currency) and marks them out of sync; budget create and limit change mark their own budget (follows from Q12)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q5 Bulk re-categorise collects every new category first (rule matches and AI answers), then writes all row updates, the AI rules and one event in a single transaction at the end. An AI call that fails or throws for a row skips that row (counted as skipped) instead of failing the run, so the final write applies everything that succeeded (shape Q5)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aFr56",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:jNH7RmXTS-INgB9uz0X1A",
+          "type": "arrow",
+          "fromId": "shape:bb-ar17",
+          "toId": "shape:bb-mailsvc",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:_wz_jZbEyYlSIvOpDatYY",
+          "type": "arrow",
+          "fromId": "shape:bb-ar1",
+          "toId": "shape:bb-loading",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 840,
+          "y": 4193.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b4" },
+          "id": "shape:b4-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The Python worker turns events into checks. It claims an event from the Absurd queue, asks TS for the budgets the event's entries touch, and spawns one check job per distinct budget. Each check job calls POST /budgets/{id}/check. A timer spawns one \"month started\" event per UTC month, and its key collapses repeated triggers."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aDO9v",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 1440,
+          "y": 8288.878995024223,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "bb-a2" },
+          "id": "shape:bb-edit",
+          "type": "mock",
+          "props": {
+            "w": 480,
+            "h": 240,
+            "kind": "place",
+            "data": {
+              "title": "Edit Budget dialog",
+              "subtitle": null,
+              "items": [
+                { "kind": "text", "label": "Category · currency (fixed)", "id": "bb-edit-0" },
+                { "kind": "field", "label": "Monthly limit", "id": "bb-edit-1" },
+                { "kind": "button", "label": "Save Changes", "id": "bb-edit-2" },
+                { "kind": "button", "label": "Cancel", "id": "bb-edit-3" }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "arKbE",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 4193.782358932767,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b4" },
+          "id": "shape:b4-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ TS owns budget state and every calculation; Python consumes events, finds budgets, dispatches checks and runs the month timer (decisions.md 6)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Python calls internal TS endpoints (GET budgets with filters, POST /budgets/{id}/check) and touches the DB only for the queue (decisions.md 25, 26, 30)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ The orchestrator collects the distinct budgets across an event's entries and dispatches one check per budget (decisions.md 27)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A check runs in one transaction with the budget row locked (decisions.md 28)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Month start: the timer spawns \"month started\" keyed monthly:YYYY-MM; the orchestrator pages through budgets and checks each (decisions.md 14)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Plain worker: Absurd Python SDK, an HTTP client and the timer; no FastAPI or SQLAlchemy (decisions.md 31)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ One worker process (assumptions-and-decisions.md)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Python project managed with poetry and tested with pytest (follows from the global coding guide)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q4 A check for a budget deleted after its job was queued gets a 404 from the check endpoint, and the job completes as successful with no retry (shape Q4)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Checks are not deduplicated: separate events for the same budget each spawn a check, even while one is still waiting (shape Q10; Absurd has no wait-only dedupe)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aCzgk",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 3500,
+          "y": 4923.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-shot-2",
+          "type": "mock",
+          "props": {
+            "w": 620,
+            "h": 439,
+            "kind": "html",
+            "data": {
+              "file": "prototypes/budgets-page.html",
+              "state": "Edit limit dialog",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "aehyz",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 340.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b5" },
+          "id": "shape:b5-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The app has none of the pieces this feature leans on. Writes are single autocommit statements, three code paths insert transactions each in their own way, nothing runs in the background except the hourly sweep, and every route goes through the CSRF middleware."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Each write path that changes what a budget counts becomes one transaction: it reads the rows it will change, writes, and calls one shared module that turns the rows before and after into event entries and spawns the event with Absurd on the same transaction handle. Bulk paths pass all their rows at once and get one event. Ownership checks and other reads that decide the write move inside the transaction."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Transactions stay short. Behind pglite-socket a transaction pins PGlite's single session, so an AI call, an upload or an email inside one would stall the whole app and the Python worker. Calls to outside services happen before the transaction opens or after it commits, as hardDeleteUser already does with storage and Stripe."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The DB client switches to node-postgres in every mode. The app process starts PGlite and the socket server, then connects through the socket like any other client; production keeps DATABASE_URL to Postgres. The Absurd worker for emails starts with the app, in TEST_MODE as well. The internal endpoints are server routes that skip the CSRF middleware and check an API key."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Bulk re-categorise keeps its loop of rule matches and AI calls but writes nothing during it. It collects each transaction's new category, then opens one transaction for all row updates, the AI rules and the event. An AI call that fails or throws for one row skips that row instead of failing the run, and the final transaction applies every change collected."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aGBwf",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:FE57qmZ3waTdyn17TbVBy",
+          "type": "arrow",
+          "fromId": "shape:bb-ar6",
+          "toId": "shape:bb-d-free",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 58
+      },
+      {
+        "state": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": null },
+          "id": "shape:title",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "l",
+            "w": 4180,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Problem: users track spending but cannot plan against it. Add monthly category budgets with a limit, a monthly reset, one over-budget email per budget per month, and Free 3 / Pro unlimited."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a1FDb",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 2
+      },
+      {
+        "state": {
+          "x": 40,
+          "y": 3321.782358932768,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b3" },
+          "id": "shape:b3-leaves",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 760,
+            "font": "mono",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Sent as soon as a check takes spent over the limit; one per budget per month (TASK.md; decisions.md 11, 13)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ A queued job, spawned with the flag, sent by a worker in the Node process through sendEmail (decisions.md 17)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ English plain-text Paraglide template, like the other emails (follows from messages/en.json and the en-only locale)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Still sent during the deletion grace period (decisions.md 2)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q2 Subject \"You went over your <category> budget — Finance Tracker\"; body: one sentence naming the category and month, then Limit, Spent and Over by on three lines in the budget's currency, then \"See your budgets: <link>\"; values as the check saw them when it set the flag (shape Q2; prototypes/over-budget-email.html, option B)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "✓ Q3 No email when the user has no address; unverified addresses get it; the flag is set either way (shape Q3; follows the existing emails in compliance.functions.ts and auth.functions.ts)"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "a8wzH",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:SzmNQAIIGLHo5uUyq4B2o",
+          "type": "arrow",
+          "fromId": "shape:bb-ar3",
+          "toId": "shape:bb-empty",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "end"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 55
+      },
+      {
+        "state": {
+          "x": 2180,
+          "y": 5534.8789950242235,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b7" },
+          "id": "shape:b7-shot-3",
+          "type": "mock",
+          "props": {
+            "w": 620,
+            "h": 463,
+            "kind": "html",
+            "data": {
+              "file": "prototypes/budgets-page.html",
+              "state": "Transaction just added: Groceries and Home updating",
+              "width": 1280
+            }
+          },
+          "parentId": "page:page",
+          "index": "b0Hp9I",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "x": 2980,
+          "y": 1398.9956588745117,
+          "rotation": 0,
+          "isLocked": false,
+          "opacity": 1,
+          "meta": { "area": "b6" },
+          "id": "shape:b6-prose",
+          "type": "text",
+          "props": {
+            "color": "black",
+            "size": "s",
+            "w": 1160,
+            "font": "draw",
+            "textAlign": "start",
+            "autoSize": false,
+            "scale": 1,
+            "richText": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Locally, pnpm dev starts the app, which hosts PGlite behind the patched socket; the Python worker starts with its own command and connects to the same socket. E2E keeps an in-memory database inside the app process, reached through the socket as well."
+                    }
+                  ]
+                },
+                { "type": "paragraph" },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "E2E runs the whole flow. Playwright starts the Python worker next to the production build, connected to the app's socket and its internal endpoints. A test makes a change on a page, then waits for the event to be processed: it polls the Budgets page until spent changes, and polls /test-emails until the over-budget email arrives, the way the auth tests wait for verification emails."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "parentId": "page:page",
+          "index": "aJReE",
+          "typeName": "shape"
+        },
+        "lastChangedClock": 266
+      },
+      {
+        "state": {
+          "meta": {},
+          "id": "binding:wAoTdsetQWFlRgGFcwVLK",
+          "type": "arrow",
+          "fromId": "shape:bb-ar15",
+          "toId": "shape:bb-edit",
+          "props": {
+            "isPrecise": false,
+            "isExact": false,
+            "normalizedAnchor": { "x": 0.5, "y": 0.5 },
+            "snap": "none",
+            "terminal": "start"
+          },
+          "typeName": "binding"
+        },
+        "lastChangedClock": 59
+      }
+    ],
+    "tombstones": {
+      "shape:q8": 28,
+      "shape:b1-agent": 265,
+      "shape:q6-note": 43,
+      "shape:q9": 46,
+      "shape:q17-note": 243,
+      "shape:b2-agent": 46,
+      "shape:bb-ar20": 110,
+      "shape:b4-agent": 24,
+      "shape:b5-agent": 25,
+      "shape:q6b": 50,
+      "shape:q2-note": 16,
+      "shape:b6-agent": 45,
+      "shape:b7-agent": 199,
+      "shape:q11-note": 210,
+      "shape:b9-agent": 265,
+      "shape:q11-summary": 210,
+      "shape:bb-agent": 265,
+      "binding:HEodwR9kpOAU1hTxjaOKf": 110,
+      "shape:q2-summary": 16,
+      "binding:31yCHqvIpIKdgd1TZeYSg": 110,
+      "shape:q6-summary": 43,
+      "shape:q10": 24,
+      "shape:q17-summary": 243,
+      "shape:q11": 210,
+      "shape:q1": 8,
+      "shape:q12": 193,
+      "shape:q2": 16,
+      "shape:q13": 209,
+      "shape:q3": 11,
+      "shape:q14": 199,
+      "shape:q4": 17,
+      "shape:q15": 213,
+      "shape:q5": 22,
+      "shape:q16": 225,
+      "shape:bb-g1": 193,
+      "shape:q6": 43,
+      "shape:q17": 243,
+      "shape:bb-g2": 209,
+      "shape:q7": 27
+    },
+    "schema": {
+      "schemaVersion": 2,
+      "sequences": {
+        "com.tldraw.store": 5,
+        "com.tldraw.asset": 1,
+        "com.tldraw.camera": 1,
+        "com.tldraw.document": 2,
+        "com.tldraw.instance": 26,
+        "com.tldraw.instance_page_state": 5,
+        "com.tldraw.page": 1,
+        "com.tldraw.instance_presence": 6,
+        "com.tldraw.pointer": 1,
+        "com.tldraw.shape": 4,
+        "com.tldraw.user": 1,
+        "com.tldraw.asset.image": 6,
+        "com.tldraw.asset.video": 5,
+        "com.tldraw.asset.bookmark": 2,
+        "com.tldraw.shape.arrow": 8,
+        "com.tldraw.shape.bookmark": 2,
+        "com.tldraw.shape.draw": 5,
+        "com.tldraw.shape.embed": 4,
+        "com.tldraw.shape.frame": 1,
+        "com.tldraw.shape.geo": 12,
+        "com.tldraw.shape.group": 0,
+        "com.tldraw.shape.highlight": 4,
+        "com.tldraw.shape.image": 5,
+        "com.tldraw.shape.line": 5,
+        "com.tldraw.shape.note": 13,
+        "com.tldraw.shape.text": 4,
+        "com.tldraw.shape.video": 4,
+        "com.tldraw.binding.arrow": 1
+      }
+    }
+  }
+}

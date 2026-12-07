@@ -1,0 +1,42 @@
+[py 22:36:54] dedupe demo ['[1]', '[None]', "raise-mode: DuplicateJobError ['py:demo']"]
+[py 22:36:54] worker started pid=158723 poll=0.25s
+[py 22:36:54] monthly trigger 1: two scheduler instances, forced due row
+[py 22:36:54] monthly-recompute ran, schedule 1
+[py 22:36:55] transaction-changed tx=1 budget=b1 spent=60/100
+[py 22:36:56] monthly trigger 2: same month, forced due row again
+[py 22:36:57] transaction-changed tx=3 budget=b1 spent=110/100
+[py 22:36:57] enqueued send-over-budget-email [11]
+[py 22:36:57] transaction-changed tx=4 budget=b1 spent=140/100
+[py 22:36:59] flaky attempt 0
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 190, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 180, in main
+    await asyncio.gather(
+    ...<2 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 165, in monthly_demo
+    await run_two_schedulers()
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/worker.py", line 159, in run_two_schedulers
+    await asyncio.gather(*tasks)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/pgqueuer/core/sm.py", line 114, in run
+    await self.queries.insert_schedule({k: v.next_in() for k, v in self.registry.items()})
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/pgqueuer/adapters/persistence/queries.py", line 670, in insert_schedule
+    await self.driver.execute(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/pgqueuer/adapters/drivers/psycopg.py", line 78, in execute
+    await cursor.execute(query, args or None)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 3 parameters, but prepared statement "" requires 1

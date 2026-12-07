@@ -1,0 +1,37 @@
+[node 15:07:00.003] python worker pid 43869
+[py   12:07:00.152] worker starting, poll_interval=0.25
+[node 15:07:00.237] PASS M1 sdk commit {"tx1":1}
+[node 15:07:00.242] PASS M1 sdk rollback {"rbId":2}
+[node 15:07:00.247] PASS M1 drizzle commit {"tx2":3}
+[node 15:07:00.252] PASS M1 drizzle rollback {"rbId":4}
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 83, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 77, in main
+    await app.start_worker(worker_id="py-1", claim_timeout=60, concurrency=2, poll_interval=0.25)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2193, in start_worker
+    tasks = await self.claim_tasks(
+            ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2155, in claim_tasks
+    await cursor.execute(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InvalidSqlStatementName: unnamed prepared statement does not exist
+[node 15:07:06.401] PASS dedupe after completion (email key) {"created":null,"firstEmailTask":null}
+[node 15:07:06.401] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+RESULT_JSON {"seed":8,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"python-worker-exited","pendingTasks":44,"pyExited":{"code":1,"sig":null,"atMs":2257}},"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b1","spent":36,"txSum":186},{"id":"b2","spent":83,"txSum":146},{"id":"b3","spent":51,"txSum":223},{"id":"b4","spent":0,"txSum":98},{"id":"b5","spent":71,"txSum":191},{"id":"b6","spent":13,"txSum":120},{"id":"b7","spent":0,"txSum":18},{"id":"b8","spent":0,"txSum":75},{"id":"bflaky","spent":0,"txSum":10}],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":0,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":43,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":0,"emailTasksWrongKey":0,"emailsTotal":0,"monthlyRuns":0,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":14},{"q":"budget","state":"pending","n":44}],"stuckTasks":44,"runsNotFinal":44,"flakyOk":false,"flakyAttempts":"","failedRunReasons":[],"transactionsCommitted":57,"problems":["spent-mismatch","tx-not-applied","monthly-runs-not-1","stuck-tasks","runs-not-final","flaky-retry-wrong"]},"latency":{"pyPickupP50":181,"pyPickupP95":200,"pyPickupMax":200,"n":14,"nodeEmailP50":null,"nodeEmailMax":null},"pyReadyMs":216,"burstMs":1642,"deliberateRollbacks":6,"drainMs":3004,"pyExitedBeforeShutdown":{"code":1,"sig":null,"atMs":2257},"pyExit":{"code":1,"sig":null,"atMs":2257},"unhandled":[],"failedChecks":[],"durationMs":8061}

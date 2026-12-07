@@ -1,0 +1,380 @@
+[2m[app] [22m
+[2m[app] [22m> finance-tracker@ preview /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/e2e-worker/app
+[2m[app] [22m> pnpm run build && pnpm run start
+[2m[app] [22m
+[2m[app] [22m
+[2m[app] [22m> finance-tracker@ build /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/e2e-worker/app
+[2m[app] [22m> NODE_ENV=production vite build && node scripts/copy-pglite-assets.mjs
+[2m[app] [22m
+[2m[app] [22m[36mvite v8.0.10 [32mbuilding client environment for production...[36m[39m
+[2m[app] [22m[32m✔[39m [1m[32m[paraglide-js] [39m[22mCompilation complete (message-modules)
+[2m[app] [22m[2Ktransforming...[2m[app] [22m[32m✓[39m 3470 modules transformed.
+[2m[app] [22mrendering chunks...
+[2m[app] [22mcomputing gzip size...
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[35mstyles-CbvTE8kt.css              [39m[2m[1m 75.79 kB[0m[0m[2m │ gzip:  13.19 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mreceipts-DxH6-I6m.js             [39m[2m[1m  0.25 kB[0m[0m[2m │ gzip:   0.21 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36muse-hydrated-Dn2VENrB.js         [39m[2m[1m  0.28 kB[0m[0m[2m │ gzip:   0.23 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mmoney-DyLbpeVr.js                [39m[2m[1m  0.69 kB[0m[0m[2m │ gzip:   0.45 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mredirect-aRimoemw.js             [39m[2m[1m  0.94 kB[0m[0m[2m │ gzip:   0.52 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mselect-hhZs79nv.js               [39m[2m[1m  1.01 kB[0m[0m[2m │ gzip:   0.58 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mlegal-CUq35Kn-.js                [39m[2m[1m  1.31 kB[0m[0m[2m │ gzip:   0.60 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mverify-email-DJ2eSCaL.js         [39m[2m[1m  1.58 kB[0m[0m[2m │ gzip:   0.79 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36msecurity-C5OtjTnZ.js             [39m[2m[1m  1.62 kB[0m[0m[2m │ gzip:   0.68 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mbadge-Bgd6YAPb.js                [39m[2m[1m  1.66 kB[0m[0m[2m │ gzip:   0.83 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mforgot-password-anQaSOpu.js      [39m[2m[1m  1.78 kB[0m[0m[2m │ gzip:   0.88 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mreset-password-Bs9_3-ix.js       [39m[2m[1m  1.83 kB[0m[0m[2m │ gzip:   0.89 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mterms-DYFxm7Fo.js                [39m[2m[1m  2.04 kB[0m[0m[2m │ gzip:   0.77 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36museMutation-D96_4_fi.js          [39m[2m[1m  2.25 kB[0m[0m[2m │ gzip:   0.93 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mlabel-Y4k1tNw0.js                [39m[2m[1m  2.34 kB[0m[0m[2m │ gzip:   1.18 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36msetup-BuiZJE7C.js                [39m[2m[1m  2.46 kB[0m[0m[2m │ gzip:   1.00 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mlogin-C6QqKyaK.js                [39m[2m[1m  2.55 kB[0m[0m[2m │ gzip:   1.03 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mprivacy-Dw4fLZIr.js              [39m[2m[1m  2.65 kB[0m[0m[2m │ gzip:   0.95 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mtable-DFr1h1xO.js                [39m[2m[1m  3.45 kB[0m[0m[2m │ gzip:   1.22 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mbutton-JHOn8lqD.js               [39m[2m[1m  4.62 kB[0m[0m[2m │ gzip:   2.01 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mbilling-BpNl2FZ7.js              [39m[2m[1m  4.86 kB[0m[0m[2m │ gzip:   2.05 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36msettings-47v1T3mH.js             [39m[2m[1m  6.18 kB[0m[0m[2m │ gzip:   2.61 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mview._transactionId-DxIJgyRz.js  [39m[2m[1m  8.20 kB[0m[0m[2m │ gzip:   3.08 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36museQuery-B8e9521b.js             [39m[2m[1m  8.77 kB[0m[0m[2m │ gzip:   3.20 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mcompiler-runtime-C60XYz-r.js     [39m[2m[1m  8.84 kB[0m[0m[2m │ gzip:   3.34 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36msidebar-h2IUgshq.js              [39m[2m[1m  9.15 kB[0m[0m[2m │ gzip:   3.22 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36maccounts-mPGa0pFr.js             [39m[2m[1m 13.34 kB[0m[0m[2m │ gzip:   5.08 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mscan-DtyLWchR.js                 [39m[2m[1m 13.47 kB[0m[0m[2m │ gzip:   4.20 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mcategories-DRuSnopK.js           [39m[2m[1m 13.54 kB[0m[0m[2m │ gzip:   5.16 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mcategorization-CgbqGr7U.js       [39m[2m[1m 18.44 kB[0m[0m[2m │ gzip:   6.03 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mutils-CrJOQCAS.js                [39m[2m[1m 26.41 kB[0m[0m[2m │ gzip:   8.43 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mimport-BEzqNGur.js               [39m[2m[1m 30.25 kB[0m[0m[2m │ gzip:   8.39 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mtransactions-DgYzyFcc.js         [39m[2m[1m 36.97 kB[0m[0m[2m │ gzip:  11.78 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mmessages-DESOOp_b.js             [39m[2m[1m 39.48 kB[0m[0m[2m │ gzip:  12.16 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36malert-dialog-D1gChSpO.js         [39m[2m[1m 41.82 kB[0m[0m[2m │ gzip:  13.30 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mschemas-7_ZAQ8wr.js              [39m[2m[1m 58.62 kB[0m[0m[2m │ gzip:  15.90 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mdashboard-aTvLo0RX.js            [39m[2m[1m303.30 kB[0m[0m[2m │ gzip:  92.69 kB[0m
+[2m[app] [22m[2m.output/public/[0m[2massets/[0m[36mindex-BD0pJ-2e.js                [39m[2m[1m355.40 kB[0m[0m[2m │ gzip: 112.74 kB[0m
+[2m[app] [22m
+[2m[app] [22m[33m[33m[PLUGIN_TIMINGS] Warning:[0m Your build spent significant time in plugins. Here is a breakdown:
+[2m[app] [22m  - tanstack-start-core:import-protection (55%)
+[2m[app] [22m  - tanstack-start-core:import-protection-transform-cache (17%)
+[2m[app] [22m  - @rolldown/plugin-babel (14%)
+[2m[app] [22m  - @tanstack/devtools:remove-devtools-on-build (12%)
+[2m[app] [22mSee https://rolldown.rs/options/checks#plugintimings for more details.
+[2m[app] [22m[39m
+[2m[app] [22m[32m✓ built in 5.31s[39m
+[2m[app] [22m[36mvite v8.0.10 [32mbuilding ssr environment for production...[36m[39m
+[2m[app] [22m[32m✔[39m [1m[32m[paraglide-js] [39m[22mCompilation complete (message-modules)
+[2m[app] [22m[2Ktransforming...[2m[app] [22m[32m✓[39m 693 modules transformed.
+[2m[app] [22mrendering chunks...
+[2m[app] [22mcomputing gzip size...
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[35mstyles-CbvTE8kt.css                                [39m[2m[1m 75.79 kB[0m[0m[2m │ gzip: 13.19 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mlogger.server-D47zVHEv.js                          [39m[2m[1m  0.08 kB[0m[0m[2m │ gzip:  0.08 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36m__23tanstack-start-plugin-adapters-C0cWJdnb.js     [39m[2m[1m  0.18 kB[0m[0m[2m │ gzip:  0.13 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mutils-BP1wLzC5.js                                  [39m[2m[1m  0.18 kB[0m[0m[2m │ gzip:  0.15 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36muse-hydrated-D3hBNNbt.js                           [39m[2m[1m  0.26 kB[0m[0m[2m │ gzip:  0.18 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mreceipts-Bf_u2IQ9.js                               [39m[2m[1m  0.27 kB[0m[0m[2m │ gzip:  0.20 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mview._transactionId-B2MCxjSl.js                    [39m[2m[1m  0.40 kB[0m[0m[2m │ gzip:  0.24 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mverify-email-C9u1vnX8.js                           [39m[2m[1m  0.43 kB[0m[0m[2m │ gzip:  0.27 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mreset-password-DmWQ91pN.js                         [39m[2m[1m  0.44 kB[0m[0m[2m │ gzip:  0.27 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcreateServerRpc-_rzLiqx0.js                        [39m[2m[1m  0.48 kB[0m[0m[2m │ gzip:  0.31 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbilling-CdVRxjql.js                                [39m[2m[1m  0.48 kB[0m[0m[2m │ gzip:  0.28 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mmaintenance.server-BRf54MPw.js                     [39m[2m[1m  0.57 kB[0m[0m[2m │ gzip:  0.34 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategory-badge-8Emjp6w5.js                         [39m[2m[1m  0.68 kB[0m[0m[2m │ gzip:  0.41 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcreateSsrRpc-CqN8opba.js                           [39m[2m[1m  0.69 kB[0m[0m[2m │ gzip:  0.41 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36museServerFn-CR6g_UBN.js                            [39m[2m[1m  0.77 kB[0m[0m[2m │ gzip:  0.44 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36m__root-Dc1dCFv3.js                                 [39m[2m[1m  0.82 kB[0m[0m[2m │ gzip:  0.43 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mselect-Hx2YH8In.js                                 [39m[2m[1m  0.89 kB[0m[0m[2m │ gzip:  0.48 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36maction-buttons-CLY7jvR9.js                         [39m[2m[1m  0.99 kB[0m[0m[2m │ gzip:  0.43 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36memail.server-ALkpE_0Z.js                           [39m[2m[1m  1.10 kB[0m[0m[2m │ gzip:  0.59 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mlegal-BvIltfee.js                                  [39m[2m[1m  1.28 kB[0m[0m[2m │ gzip:  0.49 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbudget-email-worker.server-Bka_M-xv.js             [39m[2m[1m  1.36 kB[0m[0m[2m │ gzip:  0.67 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mlabel-BG3sx3o7.js                                  [39m[2m[1m  1.44 kB[0m[0m[2m │ gzip:  0.65 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategories.functions-BQSFxpWi.js                   [39m[2m[1m  1.52 kB[0m[0m[2m │ gzip:  0.64 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36maccounts.functions-Bai7B6Jv.js                     [39m[2m[1m  1.59 kB[0m[0m[2m │ gzip:  0.66 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbadge-DH1AG1R2.js                                  [39m[2m[1m  1.60 kB[0m[0m[2m │ gzip:  0.75 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mrate-limit.server-BuqxJp4d.js                      [39m[2m[1m  1.84 kB[0m[0m[2m │ gzip:  0.83 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36msecurity-BOy0txMx.js                               [39m[2m[1m  2.04 kB[0m[0m[2m │ gzip:  0.67 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbutton-H7sMRsGc.js                                 [39m[2m[1m  2.16 kB[0m[0m[2m │ gzip:  0.91 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mimports.functions-DT8cmIoR.js                      [39m[2m[1m  2.22 kB[0m[0m[2m │ gzip:  0.94 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mverify-email-BP9YmItK.js                           [39m[2m[1m  2.41 kB[0m[0m[2m │ gzip:  0.90 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mmoney-BIDsp_ZA.js                                  [39m[2m[1m  2.44 kB[0m[0m[2m │ gzip:  1.20 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mauth.functions-CltbcdQq.js                         [39m[2m[1m  2.57 kB[0m[0m[2m │ gzip:  1.00 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mterms-CQTWvI3K.js                                  [39m[2m[1m  2.57 kB[0m[0m[2m │ gzip:  0.71 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mobservability.server-CX3g-7sx.js                   [39m[2m[1m  2.81 kB[0m[0m[2m │ gzip:  1.29 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36msession.server-Dlof8gDp.js                         [39m[2m[1m  2.85 kB[0m[0m[2m │ gzip:  1.21 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mtransactions.functions-C7y5mAgJ.js                 [39m[2m[1m  3.39 kB[0m[0m[2m │ gzip:  1.08 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mforgot-password-orSXmO6c.js                        [39m[2m[1m  3.45 kB[0m[0m[2m │ gzip:  1.24 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mreset-password-BbLFvuCm.js                         [39m[2m[1m  3.46 kB[0m[0m[2m │ gzip:  1.24 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mprivacy-C-DGmFO5.js                                [39m[2m[1m  3.48 kB[0m[0m[2m │ gzip:  0.88 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategorization.functions-BNSqYCKw.js               [39m[2m[1m  3.52 kB[0m[0m[2m │ gzip:  1.18 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbilling.functions-B0TPNbyH.js                      [39m[2m[1m  3.65 kB[0m[0m[2m │ gzip:  1.27 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mstorage.server-qP2rr8j0.js                         [39m[2m[1m  3.72 kB[0m[0m[2m │ gzip:  1.37 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mstripe.server-DkTi_6tK.js                          [39m[2m[1m  3.89 kB[0m[0m[2m │ gzip:  1.83 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36maccounts.functions-B3zxVmkn.js                     [39m[2m[1m  4.54 kB[0m[0m[2m │ gzip:  1.42 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mai-usage.server-BqX4XiJZ.js                        [39m[2m[1m  4.55 kB[0m[0m[2m │ gzip:  1.86 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36msetup-C_pnc1NG.js                                  [39m[2m[1m  4.64 kB[0m[0m[2m │ gzip:  1.37 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mlogin-D8mC4tsK.js                                  [39m[2m[1m  4.72 kB[0m[0m[2m │ gzip:  1.44 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcompliance.functions-CdSvbX4f.js                   [39m[2m[1m  4.91 kB[0m[0m[2m │ gzip:  1.55 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mupload-Dm0-bjnx.js                                 [39m[2m[1m  4.95 kB[0m[0m[2m │ gzip:  1.92 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mstart-D6H1A4l7.js                                  [39m[2m[1m  5.03 kB[0m[0m[2m │ gzip:  1.93 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mtable-B47rGMx0.js                                  [39m[2m[1m  5.25 kB[0m[0m[2m │ gzip:  1.85 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbilling.server-BMyVF1aX.js                         [39m[2m[1m  6.34 kB[0m[0m[2m │ gzip:  2.00 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36malert-dialog-BaIS6_3U.js                           [39m[2m[1m  7.02 kB[0m[0m[2m │ gzip:  1.53 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mbilling-kuyQT_xn.js                                [39m[2m[1m  7.20 kB[0m[0m[2m │ gzip:  2.07 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mlogger.server-CId9wt_8.js                          [39m[2m[1m  7.41 kB[0m[0m[2m │ gzip:  2.41 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategories.functions-Wy6kkKHt.js                   [39m[2m[1m  7.67 kB[0m[0m[2m │ gzip:  2.02 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36msettings-CHHbgJdL.js                               [39m[2m[1m  8.74 kB[0m[0m[2m │ gzip:  2.53 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36m_tanstack-start-manifest_v-DizQoGJA.js             [39m[2m[1m  8.89 kB[0m[0m[2m │ gzip:  1.26 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcompliance.server-C_EoBG2X.js                      [39m[2m[1m 10.06 kB[0m[0m[2m │ gzip:  3.19 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36msidebar-DELPHG1U.js                                [39m[2m[1m 10.45 kB[0m[0m[2m │ gzip:  2.94 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mview._transactionId-baaNmkV_.js                    [39m[2m[1m 10.61 kB[0m[0m[2m │ gzip:  2.82 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36m__23tanstack-start-server-fn-resolver-DFP2w7qh.js  [39m[2m[1m 11.76 kB[0m[0m[2m │ gzip:  3.32 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mclient.server-DZTabl-A.js                          [39m[2m[1m 11.95 kB[0m[0m[2m │ gzip:  3.11 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mai.server-CQkXCAlo.js                              [39m[2m[1m 12.63 kB[0m[0m[2m │ gzip:  3.97 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mtransactions.functions-CdNsOzMu.js                 [39m[2m[1m 12.74 kB[0m[0m[2m │ gzip:  3.19 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mdashboard-EYnaGYN4.js                              [39m[2m[1m 13.96 kB[0m[0m[2m │ gzip:  3.96 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcreateServerFn-BzUUWfzH.js                         [39m[2m[1m 14.15 kB[0m[0m[2m │ gzip:  4.26 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36maccounts-o3PxLI54.js                               [39m[2m[1m 14.71 kB[0m[0m[2m │ gzip:  3.63 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36manalytics.functions-0HlK6viP.js                    [39m[2m[1m 15.59 kB[0m[0m[2m │ gzip:  3.71 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mauth.functions-DdQwKNJg.js                         [39m[2m[1m 15.59 kB[0m[0m[2m │ gzip:  4.63 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategorization.functions-DkG3ak5H.js               [39m[2m[1m 15.70 kB[0m[0m[2m │ gzip:  3.51 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategories-CtyBVnNy.js                             [39m[2m[1m 17.97 kB[0m[0m[2m │ gzip:  4.51 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mreceipts.functions-BRDXoq0H.js                     [39m[2m[1m 21.51 kB[0m[0m[2m │ gzip:  4.38 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mcategorization-CjM7rNKT.js                         [39m[2m[1m 24.98 kB[0m[0m[2m │ gzip:  5.37 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mimports.functions-BmbDaHTp.js                      [39m[2m[1m 25.55 kB[0m[0m[2m │ gzip:  6.74 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mscan-BlY8MKsM.js                                   [39m[2m[1m 26.47 kB[0m[0m[2m │ gzip:  6.31 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mrouter-C8kJ9yTB.js                                 [39m[2m[1m 40.65 kB[0m[0m[2m │ gzip: 10.34 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mtransactions-C3bj6yfM.js                           [39m[2m[1m 41.29 kB[0m[0m[2m │ gzip:  8.54 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mimport-oMMwSDdn.js                                 [39m[2m[1m 44.48 kB[0m[0m[2m │ gzip:  8.92 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mrequest-response-EjlFJg1x.js                       [39m[2m[1m 46.39 kB[0m[0m[2m │ gzip: 12.60 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[36mindex.js                                                  [39m[2m[1m140.50 kB[0m[0m[2m │ gzip: 34.65 kB[0m
+[2m[app] [22m[2mnode_modules/.nitro/vite/services/ssr/[0m[2massets/[0m[36mmessages-D4pmpHGt.js                               [39m[2m[1m276.14 kB[0m[0m[2m │ gzip: 30.96 kB[0m
+[2m[app] [22m
+[2m[app] [22m[32m✓ built in 1.85s[39m
+[2m[app] [22m
+[2m[app] [22m[90m[[90mnitro[90m][39m [35m◐[39m Building [[35mNitro[39m] [2m(preset: [36mnode-server[39m, compatibility: [36m2026-12-01[39m)[22m
+[2m[app] [22m[90m[[90mnitro[90m][39m [32m✔[39m Generated public [36m.output/public[39m
+[2m[app] [22m[36mvite v8.0.10 [32mbuilding nitro environment for production...[36m[39m
+[2m[app] [22m[32m✔[39m [1m[32m[paraglide-js] [39m[22mCompilation complete (message-modules)
+[2m[app] [22m[2Ktransforming...[2m[app] [22m[32m✓[39m 4328 modules transformed.
+[2m[app] [22m[36mℹ[39m Tracing dependencies:
+[2m[app] [22m- [36mimport-in-the-middle[39m (3.3.1)
+[2m[app] [22m- [36mrequire-in-the-middle[39m (8.0.1)
+[2m[app] [22m- [36mtslib[39m (2.8.1)
+[2m[app] [22m- [36mmodule-details-from-path[39m (1.0.4)
+[2m[app] [22m- [36mdebug[39m (4.4.3)
+[2m[app] [22m- [36mms[39m (2.1.3)
+[2m[app] [22m[32m✔[39m Traced 6 dependencies (18 files) in 88ms.
+[2m[app] [22m[36mℹ[39m Ensure your production environment matches the builder OS and architecture ([36mlinux-x64[39m) to avoid native module issues.
+[2m[app] [22mrendering chunks...
+[2m[app] [22mcomputing gzip size...
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_21.mjs                                              [39m[2m[1m  0.07 kB[0m[0m[2m │ gzip:   0.07 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_22.mjs                                              [39m[2m[1m  0.07 kB[0m[0m[2m │ gzip:   0.07 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_16.mjs                                              [39m[2m[1m  0.07 kB[0m[0m[2m │ gzip:   0.09 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_18.mjs                                              [39m[2m[1m  0.07 kB[0m[0m[2m │ gzip:   0.09 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_17.mjs                                              [39m[2m[1m  0.08 kB[0m[0m[2m │ gzip:   0.09 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_2.mjs                                               [39m[2m[1m  0.08 kB[0m[0m[2m │ gzip:   0.08 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/logger.server-D47zVHEv.mjs                            [39m[2m[1m  0.08 kB[0m[0m[2m │ gzip:   0.08 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_.mjs                                                [39m[2m[1m  0.08 kB[0m[0m[2m │ gzip:   0.08 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_5.mjs                                               [39m[2m[1m  0.09 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_8.mjs                                               [39m[2m[1m  0.09 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_4.mjs                                               [39m[2m[1m  0.10 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_15.mjs                                              [39m[2m[1m  0.10 kB[0m[0m[2m │ gzip:   0.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_13.mjs                                              [39m[2m[1m  0.10 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_14.mjs                                              [39m[2m[1m  0.10 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_7.mjs                                               [39m[2m[1m  0.10 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_11.mjs                                              [39m[2m[1m  0.11 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_12.mjs                                              [39m[2m[1m  0.11 kB[0m[0m[2m │ gzip:   0.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_10.mjs                                              [39m[2m[1m  0.11 kB[0m[0m[2m │ gzip:   0.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_6.mjs                                               [39m[2m[1m  0.12 kB[0m[0m[2m │ gzip:   0.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_9.mjs                                               [39m[2m[1m  0.23 kB[0m[0m[2m │ gzip:   0.15 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/tanstack__router-core.mjs                            [39m[2m[1m  0.23 kB[0m[0m[2m │ gzip:   0.17 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_3.mjs                                               [39m[2m[1m  0.24 kB[0m[0m[2m │ gzip:   0.15 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m__23tanstack-start-plugin-adapters-C0cWJdnb.mjs            [39m[2m[1m  0.24 kB[0m[0m[2m │ gzip:   0.17 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_20.mjs                                              [39m[2m[1m  0.26 kB[0m[0m[2m │ gzip:   0.17 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/utils-BP1wLzC5.mjs                                    [39m[2m[1m  0.29 kB[0m[0m[2m │ gzip:   0.22 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/createServerRpc-_rzLiqx0.mjs                          [39m[2m[1m  0.40 kB[0m[0m[2m │ gzip:   0.27 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/radix-ui__primitive.mjs                              [39m[2m[1m  0.42 kB[0m[0m[2m │ gzip:   0.23 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/receipts-Bf_u2IQ9.mjs                                 [39m[2m[1m  0.43 kB[0m[0m[2m │ gzip:   0.28 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/view._transactionId-B2MCxjSl.mjs                      [39m[2m[1m  0.45 kB[0m[0m[2m │ gzip:   0.29 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/use-hydrated-D3hBNNbt.mjs                             [39m[2m[1m  0.49 kB[0m[0m[2m │ gzip:   0.32 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/billing-CdVRxjql.mjs                                  [39m[2m[1m  0.55 kB[0m[0m[2m │ gzip:   0.33 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/verify-email-C9u1vnX8.mjs                             [39m[2m[1m  0.56 kB[0m[0m[2m │ gzip:   0.34 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/reset-password-DmWQ91pN.mjs                           [39m[2m[1m  0.57 kB[0m[0m[2m │ gzip:   0.35 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/createSsrRpc-CqN8opba.mjs                             [39m[2m[1m  0.61 kB[0m[0m[2m │ gzip:   0.38 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/maintenance.server-BRf54MPw.mjs                       [39m[2m[1m  0.61 kB[0m[0m[2m │ gzip:   0.38 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/useServerFn-CR6g_UBN.mjs                              [39m[2m[1m  0.84 kB[0m[0m[2m │ gzip:   0.46 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m__root-Dc1dCFv3.mjs                                        [39m[2m[1m  0.86 kB[0m[0m[2m │ gzip:   0.46 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_chunks/ssr-renderer.mjs                                   [39m[2m[1m  0.88 kB[0m[0m[2m │ gzip:   0.46 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/category-badge-8Emjp6w5.mjs                           [39m[2m[1m  0.88 kB[0m[0m[2m │ gzip:   0.48 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/radix-ui__react-label.mjs                            [39m[2m[1m  0.96 kB[0m[0m[2m │ gzip:   0.53 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/select-Hx2YH8In.mjs                                   [39m[2m[1m  1.05 kB[0m[0m[2m │ gzip:   0.52 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/email.server-ALkpE_0Z.mjs                             [39m[2m[1m  1.14 kB[0m[0m[2m │ gzip:   0.62 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/atomic-sleep.mjs                                     [39m[2m[1m  1.15 kB[0m[0m[2m │ gzip:   0.48 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/action-buttons-CLY7jvR9.mjs                           [39m[2m[1m  1.17 kB[0m[0m[2m │ gzip:   0.51 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/hookable.mjs                                         [39m[2m[1m  1.19 kB[0m[0m[2m │ gzip:   0.53 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/budget-email-worker.server-Bka_M-xv.mjs               [39m[2m[1m  1.43 kB[0m[0m[2m │ gzip:   0.71 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/label-BG3sx3o7.mjs                                    [39m[2m[1m  1.57 kB[0m[0m[2m │ gzip:   0.69 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categories.functions-BQSFxpWi.mjs                     [39m[2m[1m  1.61 kB[0m[0m[2m │ gzip:   0.71 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/legal-BvIltfee.mjs                                    [39m[2m[1m  1.62 kB[0m[0m[2m │ gzip:   0.58 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/accounts.functions-Bai7B6Jv.mjs                       [39m[2m[1m  1.68 kB[0m[0m[2m │ gzip:   0.73 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/badge-DH1AG1R2.mjs                                    [39m[2m[1m  1.73 kB[0m[0m[2m │ gzip:   0.78 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_runtime.mjs                                               [39m[2m[1m  1.79 kB[0m[0m[2m │ gzip:   0.81 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/rate-limit.server-BuqxJp4d.mjs                        [39m[2m[1m  1.88 kB[0m[0m[2m │ gzip:   0.86 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/on-exit-leak-free.mjs                                [39m[2m[1m  2.07 kB[0m[0m[2m │ gzip:   0.76 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/ufo.mjs                                              [39m[2m[1m  2.21 kB[0m[0m[2m │ gzip:   0.72 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/button-H7sMRsGc.mjs                                   [39m[2m[1m  2.29 kB[0m[0m[2m │ gzip:   0.94 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/imports.functions-DT8cmIoR.mjs                        [39m[2m[1m  2.31 kB[0m[0m[2m │ gzip:   1.02 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/security-BOy0txMx.mjs                                 [39m[2m[1m  2.46 kB[0m[0m[2m │ gzip:   0.74 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/money-BIDsp_ZA.mjs                                    [39m[2m[1m  2.48 kB[0m[0m[2m │ gzip:   1.24 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/auth.functions-CltbcdQq.mjs                           [39m[2m[1m  2.65 kB[0m[0m[2m │ gzip:   1.08 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/unctx.mjs                                            [39m[2m[1m  2.77 kB[0m[0m[2m │ gzip:   0.97 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/observability.server-CX3g-7sx.mjs                     [39m[2m[1m  2.80 kB[0m[0m[2m │ gzip:   1.32 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-web-identity+[...].mjs  [39m[2m[1m  2.80 kB[0m[0m[2m │ gzip:   1.01 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/session.server-Dlof8gDp.mjs                           [39m[2m[1m  2.92 kB[0m[0m[2m │ gzip:   1.25 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/sentry__conventions.mjs                              [39m[2m[1m  2.94 kB[0m[0m[2m │ gzip:   1.15 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/verify-email-BP9YmItK.mjs                             [39m[2m[1m  2.98 kB[0m[0m[2m │ gzip:   1.02 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/terms-CQTWvI3K.mjs                                    [39m[2m[1m  3.08 kB[0m[0m[2m │ gzip:   0.79 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/class-variance-authority+clsx.mjs                    [39m[2m[1m  3.25 kB[0m[0m[2m │ gzip:   1.27 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-path.mjs                                          [39m[2m[1m  3.27 kB[0m[0m[2m │ gzip:   1.18 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-process+[...].mjs       [39m[2m[1m  3.33 kB[0m[0m[2m │ gzip:   1.07 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/transactions.functions-C7y5mAgJ.mjs                   [39m[2m[1m  3.48 kB[0m[0m[2m │ gzip:   1.18 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categorization.functions-BNSqYCKw.mjs                 [39m[2m[1m  3.63 kB[0m[0m[2m │ gzip:   1.28 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/billing.functions-B0TPNbyH.mjs                        [39m[2m[1m  3.71 kB[0m[0m[2m │ gzip:   1.30 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@tanstack/react-router-ssr-query+[...].mjs           [39m[2m[1m  3.74 kB[0m[0m[2m │ gzip:   1.26 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/storage.server-qP2rr8j0.mjs                           [39m[2m[1m  3.75 kB[0m[0m[2m │ gzip:   1.41 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/stripe.server-DkTi_6tK.mjs                            [39m[2m[1m  3.94 kB[0m[0m[2m │ gzip:   1.86 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/forgot-password-orSXmO6c.mjs                          [39m[2m[1m  4.08 kB[0m[0m[2m │ gzip:   1.36 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/reset-password-BbLFvuCm.mjs                           [39m[2m[1m  4.15 kB[0m[0m[2m │ gzip:   1.36 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/privacy-C-DGmFO5.mjs                                  [39m[2m[1m  4.17 kB[0m[0m[2m │ gzip:   0.96 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/ai-usage.server-BqX4XiJZ.mjs                          [39m[2m[1m  4.63 kB[0m[0m[2m │ gzip:   1.91 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/accounts.functions-B3zxVmkn.mjs                       [39m[2m[1m  4.66 kB[0m[0m[2m │ gzip:   1.51 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/lucide-react.mjs                                     [39m[2m[1m  4.74 kB[0m[0m[2m │ gzip:   1.30 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/upload-Dm0-bjnx.mjs                                   [39m[2m[1m  4.74 kB[0m[0m[2m │ gzip:   1.88 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/start-D6H1A4l7.mjs                                    [39m[2m[1m  4.75 kB[0m[0m[2m │ gzip:   1.87 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__api-logs.mjs                          [39m[2m[1m  4.95 kB[0m[0m[2m │ gzip:   1.43 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/compliance.functions-CdSvbX4f.mjs                     [39m[2m[1m  5.07 kB[0m[0m[2m │ gzip:   1.63 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__resources.mjs                         [39m[2m[1m  5.10 kB[0m[0m[2m │ gzip:   1.59 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/setup-C_pnc1NG.mjs                                    [39m[2m[1m  5.46 kB[0m[0m[2m │ gzip:   1.49 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/table-B47rGMx0.mjs                                    [39m[2m[1m  5.48 kB[0m[0m[2m │ gzip:   1.91 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/login-D8mC4tsK.mjs                                    [39m[2m[1m  5.56 kB[0m[0m[2m │ gzip:   1.57 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__sdk-trace-base.mjs                    [39m[2m[1m  5.61 kB[0m[0m[2m │ gzip:   1.60 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/billing.server-BMyVF1aX.mjs                           [39m[2m[1m  6.41 kB[0m[0m[2m │ gzip:   2.05 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/react-redux+[...].mjs                                [39m[2m[1m  6.66 kB[0m[0m[2m │ gzip:   2.09 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-interpolate.mjs                                   [39m[2m[1m  7.04 kB[0m[0m[2m │ gzip:   2.03 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-http+[...].mjs          [39m[2m[1m  7.09 kB[0m[0m[2m │ gzip:   2.22 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/logger.server-CId9wt_8.mjs                            [39m[2m[1m  7.57 kB[0m[0m[2m │ gzip:   2.53 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/tanstack__react-query.mjs                            [39m[2m[1m  7.75 kB[0m[0m[2m │ gzip:   1.97 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/alert-dialog-BaIS6_3U.mjs                             [39m[2m[1m  7.76 kB[0m[0m[2m │ gzip:   1.62 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categories.functions-Wy6kkKHt.mjs                     [39m[2m[1m  7.78 kB[0m[0m[2m │ gzip:   2.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/billing-kuyQT_xn.mjs                                  [39m[2m[1m  8.05 kB[0m[0m[2m │ gzip:   2.16 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/eventemitter3.mjs                                    [39m[2m[1m  8.32 kB[0m[0m[2m │ gzip:   2.04 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-array.mjs                                         [39m[2m[1m  8.45 kB[0m[0m[2m │ gzip:   2.27 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/_19.mjs                                              [39m[2m[1m  8.82 kB[0m[0m[2m │ gzip:   2.44 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_tanstack-start-manifest_v-DizQoGJA.mjs                    [39m[2m[1m  8.95 kB[0m[0m[2m │ gzip:   1.30 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/settings-CHHbgJdL.mjs                                 [39m[2m[1m  9.82 kB[0m[0m[2m │ gzip:   2.68 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-login+[...].mjs         [39m[2m[1m 10.08 kB[0m[0m[2m │ gzip:   3.29 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/dotenv.mjs                                           [39m[2m[1m 10.14 kB[0m[0m[2m │ gzip:   3.25 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/compliance.server-C_EoBG2X.mjs                        [39m[2m[1m 10.17 kB[0m[0m[2m │ gzip:   3.24 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-color.mjs                                         [39m[2m[1m 10.41 kB[0m[0m[2m │ gzip:   3.58 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/tanstack__history.mjs                                [39m[2m[1m 10.71 kB[0m[0m[2m │ gzip:   3.13 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-format.mjs                                        [39m[2m[1m 11.11 kB[0m[0m[2m │ gzip:   3.05 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/pinojs__redact.mjs                                   [39m[2m[1m 11.34 kB[0m[0m[2m │ gzip:   2.43 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/sidebar-DELPHG1U.mjs                                  [39m[2m[1m 11.64 kB[0m[0m[2m │ gzip:   3.08 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/client.server-DZTabl-A.mjs                            [39m[2m[1m 11.78 kB[0m[0m[2m │ gzip:   3.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-ini+[...].mjs           [39m[2m[1m 11.93 kB[0m[0m[2m │ gzip:   2.65 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m__23tanstack-start-server-fn-resolver-DFP2w7qh.mjs         [39m[2m[1m 12.16 kB[0m[0m[2m │ gzip:   3.37 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/view._transactionId-baaNmkV_.mjs                      [39m[2m[1m 12.27 kB[0m[0m[2m │ gzip:   2.95 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/ai.server-CQkXCAlo.mjs                                [39m[2m[1m 12.75 kB[0m[0m[2m │ gzip:   4.05 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/transactions.functions-CdNsOzMu.mjs                   [39m[2m[1m 12.83 kB[0m[0m[2m │ gzip:   3.28 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/createServerFn-BzUUWfzH.mjs                           [39m[2m[1m 12.99 kB[0m[0m[2m │ gzip:   4.13 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@smithy/credential-provider-imds+[...].mjs           [39m[2m[1m 14.99 kB[0m[0m[2m │ gzip:   3.96 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/analytics.functions-0HlK6viP.mjs                      [39m[2m[1m 15.66 kB[0m[0m[2m │ gzip:   3.79 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/auth.functions-DdQwKNJg.mjs                           [39m[2m[1m 15.66 kB[0m[0m[2m │ gzip:   4.69 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/dashboard-EYnaGYN4.mjs                                [39m[2m[1m 15.77 kB[0m[0m[2m │ gzip:   4.12 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categorization.functions-DkG3ak5H.mjs                 [39m[2m[1m 15.83 kB[0m[0m[2m │ gzip:   3.61 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/fflate.mjs                                           [39m[2m[1m 16.63 kB[0m[0m[2m │ gzip:   6.25 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/accounts-o3PxLI54.mjs                                 [39m[2m[1m 16.82 kB[0m[0m[2m │ gzip:   3.77 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/immer.mjs                                            [39m[2m[1m 17.85 kB[0m[0m[2m │ gzip:   5.12 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categories-CtyBVnNy.mjs                               [39m[2m[1m 20.40 kB[0m[0m[2m │ gzip:   4.64 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-shape.mjs                                         [39m[2m[1m 21.41 kB[0m[0m[2m │ gzip:   4.13 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36mindex.mjs                                                  [39m[2m[1m 21.42 kB[0m[0m[2m │ gzip:   6.21 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/receipts.functions-BRDXoq0H.mjs                       [39m[2m[1m 21.59 kB[0m[0m[2m │ gzip:   4.47 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/decimal.js-light.mjs                                 [39m[2m[1m 23.29 kB[0m[0m[2m │ gzip:   6.90 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/imports.functions-BmbDaHTp.mjs                        [39m[2m[1m 25.67 kB[0m[0m[2m │ gzip:   6.82 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/categorization-CjM7rNKT.mjs                           [39m[2m[1m 28.00 kB[0m[0m[2m │ gzip:   5.51 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/scan-BlY8MKsM.mjs                                     [39m[2m[1m 29.33 kB[0m[0m[2m │ gzip:   6.45 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/credential-provider-sso+[...].mjs           [39m[2m[1m 30.85 kB[0m[0m[2m │ gzip:   7.52 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__instrumentation.mjs                   [39m[2m[1m 31.99 kB[0m[0m[2m │ gzip:   7.86 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__sdk-trace.mjs                         [39m[2m[1m 32.33 kB[0m[0m[2m │ gzip:   8.17 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/electric-sql__pglite-socket.mjs                      [39m[2m[1m 34.97 kB[0m[0m[2m │ gzip:   7.97 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/bcryptjs.mjs                                         [39m[2m[1m 36.76 kB[0m[0m[2m │ gzip:  12.10 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/router-C8kJ9yTB.mjs                                   [39m[2m[1m 39.49 kB[0m[0m[2m │ gzip:  10.17 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/h3+rou3+srvx.mjs                                     [39m[2m[1m 40.96 kB[0m[0m[2m │ gzip:  11.28 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/request-response-EjlFJg1x.mjs                         [39m[2m[1m 45.91 kB[0m[0m[2m │ gzip:  12.41 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/transactions-C3bj6yfM.mjs                             [39m[2m[1m 46.34 kB[0m[0m[2m │ gzip:   8.75 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/es-toolkit.mjs                                       [39m[2m[1m 48.31 kB[0m[0m[2m │ gzip:   8.04 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/import-oMMwSDdn.mjs                                   [39m[2m[1m 50.16 kB[0m[0m[2m │ gzip:   9.12 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/d3-scale+[...].mjs                                   [39m[2m[1m 59.46 kB[0m[0m[2m │ gzip:  12.19 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@reduxjs/toolkit+[...].mjs                           [39m[2m[1m 62.07 kB[0m[0m[2m │ gzip:  15.99 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/opentelemetry__api.mjs                               [39m[2m[1m 65.93 kB[0m[0m[2m │ gzip:  12.33 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/tanstack__query-core.mjs                             [39m[2m[1m 71.39 kB[0m[0m[2m │ gzip:  14.94 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/date-fns.mjs                                         [39m[2m[1m 77.72 kB[0m[0m[2m │ gzip:  14.66 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/aws-sdk__nested-clients.mjs                          [39m[2m[1m 82.00 kB[0m[0m[2m │ gzip:  12.76 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/tailwind-merge.mjs                                   [39m[2m[1m 85.69 kB[0m[0m[2m │ gzip:  15.23 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@radix-ui/react-alert-dialog+[...].mjs               [39m[2m[1m106.22 kB[0m[0m[2m │ gzip:  24.22 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/pino+[...].mjs                                       [39m[2m[1m108.93 kB[0m[0m[2m │ gzip:  24.52 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/ssr.mjs                                               [39m[2m[1m136.04 kB[0m[0m[2m │ gzip:  34.02 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/absurd-sdk.mjs                                       [39m[2m[1m178.46 kB[0m[0m[2m │ gzip:  42.11 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/drizzle-orm.mjs                                      [39m[2m[1m199.77 kB[0m[0m[2m │ gzip:  36.25 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_ssr/messages-D4pmpHGt.mjs                                 [39m[2m[1m247.54 kB[0m[0m[2m │ gzip:  28.87 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/client-s3+[...].mjs                         [39m[2m[1m279.13 kB[0m[0m[2m │ gzip:  59.87 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@opentelemetry/core+[...].mjs                        [39m[2m[1m331.82 kB[0m[0m[2m │ gzip:  56.35 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/recharts+victory-vendor.mjs                          [39m[2m[1m392.11 kB[0m[0m[2m │ gzip:  82.52 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@aws-sdk/checksums+[...].mjs                         [39m[2m[1m405.77 kB[0m[0m[2m │ gzip:  91.37 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/sentry__core.mjs                                     [39m[2m[1m489.36 kB[0m[0m[2m │ gzip: 110.18 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/electric-sql__pglite.mjs                             [39m[33m[1m614.73 kB[0m[39m[2m │ gzip: 150.39 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@tanstack/react-router+[...].mjs                     [39m[33m[1m655.27 kB[0m[39m[2m │ gzip: 136.19 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@sentry/node+[...].mjs                               [39m[33m[1m678.04 kB[0m[39m[2m │ gzip: 156.56 kB[0m
+[2m[app] [22m[2m.output/server/[0m[36m_libs/@modelcontextprotocol/sdk+[...].mjs                  [39m[33m[1m988.80 kB[0m[39m[2m │ gzip: 187.27 kB[0m
+[2m[app] [22m
+[2m[app] [22m[32m✓ built in 1.15s[39m
+[2m[app] [22m[36mℹ[39m Generated [36m.output/nitro.json[39m
+[2m[app] [22m
+[2m[app] [22m[90m[[90mnitro[90m][39m [32m✔[39m You can preview this build using [36mnpx vite preview[39m
+[2m[app] [22m[copy-pglite-assets] copied pglite.data, pglite.wasm, initdb.wasm → .output/server/_libs/
+[2m[app] [22m
+[2m[app] [22m> finance-tracker@ start /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/e2e-worker/app
+[2m[app] [22m> node .output/server/index.mjs
+[2m[app] [22m
+[2m[app] [22m➜ Listening on: http://127.0.0.1:3100/
+[2m[app] [22m◇ injected env (0) from .env.local,.env // tip: ⌘ override existing { override: true }
+[2m[app] [22m{"level":30,"time":1796582552337,"port":5499,"msg":"pglite-socket listening"}
+[2m[app] [22m{"level":30,"time":1796582552339,"msg":"running migrations over the socket"}
+[2m[app] [22m{"level":30,"time":1796582552495,"requestId":"7c622ef3-4ce3-437d-b125-030d5207aa38","method":"GET","path":"/","status":307,"durationMs":28,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582552530,"requestId":"b1589646-5477-4ac8-905a-6e6aeb420205","method":"GET","path":"/setup","status":200,"durationMs":27,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553038,"requestId":"f7ed3c1f-e246-4fd2-af33-82de36b0fa72","method":"GET","path":"/health/ready","status":200,"durationMs":2,"msg":"request"}
+[2m[worker] [22m[worker 15:42:33.040] app ready
+[2m[worker] [22m[worker 15:42:33.042] budget worker ready
+
+Running 1 test using 1 worker
+
+[2m[app] [22m{"level":30,"time":1796582553667,"requestId":"d78cf0ac-0064-4979-8915-d864ea92264e","method":"POST","path":"/test-create-user","status":200,"durationMs":45,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553682,"requestId":"93eda813-bde2-48a1-b2a8-c255d998de15","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"POST","path":"/test-create-budget","status":200,"durationMs":6,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553705,"requestId":"45b5a8fb-6f4e-4e0c-b13b-340be7c86e50","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"GET","path":"/transactions","status":200,"durationMs":14,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553868,"requestId":"00625e8c-eb97-4431-bf24-652f568c361d","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"GET","path":"/_serverFn/a6c18051d4163116816d84cb4b53dd87c6fd18723858eca01b9cf70d1ec76800","status":200,"durationMs":14,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553879,"requestId":"f30316e0-ac37-4daa-85d8-3f2bd11af470","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"GET","path":"/_serverFn/7198808c5410cfcd76acd9db0d948d69578f2de1bd46bfa1f05258d9f8b67408","status":200,"durationMs":22,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582553881,"requestId":"ea279aac-473c-4cb2-b52c-b1f3cee79ee7","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"POST","path":"/_serverFn/b7c73edfb63a8fae6e029dd76989f83e60599b9dd7364daa5566bf4ab573b6f3","status":200,"durationMs":23,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554645,"requestId":"dd7bae37-0617-4a70-a2c4-17015792a7ff","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"POST","path":"/_serverFn/22cee13a3ef501f02ffcb0bb8daaec4598a1e20b9f4a446ee9c97a0d73e8baea","status":200,"durationMs":18,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554661,"requestId":"0752a1ab-bdc4-45a5-9ac7-984a1392d37d","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"GET","path":"/_serverFn/7198808c5410cfcd76acd9db0d948d69578f2de1bd46bfa1f05258d9f8b67408","status":200,"durationMs":10,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554663,"requestId":"bd0bc8e7-b403-4e40-99ad-08c83aef9290","userId":"676ebae7-97f9-4e33-8902-cb2644ee38fd","method":"POST","path":"/_serverFn/b7c73edfb63a8fae6e029dd76989f83e60599b9dd7364daa5566bf4ab573b6f3","status":200,"durationMs":11,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554754,"requestId":"bca02502-958c-4541-bbf8-bd0bd5be22f0","method":"GET","path":"/test-emails","status":200,"durationMs":1,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554849,"requestId":"52867ccd-936a-4977-bfce-fdf6eea314c9","method":"GET","path":"/internal/budgets","status":200,"durationMs":5,"msg":"request"}
+[2m[worker] [22m[worker 15:42:34.854] transaction-created 01a24caa-3c10-7fff-8ff2-044e5b82515a -> 1 checks
+[2m[app] [22m{"level":30,"time":1796582554866,"requestId":"a13979c2-6a55-4e77-83e6-f822f8808112","method":"GET","path":"/test-emails","status":200,"durationMs":1,"msg":"request"}
+[2m[app] [22m{"level":30,"time":1796582554877,"requestId":"96c210f5-1c39-4bf7-84ca-b43c0201056f","method":"POST","path":"/internal/budgets/33ee9995-0c72-4e5b-92bf-6786f2c4fb2a/check","status":200,"durationMs":10,"msg":"request"}
+[2m[worker] [22m[worker 15:42:34.878] budget-check 33ee9995-0c72-4e5b-92bf-6786f2c4fb2a {'id': '33ee9995-0c72-4e5b-92bf-6786f2c4fb2a', 'month': '2026-12', 'spentMinor': 15000, 'notified': True, 'emailSpawned': True}
+[2m[app] [22m{"level":30,"time":1796582555043,"to":"t_676ebae7@example.com","msg":"over-budget email sent"}
+[2m[app] [22m{"level":30,"time":1796582555127,"requestId":"ebf023dd-11b8-493e-ac33-652c45435e2a","method":"GET","path":"/test-emails","status":200,"durationMs":1,"msg":"request"}
+E2E_TIMING save_to_email_ms=386
+[2m[app] [22m{"level":30,"time":1796582555145,"requestId":"c8a5e639-79a9-4630-a2b2-3f8c1e5c3fee","method":"GET","path":"/test-budget-state","status":200,"durationMs":3,"msg":"request"}
+  ✓  1 [chromium] › tests/e2e/budget-worker.spec.ts:19:1 › an expense over a budget's limit sends the over-budget email through the worker (1.6s)
+[2m[worker] [22m[worker 15:42:35.389] worker stopped
+
+  1 passed (15.4s)

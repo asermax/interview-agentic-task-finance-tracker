@@ -1,0 +1,15 @@
+[node 15:24:46.697] python worker pid 56701
+[py   12:24:46.794] worker starting, poll_interval=0.25
+[node 15:24:46.825] PASS M1 sdk commit {"tx1":1}
+[node 15:24:46.831] PASS M1 sdk rollback {"rbId":2}
+[node 15:24:46.837] PASS M1 drizzle commit {"tx2":3}
+[node 15:24:46.841] PASS M1 drizzle rollback {"rbId":4}
+[py   12:24:47.535] spawned email 01a24bf5-282c-7000-8066-812823fcc000 again -> 01a24bf5-282c-7000-8066-812823fcc000
+[py   12:24:48.144] spawned email 01a24bf5-2a8f-7000-a3f5-7c862770b017 again -> 01a24bf5-2a8f-7000-a3f5-7c862770b017
+[py   12:24:48.156] spawned email 01a24bf5-2a99-7fff-a86e-bd6dabcdf261 again -> 01a24bf5-2a99-7fff-a86e-bd6dabcdf261
+[py   12:24:48.190] spawned email 01a24bf5-2abc-7000-923c-e81b05111a68 again -> 01a24bf5-2abc-7000-923c-e81b05111a68
+[py   12:24:48.231] spawned email 01a24bf5-2ae4-7fff-97ca-fdac3e131370 again -> 01a24bf5-2ae4-7fff-97ca-fdac3e131370
+[node 15:24:50.314] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24bf5-282c-7000-8066-812823fcc000"}
+[node 15:24:50.314] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+[py   12:24:50.585] worker stopped
+RESULT_JSON {"seed":23,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":null,"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[],"emailWrong":[],"notifiedFlagWrong":[],"overBudgets":5,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":0,"appliedWithoutTx":0,"handlerReexecutions":0,"emailTasks":5,"emailTasksWrongKey":0,"emailsTotal":5,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":58},{"q":"node","state":"completed","n":5}],"stuckTasks":0,"runsNotFinal":0,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[],"transactionsCommitted":57,"problems":[]},"latency":{"pyPickupP50":137,"pyPickupP95":252,"pyPickupMax":261,"n":57,"nodeEmailP50":185,"nodeEmailMax":221},"pyReadyMs":112,"burstMs":1664,"deliberateRollbacks":6,"drainMs":302,"pyExitedBeforeShutdown":null,"pyExit":{"code":0,"sig":null,"atMs":5050},"unhandled":[],"failedChecks":[],"durationMs":5133}

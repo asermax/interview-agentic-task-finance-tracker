@@ -1,0 +1,19 @@
+budget f2aa6de6-fe5a-40ff-928f-dde09b653cdf deleted after an injected resolve checkpoint
+task:
+   state   | attempts |                                    completed_payload                                    
+-----------+----------+-----------------------------------------------------------------------------------------
+ completed |        1 | {"gone_budget_ids": ["f2aa6de6-fe5a-40ff-928f-dde09b653cdf"], "checked_budget_ids": []}
+(1 row)
+checkpoints:
+              checkpoint_name               |                  state                   |  status   
+--------------------------------------------+------------------------------------------+-----------
+ resolve                                    | ["f2aa6de6-fe5a-40ff-928f-dde09b653cdf"] | committed
+ check:f2aa6de6-fe5a-40ff-928f-dde09b653cdf | {"gone": true}                           | committed
+(2 rows)
+runs:
+ attempt |   state   | failure_reason 
+---------+-----------+----------------
+       1 | completed | 
+(1 row)
+app log:
+

@@ -1,0 +1,13 @@
+diff --git a/packages/pglite-socket/src/index.ts b/packages/pglite-socket/src/index.ts
+index 6bcf0b7..c407a2d 100644
+--- a/packages/pglite-socket/src/index.ts
++++ b/packages/pglite-socket/src/index.ts
+@@ -162,6 +162,8 @@ class QueryQueueManager {
+             this.activeHandlerId = null
+           }
+           query.reject(error as Error)
++          // continue processing the remaining queued queries so a single
++          // failed execution does not deadlock the queue
+           continue
+         }
+ 

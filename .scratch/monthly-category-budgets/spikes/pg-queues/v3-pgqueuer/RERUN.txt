@@ -1,0 +1,25 @@
+# V3 PgQueuer 2.3.1 spike: recreate environments and re-run
+
+V=/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pg-queues/v3-pgqueuer
+
+# Node side (pnpm, exact versions from pnpm-lock.yaml)
+cd $V/node && pnpm install --frozen-lockfile
+
+# Python side (poetry, in-project venv; py/poetry.toml already sets virtualenvs.in-project = true)
+cd $V/py && poetry config virtualenvs.in-project true --local \
+  && poetry env use /home/agus/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13 \
+  && poetry install --no-root
+
+# pglite mode: embedded PGlite + pglite-socket on 127.0.0.1:55413 (override with SOCKET_PORT).
+# Node installs the schema with: poetry run pgq --pg-dsn <socket dsn> --factory install_factory:psycopg_queries install
+# NODE_DB=socket (Node uses a pg Pool through the socket) is the safe path; NODE_DB=inproc uses the PGlite object directly.
+cd $V/node && MODE=pglite NODE_DB=socket node run.mjs
+cd $V/node && MODE=pglite NODE_DB=inproc node run.mjs
+# extra knobs: POLL_SECONDS=5 (show that NOTIFY does not cross the socket), HOLD_SECONDS=40 (let listener health checks run),
+# TRY_ASYNCPG_INSTALL=1 (try the default asyncpg 'pgq install' first; hangs, killed after 20 s),
+# SCHED_STAGGER_SECONDS=0.5 (start the second scheduler later), RUN_TAG=x (suffix for out/ files)
+
+# real Postgres mode (drops and recreates schema public in database v3 only)
+cd $V/node && MODE=pg DATABASE_URL=postgresql://postgres:spike@127.0.0.1:55499/v3 node run.mjs
+
+# Output: JSON summary on stdout and in $V/out/summary-<run>.json; worker stderr in $V/out/worker-<run>.log

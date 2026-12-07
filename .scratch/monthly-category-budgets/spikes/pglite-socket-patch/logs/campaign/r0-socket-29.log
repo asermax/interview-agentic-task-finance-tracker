@@ -1,0 +1,2 @@
+[node 15:29:48.619] python worker pid 60827
+RESULT_JSON {"seed":29,"nodeClient":"socket","step":"wait-python-ready","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"killed-by-outer-timeout","step":"wait-python-ready"},"checks":{},"integrity":{},"latency":{},"durationMs":1986}

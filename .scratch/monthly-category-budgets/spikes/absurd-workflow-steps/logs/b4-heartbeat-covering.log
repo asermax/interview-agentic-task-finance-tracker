@@ -1,0 +1,9 @@
+[237386   0.03s] wA run attempt=1 mode=gather lease_left=2.99
+[237379   0.56s] workers 237386 237409
+[237386   8.32s] wA phase done attempt=1 in 8.289s failures=[]
+round: "b4hb"
+task: ["completed", 1, {"secs": 8.289, "attempt": 1, "failures": {}}]
+runs: [[1, "completed", "wA", null, null]]
+checkpoints (name, owner attempt): [["check:b1", 1], ["check:b2", 1], ["check:b3", 1]]
+step_runs (step, run attempt, inner try, worker, lease left at start, secs, outcome): [["b1", 1, 1, "wA", "2.98", "0.301", "ok"], ["b2", 1, 1, "wA", "2.98", "0.301", "ok"], ["b3", 1, 1, "wA", "2.98", "0.301", "error"], ["b3", 1, 2, "wA", "3", "0.3", "error"], ["b3", 1, 3, "wA", "2.99", "0.301", "error"], ["b3", 1, 4, "wA", "2.99", "0.301", "ok"], ["__phase__", 1, 0, "wA", "3", "8.289", "{}"]]
+

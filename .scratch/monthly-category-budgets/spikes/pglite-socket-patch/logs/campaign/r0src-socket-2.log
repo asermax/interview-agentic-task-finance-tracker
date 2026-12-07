@@ -1,0 +1,81 @@
+[node 15:01:51.542] python worker pid 39964
+[py   12:01:51.655] worker starting, poll_interval=0.25
+[node 15:01:51.685] PASS M1 sdk commit {"tx1":1}
+[node 15:01:51.690] PASS M1 sdk rollback {"rbId":2}
+[node 15:01:51.695] PASS M1 drizzle commit {"tx2":3}
+[node 15:01:51.700] PASS M1 drizzle rollback {"rbId":4}
+[py   12:01:52.805] spawned email 01a24be0-2e21-7fff-9865-25e0db5e22f2 again -> 01a24be0-2e21-7fff-9865-25e0db5e22f2
+[py   12:01:52.899] spawned email 01a24be0-2e80-7000-a667-9fcb80c8e7e1 again -> 01a24be0-2e80-7000-a667-9fcb80c8e7e1
+[py   12:01:52.910] spawned email 01a24be0-2e8b-7000-b854-df4f146a398d again -> 01a24be0-2e8b-7000-b854-df4f146a398d
+[absurd] task execution failed: error: portal "" cannot be run
+    at /home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.handler (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/run-heavy.mjs:100:3)
+    at async execute (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:822:32)
+    at async Absurd.executeTask (file:///home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/rounds/r0src/node/node_modules/.pnpm/absurd-sdk@0.5.1_pg@8.23.1/node_modules/absurd-sdk/dist/index.js:829:17) {
+  length: 87,
+  severity: 'ERROR',
+  code: '55000',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'portalmem.c',
+  line: '402',
+  routine: 'MarkPortalActive'
+}
+[py   12:01:52.967] spawned email 01a24be0-2ec4-7fff-ac2b-6e5de689cec3 again -> 01a24be0-2ec4-7fff-ac2b-6e5de689cec3
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2299, in _execute_task
+    JsonValue, await registration["handler"](task["params"], ctx)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 32, in transaction_changed
+    return await apply_transaction(side, tx_id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 36, in apply_transaction
+    row = await (await side.execute("select budget_id, amount, note from transactions where id = %s", (tx_id,))).fetchone()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 333, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 1 parameters, but prepared statement "" requires 4
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 83, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/agus/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/worker.py", line 77, in main
+    await app.start_worker(worker_id="py-1", claim_timeout=60, concurrency=2, poll_interval=0.25)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2212, in start_worker
+    await asyncio.gather(*executing)
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 2308, in _execute_task
+    await _fail_task_run_async(
+    ...<4 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/absurd_sdk/__init__.py", line 387, in _fail_task_run_async
+    await conn.cursor().execute(
+    ...<7 lines>...
+    )
+  File "/home/agus/workspace/random/interview-agentic-task-finance-tracker/.scratch/monthly-category-budgets/spikes/pglite-socket-patch/baseline/py/.venv/lib/python3.13/site-packages/psycopg/cursor_async.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.ProtocolViolation: bind message supplies 4 parameters, but prepared statement "" requires 3
+[node 15:01:57.814] PASS dedupe after completion (email key) {"created":false,"firstEmailTask":"01a24be0-2e21-7fff-9865-25e0db5e22f2"}
+[node 15:01:57.814] PASS M4 monthly triggers collapse {"created":[true,false,false,false]}
+RESULT_JSON {"seed":2,"nodeClient":"socket","step":"shutdown","mainError":null,"nodeWorkerErrors":[],"stall":{"kind":"python-worker-exited","pendingTasks":19,"pyExited":{"code":1,"sig":null,"atMs":2929}},"checks":{"M1 sdk commit":true,"M1 sdk rollback":true,"M1 drizzle commit":true,"M1 drizzle rollback":true,"dedupe after completion (email key)":true,"M4 monthly triggers collapse":true},"integrity":{"spentMismatch":[{"id":"b2","spent":127,"txSum":190},{"id":"b3","spent":119,"txSum":253},{"id":"b4","spent":82,"txSum":134},{"id":"b5","spent":67,"txSum":140},{"id":"b6","spent":73,"txSum":101},{"id":"b7","spent":82,"txSum":118},{"id":"b8","spent":126,"txSum":136}],"emailWrong":[{"id":"b8","emails":0,"over":true}],"notifiedFlagWrong":[],"overBudgets":4,"rollbackLeaks":0,"orphanTasks":0,"txWithoutTask":0,"txWithDuplicateTasks":0,"txNotApplied":17,"appliedWithoutTx":0,"handlerReexecutions":2,"emailTasks":4,"emailTasksWrongKey":0,"emailsTotal":3,"monthlyRuns":1,"monthlyTasks":1,"taskStates":[{"q":"budget","state":"completed","n":40},{"q":"budget","state":"pending","n":17},{"q":"budget","state":"running","n":1},{"q":"node","state":"completed","n":3},{"q":"node","state":"running","n":1}],"stuckTasks":19,"runsNotFinal":19,"flakyOk":true,"flakyAttempts":"1,2","failedRunReasons":[{"q":"budget","m":"portal \"\" does not exist","n":2},{"q":"budget","m":"unnamed prepared statement does not exist","n":2},{"q":"node","m":"portal \"\" cannot be run","n":1}],"transactionsCommitted":57,"problems":["spent-mismatch","email-count-wrong","tx-not-applied","stuck-tasks","runs-not-final"]},"latency":{"pyPickupP50":138,"pyPickupP95":238,"pyPickupMax":251,"n":42,"nodeEmailP50":81,"nodeEmailMax":93},"pyReadyMs":124,"burstMs":1609,"deliberateRollbacks":6,"drainMs":3001,"pyExitedBeforeShutdown":{"code":1,"sig":null,"atMs":2929},"pyExit":{"code":1,"sig":null,"atMs":2929},"unhandled":[],"failedChecks":[],"durationMs":7739}
