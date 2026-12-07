@@ -286,7 +286,7 @@ function BudgetForm({
   editingBudget: BudgetRow | null;
   categories: CategoryRow[];
   onClose: () => void;
-  onSubmit: (data: BudgetFormData) => Promise<void>;
+  onSubmit: (data: BudgetFormData) => Promise<boolean>;
   error: string | null;
 }) {
   const [categoryId, setCategoryId] = useState("");
@@ -329,9 +329,9 @@ function BudgetForm({
     setSubmitting(true);
     setValidationError(null);
 
-    try {
-      await onSubmit({ categoryId, currency, limitMinor });
-    } finally {
+    const saved = await onSubmit({ categoryId, currency, limitMinor });
+
+    if (!saved) {
       setSubmitting(false);
     }
   };
@@ -546,7 +546,7 @@ function BudgetsPage() {
     setFormError(null);
   };
 
-  const handleFormSubmit = async (data: BudgetFormData) => {
+  const handleFormSubmit = async (data: BudgetFormData): Promise<boolean> => {
     setFormError(null);
 
     try {
@@ -560,15 +560,19 @@ function BudgetsPage() {
             ? m.budget_limit_reached({ limit: result.limit })
             : (result.error ?? null),
         );
-        return;
+
+        return false;
       }
     } catch {
       setFormError(m.budget_action_failed());
-      return;
+
+      return false;
     }
 
     setIsFormOpen(false);
     setEditingBudget(null);
+
+    return true;
   };
 
   const handleDeleteClick = (id: string) => {

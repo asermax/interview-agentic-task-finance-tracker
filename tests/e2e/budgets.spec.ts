@@ -260,6 +260,30 @@ test.describe("Budgets page: create", () => {
     await expect(dialog.getByRole("button", { name: "Create Budget" })).toBeEnabled();
   });
 
+  test("re-enables Create Budget after the request fails and saves on the next try", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+
+    const dialog = await openAddBudget(page);
+
+    await dialog.getByLabel("Category").selectOption({ label: "Groceries" });
+    await dialog.getByLabel("Monthly limit").fill("100");
+
+    await page.route("**/_serverFn/**", (route) => route.abort());
+    await dialog.getByRole("button", { name: "Create Budget" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText("Something went wrong. Try again.");
+    await expect(dialog.getByRole("button", { name: "Create Budget" })).toBeEnabled();
+
+    await page.unroute("**/_serverFn/**");
+    await dialog.getByRole("button", { name: "Create Budget" }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(budgetCard(page, "Groceries")).toBeVisible();
+  });
+
   test("refuses an empty or zero limit without sending anything", async ({
     page,
     signedInUser: _signedInUser,
@@ -339,6 +363,7 @@ test.describe("Budgets page: Free plan limit", () => {
     await dialog.getByRole("button", { name: "Create Budget" }).click();
 
     await expect(dialog.getByRole("alert")).toHaveText(FREE_LIMIT_ERROR);
+    await expect(dialog.getByRole("button", { name: "Create Budget" })).toBeEnabled();
     await expect(page.getByTestId("budget-card")).toHaveCount(3);
   });
 
