@@ -311,6 +311,30 @@ test.describe("Budgets page: create", () => {
     expect(serverFnRequestUrls).toHaveLength(0);
   });
 
+  test("shows one error at a time, the validation error replacing the one the server returned", async ({
+    page,
+    signedInUser: _signedInUser,
+  }) => {
+    await page.goto("/budgets");
+    await addBudget(page, { category: "Groceries", limit: "100" });
+
+    const dialog = await openAddBudget(page);
+
+    await dialog.getByLabel("Category").selectOption({ label: "Groceries" });
+    await dialog.getByLabel("Monthly limit").fill("200");
+    await dialog.getByRole("button", { name: "Create Budget" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "A budget for this category and currency already exists",
+    );
+
+    await dialog.getByLabel("Monthly limit").fill("0");
+    await dialog.getByRole("button", { name: "Create Budget" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveCount(1);
+    await expect(dialog.getByRole("alert")).toHaveText("Limit must be above zero");
+  });
+
   test("uppercases the currency, stops it at 3 letters and keeps the dialog open on a 2-letter code", async ({
     page,
     signedInUser: _signedInUser,

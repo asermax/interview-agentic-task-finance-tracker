@@ -311,6 +311,8 @@ function BudgetForm({
     }
   }, [isOpen, editingBudget]);
 
+  const shownError = validationError ?? error;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -396,15 +398,9 @@ function BudgetForm({
             />
           </div>
 
-          {error ? (
+          {shownError ? (
             <div className="text-destructive text-sm" role="alert">
-              {error}
-            </div>
-          ) : null}
-
-          {validationError ? (
-            <div className="text-destructive text-sm" role="alert">
-              {validationError}
+              {shownError}
             </div>
           ) : null}
 
