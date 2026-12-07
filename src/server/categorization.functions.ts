@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema } from "#/db/client.server";
+import { db, schema, type Tx } from "#/db/client.server";
 import { isEmailVerified, requireUserId } from "#/server/session.server";
 import { matchRule, type RuleRow } from "#/server/imports.functions";
 import { categorizeDescription, isAIVisible } from "#/server/ai.server";
@@ -13,6 +13,35 @@ import {
 } from "#/server/budget-events.server";
 
 const CHANGE_CHUNK_SIZE = 1000;
+
+const flatMapInChunks = async <T>(
+  ids: string[],
+  runChunk: (chunkIds: string[]) => Promise<T[]>,
+): Promise<T[]> => {
+  const results: T[] = [];
+
+  for (let start = 0; start < ids.length; start += CHANGE_CHUNK_SIZE) {
+    results.push(...(await runChunk(ids.slice(start, start + CHANGE_CHUNK_SIZE))));
+  }
+
+  return results;
+};
+
+const setTransactionsCategory = (
+  tx: Tx,
+  userId: string,
+  transactionIds: string[],
+  categoryId: string,
+): Promise<SpendingRow[]> =>
+  flatMapInChunks(transactionIds, (chunkIds) =>
+    tx
+      .update(schema.transactions)
+      .set({ category_id: categoryId })
+      .where(
+        and(eq(schema.transactions.user_id, userId), inArray(schema.transactions.id, chunkIds)),
+      )
+      .returning(SPENDING_COLUMNS),
+  );
 
 const transactionCountsSchema = z.object({
   mode: z.enum(["only_uncategorized", "overwrite_all"]),
@@ -273,24 +302,19 @@ export const applyRuleToExisting = createServerFn({ method: "POST" })
         .where(and(...conditions))
         .for("update");
 
-      const before: SpendingRow[] = [];
-      const after: SpendingRow[] = [];
-      for (const t of candidates) {
-        const matched = matchRule(t.description ?? "", [rule]);
-        if (!matched) continue;
-        if (t.category_id === rule.category_id) continue;
-        const [changed] = await tx
-          .update(schema.transactions)
-          .set({ category_id: rule.category_id })
-          .where(and(eq(schema.transactions.id, t.id), eq(schema.transactions.user_id, userId)))
-          .returning(SPENDING_COLUMNS);
-        before.push(t);
-        after.push(changed);
-      }
+      const spendingRowsBefore = candidates.filter(
+        (t) => matchRule(t.description ?? "", [rule]) != null && t.category_id !== rule.category_id,
+      );
+      const spendingRowsAfter = await setTransactionsCategory(
+        tx,
+        userId,
+        spendingRowsBefore.map((t) => t.id),
+        rule.category_id,
+      );
 
-      emit.spending(before, after);
+      emit.spending(spendingRowsBefore, spendingRowsAfter);
 
-      return { success: true, updated: after.length };
+      return { success: true, updated: spendingRowsAfter.length };
     });
   });
 
@@ -384,7 +408,6 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
       (await isEmailVerified(userId)) &&
       (await checkSpendCap()).allowed;
 
-    let updated = 0;
     let aiCategorized = 0;
     let skipped = 0;
     const aiRulesToCreate: Array<{
@@ -398,7 +421,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
     // suggestions only land after the loop, so they can't short-circuit it).
     const aiMemo = new Map<string, string | null>();
 
-    const changes: { id: string; categoryId: string }[] = [];
+    const categoryChanges: { id: string; categoryId: string }[] = [];
 
     for (const t of candidates) {
       const desc = t.description ?? "";
@@ -408,8 +431,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         if (t.category_id === matched.category_id) {
           skipped++;
         } else {
-          changes.push({ id: t.id, categoryId: matched.category_id });
-          updated++;
+          categoryChanges.push({ id: t.id, categoryId: matched.category_id });
         }
         continue;
       }
@@ -419,8 +441,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         if (aiMemo.has(memoKey)) {
           const memoCategoryId = aiMemo.get(memoKey);
           if (memoCategoryId) {
-            changes.push({ id: t.id, categoryId: memoCategoryId });
-            updated++;
+            categoryChanges.push({ id: t.id, categoryId: memoCategoryId });
             aiCategorized++;
           } else {
             skipped++;
@@ -444,8 +465,7 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
               category_id: matchedCategory.id,
             });
             aiMemo.set(memoKey, matchedCategory.id);
-            changes.push({ id: t.id, categoryId: matchedCategory.id });
-            updated++;
+            categoryChanges.push({ id: t.id, categoryId: matchedCategory.id });
             aiCategorized++;
           } else {
             aiMemo.set(memoKey, null);
@@ -460,37 +480,38 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
     }
 
     await writeWithBudgetEvent(userId, async (tx, emit) => {
-      const before: (SpendingRow & { id: string })[] = [];
-      for (let start = 0; start < changes.length; start += CHANGE_CHUNK_SIZE) {
-        before.push(
-          ...(await tx
+      const spendingRowsBefore = await flatMapInChunks(
+        categoryChanges.map((change) => change.id),
+        (chunkIds) =>
+          tx
             .select({ id: schema.transactions.id, ...SPENDING_COLUMNS })
             .from(schema.transactions)
             .where(
               and(
                 eq(schema.transactions.user_id, userId),
-                inArray(
-                  schema.transactions.id,
-                  changes.slice(start, start + CHANGE_CHUNK_SIZE).map((change) => change.id),
-                ),
+                inArray(schema.transactions.id, chunkIds),
               ),
             )
-            .for("update")),
-        );
+            .for("update"),
+      );
+
+      const existingIds = new Set(spendingRowsBefore.map((row) => row.id));
+      const transactionIdsByCategory = new Map<string, string[]>();
+
+      for (const change of categoryChanges) {
+        if (existingIds.has(change.id)) {
+          const transactionIds = transactionIdsByCategory.get(change.categoryId) ?? [];
+          transactionIds.push(change.id);
+          transactionIdsByCategory.set(change.categoryId, transactionIds);
+        }
       }
 
-      const existingIds = new Set(before.map((row) => row.id));
-      const after: SpendingRow[] = [];
-      for (const change of changes) {
-        if (!existingIds.has(change.id)) continue;
-        const [changed] = await tx
-          .update(schema.transactions)
-          .set({ category_id: change.categoryId })
-          .where(
-            and(eq(schema.transactions.id, change.id), eq(schema.transactions.user_id, userId)),
-          )
-          .returning(SPENDING_COLUMNS);
-        after.push(changed);
+      const spendingRowsAfter: SpendingRow[] = [];
+
+      for (const [categoryId, transactionIds] of transactionIdsByCategory) {
+        spendingRowsAfter.push(
+          ...(await setTransactionsCategory(tx, userId, transactionIds, categoryId)),
+        );
       }
 
       if (aiRulesToCreate.length > 0) {
@@ -507,8 +528,8 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         );
       }
 
-      emit.spending(before, after);
+      emit.spending(spendingRowsBefore, spendingRowsAfter);
     });
 
-    return { updated, aiCategorized, skipped };
+    return { updated: categoryChanges.length, aiCategorized, skipped };
   });

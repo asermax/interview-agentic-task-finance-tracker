@@ -62,16 +62,26 @@ export const getCategories = createServerFn({ method: "GET" }).handler(async () 
     .orderBy(asc(schema.categories.sort_order));
 
   // Fetch child counts separately to avoid correlated subquery issues
-  const childCounts = await db
-    .select({
-      parent_id: schema.categories.parent_id,
-      child_count: sql<number>`count(${schema.categories.id})`.mapWith(Number),
-    })
-    .from(schema.categories)
-    .where(
-      and(eq(schema.categories.user_id, userId), sql`${schema.categories.parent_id} IS NOT NULL`),
-    )
-    .groupBy(schema.categories.parent_id);
+  const [childCounts, budgetCounts] = await Promise.all([
+    db
+      .select({
+        parent_id: schema.categories.parent_id,
+        child_count: sql<number>`count(${schema.categories.id})`.mapWith(Number),
+      })
+      .from(schema.categories)
+      .where(
+        and(eq(schema.categories.user_id, userId), sql`${schema.categories.parent_id} IS NOT NULL`),
+      )
+      .groupBy(schema.categories.parent_id),
+    db
+      .select({
+        category_id: schema.budgets.category_id,
+        budget_count: sql<number>`count(${schema.budgets.id})`.mapWith(Number),
+      })
+      .from(schema.budgets)
+      .where(eq(schema.budgets.user_id, userId))
+      .groupBy(schema.budgets.category_id),
+  ]);
 
   const childCountMap = new Map<string, number>();
   for (const c of childCounts) {
@@ -80,19 +90,7 @@ export const getCategories = createServerFn({ method: "GET" }).handler(async () 
     }
   }
 
-  const budgetCounts = await db
-    .select({
-      category_id: schema.budgets.category_id,
-      budget_count: sql<number>`count(${schema.budgets.id})`.mapWith(Number),
-    })
-    .from(schema.budgets)
-    .where(eq(schema.budgets.user_id, userId))
-    .groupBy(schema.budgets.category_id);
-
-  const budgetCountMap = new Map<string, number>();
-  for (const b of budgetCounts) {
-    budgetCountMap.set(b.category_id, Number(b.budget_count));
-  }
+  const budgetCountMap = new Map(budgetCounts.map((b) => [b.category_id, b.budget_count]));
 
   return rows.map((row) => ({
     ...row,
