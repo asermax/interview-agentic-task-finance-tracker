@@ -7,7 +7,6 @@ from absurd_sdk import AsyncAbsurd
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 
-from budget_worker.payloads import BudgetsAffectedParams
 from budget_worker.queues import BUDGET_EVENTS_QUEUE, BUDGETS_AFFECTED_TASK
 
 MAX_ATTEMPTS = 5
@@ -24,7 +23,7 @@ async def clear_queue(queue_connection: AsyncConnection) -> None:
         await queue_connection.execute(f"delete from {queue_table(table_prefix)}")
 
 
-async def spawn_budgets_affected(absurd: AsyncAbsurd, params: BudgetsAffectedParams) -> str:
+async def spawn_budgets_affected(absurd: AsyncAbsurd, params: dict[str, Any]) -> str:
     spawn_response = await absurd.spawn(
         BUDGETS_AFFECTED_TASK,
         params,

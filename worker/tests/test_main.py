@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import signal
 import sys
@@ -37,24 +38,24 @@ def queue_and_app_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_URL", APP_URL)
 
 
-async def read_lines_until(stream: asyncio.StreamReader, line_prefix: str) -> list[str]:
-    output_lines: list[str] = []
+async def read_messages_until(stream: asyncio.StreamReader, message: str) -> list[str]:
+    output_messages: list[str] = []
 
     async def read_lines() -> None:
         while True:
             line = (await stream.readline()).decode()
 
             if not line:
-                raise AssertionError(f"output ended before {line_prefix!r}: {output_lines}")
+                raise AssertionError(f"output ended before {message!r}: {output_messages}")
 
-            output_lines.append(line.strip())
+            output_messages.append(json.loads(line)["msg"])
 
-            if line.startswith(line_prefix):
+            if output_messages[-1] == message:
                 return
 
     await asyncio.wait_for(read_lines(), timeout=PROCESS_TIMEOUT_SECONDS)
 
-    return output_lines
+    return output_messages
 
 
 async def test_start_polls_until_the_app_is_ready_then_prints_the_ready_line(
@@ -78,6 +79,17 @@ async def test_start_polls_until_the_app_is_ready_then_prints_the_ready_line(
 
     assert READY_LINE in printed_output
     assert fake_app.all_consumed()
+
+    logged_messages = [json.loads(line)["msg"] for line in printed_output.splitlines()]
+
+    assert logged_messages == [
+        "budget worker starting",
+        "waiting for the app to be ready",
+        "the app is ready",
+        "budget worker ready",
+    ]
+    assert settings.internal_api_key not in printed_output
+    assert settings.database_url not in printed_output
 
     worker_task.cancel()
 
@@ -137,14 +149,14 @@ async def test_a_running_worker_stops_cleanly_on_a_stop_signal(
     assert worker_process.stdout is not None
 
     try:
-        await read_lines_until(worker_process.stdout, READY_LINE)
+        await read_messages_until(worker_process.stdout, READY_LINE)
 
         worker_process.send_signal(stop_signal)
 
-        stopped_lines = await read_lines_until(worker_process.stdout, STOPPED_LINE)
+        stopped_messages = await read_messages_until(worker_process.stdout, STOPPED_LINE)
         returncode = await asyncio.wait_for(worker_process.wait(), timeout=PROCESS_TIMEOUT_SECONDS)
 
-        assert stopped_lines[-1] == STOPPED_LINE
+        assert stopped_messages[-1] == STOPPED_LINE
         assert returncode == 0
     finally:
         if worker_process.returncode is None:

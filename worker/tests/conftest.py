@@ -1,3 +1,4 @@
+import logging
 import os
 import select
 import signal
@@ -14,6 +15,7 @@ from psycopg import AsyncConnection
 from budget_tasks import clear_queue
 from budget_worker.app_client import AppClient
 from budget_worker.budgets_affected import BudgetsAffectedHandler, build_budgets_affected
+from budget_worker.logging_setup import LOGGER_NAME
 from budget_worker.queue_connection import open_queue_connection
 from budget_worker.queues import BUDGET_EVENTS_QUEUE, BUDGETS_AFFECTED_TASK
 from budget_worker.settings import Settings
@@ -71,6 +73,15 @@ def database_url() -> Iterator[str]:
     finally:
         os.killpg(socket_host_process.pid, signal.SIGTERM)
         socket_host_process.wait(timeout=30)
+
+
+@pytest.fixture(autouse=True)
+def reset_worker_logging() -> Iterator[None]:
+    yield
+
+    worker_logger = logging.getLogger(LOGGER_NAME)
+    worker_logger.handlers = []
+    worker_logger.setLevel(logging.NOTSET)
 
 
 @pytest.fixture

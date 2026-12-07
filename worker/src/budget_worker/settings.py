@@ -1,42 +1,47 @@
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import Field, ValidationError, field_validator
+from pydantic_core import ErrorDetails
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+type LogLevel = Literal["fatal", "error", "warn", "info", "debug", "trace"]
 
 
-class MissingSettingError(Exception):
+class SettingsError(Exception):
     pass
 
 
-@dataclass(frozen=True)
-class Settings:
-    database_url: str
-    app_url: str
-    internal_api_key: str
-    concurrency: int = 4
-    poll_interval: float = 0.25
-    claim_timeout: int = 120
-    ready_timeout: float = 300.0
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(frozen=True)
 
+    database_url: str = Field(min_length=1)
+    app_url: str = Field(min_length=1)
+    internal_api_key: str = Field(min_length=1)
+    worker_concurrency: int = 4
+    poll_interval_seconds: float = 0.25
+    claim_timeout_seconds: int = 120
+    ready_timeout_seconds: float = 300.0
+    log_level: LogLevel = "info"
+
+    @field_validator("app_url")
     @classmethod
-    def from_environment(cls, environment: Mapping[str, str]) -> "Settings":
-        def read_required_setting(name: str) -> str:
-            setting_value = environment.get(name)
+    def strip_trailing_slash(cls, app_url: str) -> str:
+        return app_url.rstrip("/")
 
-            if setting_value is None or setting_value == "":
-                raise MissingSettingError(f"missing required setting {name}")
 
-            return setting_value
+def read_settings() -> Settings:
+    try:
+        return Settings()
+    except ValidationError as error:
+        raise SettingsError(
+            "; ".join(_describe_setting_error(setting_error) for setting_error in error.errors())
+        ) from error
 
-        def read_optional_setting[T](name: str, cast: Callable[[str], T], default: T) -> T:
-            setting_value = environment.get(name)
 
-            return default if setting_value is None else cast(setting_value)
+def _describe_setting_error(setting_error: ErrorDetails) -> str:
+    setting_name = str(setting_error["loc"][0]).upper()
 
-        return cls(
-            database_url=read_required_setting("DATABASE_URL"),
-            app_url=read_required_setting("APP_URL").rstrip("/"),
-            internal_api_key=read_required_setting("INTERNAL_API_KEY"),
-            concurrency=read_optional_setting("WORKER_CONCURRENCY", int, cls.concurrency),
-            poll_interval=read_optional_setting("POLL_INTERVAL_SECONDS", float, cls.poll_interval),
-            claim_timeout=read_optional_setting("CLAIM_TIMEOUT_SECONDS", int, cls.claim_timeout),
-            ready_timeout=read_optional_setting("READY_TIMEOUT_SECONDS", float, cls.ready_timeout),
-        )
+    if setting_error["type"] in ("missing", "string_too_short"):
+        return f"missing required setting {setting_name}"
+
+    return f"invalid setting {setting_name}: {setting_error['msg']}"
