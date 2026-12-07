@@ -11,11 +11,11 @@ After every piece of work, do a round of self-verification and fixing to keep th
 
 Individual commands are still available if you need them:
 
-- For Typescript type-checks, use `pnpm run typecheck` which uses Typescript Native Preview.
+- For Typescript type-checks, use `pnpm run typecheck` which uses Typescript Native Preview. A new route file needs `src/routeTree.gen.ts` regenerated (`pnpm run build`) before `pnpm run typecheck` passes; commit the regenerated file with the route.
 - For Linting, use `pnpm run lint`
 - For unit tests, run `pnpm run test`
 - For E2E tests only, run `pnpm run test:e2e`
-- For the Python worker in `worker/`, run `pnpm run check:worker` (ruff check, ruff format --check, ty check and pytest). It needs `cd worker && poetry install` once, and the worker's pytest suite starts the app's socket host, so run `pnpm install` first.
+- For the Python worker in `worker/`, run `pnpm run check:worker` (ruff check, ruff format --check, ty check and pytest). It needs `cd worker && uv sync` once, and the worker's pytest suite starts the app's socket host, so run `pnpm install` first.
 - To run the worker next to `pnpm run dev`, use `pnpm run dev:worker` in another terminal (it connects to the dev socket on port 5499).
 
 ## Documentation reference
