@@ -12,7 +12,7 @@ import { spawnTask } from "#/server/queue.server";
 // together. A path runs the reads that can refuse the write before its first
 // write: a returned {error} then commits nothing and spawns nothing.
 
-export type BudgetEntry =
+export type BudgetChangeEntry =
   | { kind: "spending"; categoryId: string; currency: string; month: string }
   | {
       kind: "reparent";
@@ -29,7 +29,7 @@ export type BudgetEntry =
  * the first instant of a later UTC month, which the worker sleeps until.
  */
 export type BudgetsAffectedParams =
-  | { userId: string; entries: BudgetEntry[] }
+  | { userId: string; entries: BudgetChangeEntry[] }
   | { userId: string; entries: null; wakeAt: string };
 
 export const SPENDING_COLUMNS = {
@@ -44,7 +44,7 @@ export type SpendingRow = Pick<
   keyof typeof SPENDING_COLUMNS
 >;
 
-type NonSpendingEntry = Exclude<BudgetEntry, { kind: "spending" }>;
+type NonSpendingEntry = Exclude<BudgetChangeEntry, { kind: "spending" }>;
 
 type EmittedChange =
   | { kind: "spending"; before: SpendingRow[]; after: SpendingRow[] }
@@ -83,7 +83,7 @@ function createEmitter(emittedChanges: EmittedChange[]): BudgetChangeEmitter {
 export async function toBudgetEntries(
   tx: Tx,
   emittedChanges: EmittedChange[],
-): Promise<{ entries: BudgetEntry[]; wakeUpMonths: string[] }> {
+): Promise<{ entries: BudgetChangeEntry[]; wakeUpMonths: string[] }> {
   const currentMonth = currentUtcMonth();
 
   const spendingRows = emittedChanges
@@ -103,10 +103,10 @@ export async function toBudgetEntries(
     spendingAccounts.map((account) => [account.id, account.currency]),
   );
 
-  const entriesByKey = new Map<string, BudgetEntry>();
+  const entriesByKey = new Map<string, BudgetChangeEntry>();
   const wakeUpMonths = new Set<string>();
 
-  const addEntry = (entry: BudgetEntry) => entriesByKey.set(JSON.stringify(entry), entry);
+  const addEntry = (entry: BudgetChangeEntry) => entriesByKey.set(JSON.stringify(entry), entry);
 
   for (const row of spendingRows) {
     const month = monthOfDate(row.date);
