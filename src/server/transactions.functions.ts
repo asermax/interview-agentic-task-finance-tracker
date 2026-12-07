@@ -2,7 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, desc, count, gte, lte, ilike, isNull, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
-import { SPENDING_COLUMNS, writeWithBudgetEvent } from "#/server/budget-events.server";
+import {
+  SPENDING_COLUMNS,
+  updateSpendingRows,
+  writeWithBudgetEvent,
+  type TransactionChanges,
+} from "#/server/budget-events.server";
 import { ownedEntityExists } from "#/server/ownership.server";
 import { requireUserId } from "#/server/session.server";
 
@@ -308,7 +313,7 @@ export const updateTransaction = createServerFn({ method: "POST" })
         return { error: "Category does not exist" };
       }
 
-      const updateData: Record<string, unknown> = {};
+      const updateData: TransactionChanges = {};
 
       if (data.accountId !== undefined) {
         updateData.account_id = data.accountId;
@@ -336,13 +341,7 @@ export const updateTransaction = createServerFn({ method: "POST" })
         return { success: true };
       }
 
-      const [after] = await tx
-        .update(schema.transactions)
-        .set(updateData)
-        .where(and(eq(schema.transactions.id, data.id), eq(schema.transactions.user_id, userId)))
-        .returning(SPENDING_COLUMNS);
-
-      emit.spending([before], [after]);
+      await updateSpendingRows(tx, emit, userId, [before], [{ ids: [data.id], set: updateData }]);
 
       return { success: true };
     });

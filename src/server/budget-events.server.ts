@@ -1,4 +1,4 @@
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, schema, type Tx } from "#/db/client.server";
 import { currentUtcMonth, monthOfDate, monthStartInstant } from "#/lib/budget-month";
 import { DEFAULT_CURRENCY } from "#/lib/currency";
@@ -55,7 +55,7 @@ type ChangeOf<K extends NonSpendingEntry["kind"]> = Omit<
   "kind"
 >;
 
-interface BudgetChangeEmitter {
+export interface BudgetChangeEmitter {
   spending: (before: SpendingRow[], after: SpendingRow[]) => void;
   reparent: (change: ChangeOf<"reparent">) => void;
   categoryDeleted: (change: ChangeOf<"category_deleted">) => void;
@@ -130,6 +130,56 @@ export async function toBudgetEntries(
   }
 
   return { entries: [...entriesByKey.values()], wakeUpMonths: [...wakeUpMonths].sort() };
+}
+
+const CHANGE_CHUNK_SIZE = 1000;
+
+export const flatMapInChunks = async <T>(
+  ids: string[],
+  runChunk: (chunkIds: string[]) => Promise<T[]>,
+): Promise<T[]> => {
+  const results: T[] = [];
+
+  for (let start = 0; start < ids.length; start += CHANGE_CHUNK_SIZE) {
+    results.push(...(await runChunk(ids.slice(start, start + CHANGE_CHUNK_SIZE))));
+  }
+
+  return results;
+};
+
+export type TransactionChanges = Partial<typeof schema.transactions.$inferInsert>;
+
+/**
+ * Updates the rows the caller selected FOR UPDATE and emits what they were and
+ * what they became. Each change is one UPDATE ... RETURNING per chunk of ids,
+ * so a large set stays under the driver's parameter limit.
+ */
+export async function updateSpendingRows(
+  tx: Tx,
+  emit: BudgetChangeEmitter,
+  userId: string,
+  before: SpendingRow[],
+  changes: { ids: string[]; set: TransactionChanges }[],
+): Promise<SpendingRow[]> {
+  const after: SpendingRow[] = [];
+
+  for (const { ids, set } of changes) {
+    after.push(
+      ...(await flatMapInChunks(ids, (chunkIds) =>
+        tx
+          .update(schema.transactions)
+          .set(set)
+          .where(
+            and(eq(schema.transactions.user_id, userId), inArray(schema.transactions.id, chunkIds)),
+          )
+          .returning(SPENDING_COLUMNS),
+      )),
+    );
+  }
+
+  emit.spending(before, after);
+
+  return after;
 }
 
 export async function writeWithBudgetEvent<T>(

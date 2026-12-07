@@ -5,7 +5,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { eq } from "drizzle-orm";
 import { db, schema, type Tx } from "../src/db/client.server.ts";
 import { currentUtcMonth } from "../src/lib/budget-month.ts";
-import { writeWithBudgetEvent, type SpendingRow } from "../src/server/budget-events.server.ts";
+import {
+  updateSpendingRows,
+  writeWithBudgetEvent,
+  type SpendingRow,
+} from "../src/server/budget-events.server.ts";
 import * as queue from "../src/server/queue.server.ts";
 import { BUDGET_QUEUES, BUDGET_TASKS } from "../src/server/queue.server.ts";
 import { clearQueues, listTasks, type TaskRow } from "./helpers/queue-tasks.ts";
@@ -353,5 +357,60 @@ describe("writeWithBudgetEvent", () => {
     expect(calls).toBe(2);
     expect(await db.select().from(schema.transactions)).toEqual([]);
     expect(await budgetEventTasks()).toEqual([]);
+  });
+});
+
+describe("updateSpendingRows", () => {
+  it("updates the rows, returns them as they are now and emits the move between categories", async () => {
+    const row = await seedRow({ date: today });
+
+    const after = await writeWithBudgetEvent(userId, (tx, emit) =>
+      updateSpendingRows(
+        tx,
+        emit,
+        userId,
+        [row],
+        [{ ids: [row.id], set: { category_id: dining } }],
+      ),
+    );
+
+    expect(after).toMatchObject([{ category_id: dining }]);
+
+    const [task] = await budgetEventTasks();
+
+    expect(task?.params.entries).toEqual(
+      expect.arrayContaining([spendingEntry(groceries, "PLN"), spendingEntry(dining, "PLN")]),
+    );
+  });
+
+  it("updates every row of a set larger than one chunk", async () => {
+    const rowCount = 1001;
+
+    await db.insert(schema.transactions).values(
+      Array.from({ length: rowCount }, (_, index) => ({
+        id: `be-bulk-${index}`,
+        user_id: userId,
+        account_id: plnAccount,
+        date: today,
+        amount_minor: -100,
+        category_id: groceries,
+      })),
+    );
+
+    const before = await db.select().from(schema.transactions);
+
+    const after = await writeWithBudgetEvent(userId, (tx, emit) =>
+      updateSpendingRows(tx, emit, userId, before, [
+        { ids: before.map((row) => row.id), set: { category_id: dining } },
+      ]),
+    );
+
+    expect(after).toHaveLength(rowCount);
+    expect(
+      await db
+        .select()
+        .from(schema.transactions)
+        .where(eq(schema.transactions.category_id, dining)),
+    ).toHaveLength(rowCount);
   });
 });

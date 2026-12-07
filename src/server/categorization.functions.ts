@@ -1,47 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, schema, type Tx } from "#/db/client.server";
+import { db, schema } from "#/db/client.server";
 import { isEmailVerified, requireUserId } from "#/server/session.server";
 import { matchRule, type RuleRow } from "#/server/imports.functions";
 import { categorizeDescription, isAIVisible } from "#/server/ai.server";
 import { checkSpendCap } from "#/server/ai-usage.server";
 import {
   SPENDING_COLUMNS,
+  flatMapInChunks,
+  updateSpendingRows,
   writeWithBudgetEvent,
-  type SpendingRow,
 } from "#/server/budget-events.server";
-
-const CHANGE_CHUNK_SIZE = 1000;
-
-const flatMapInChunks = async <T>(
-  ids: string[],
-  runChunk: (chunkIds: string[]) => Promise<T[]>,
-): Promise<T[]> => {
-  const results: T[] = [];
-
-  for (let start = 0; start < ids.length; start += CHANGE_CHUNK_SIZE) {
-    results.push(...(await runChunk(ids.slice(start, start + CHANGE_CHUNK_SIZE))));
-  }
-
-  return results;
-};
-
-const setTransactionsCategory = (
-  tx: Tx,
-  userId: string,
-  transactionIds: string[],
-  categoryId: string,
-): Promise<SpendingRow[]> =>
-  flatMapInChunks(transactionIds, (chunkIds) =>
-    tx
-      .update(schema.transactions)
-      .set({ category_id: categoryId })
-      .where(
-        and(eq(schema.transactions.user_id, userId), inArray(schema.transactions.id, chunkIds)),
-      )
-      .returning(SPENDING_COLUMNS),
-  );
 
 const transactionCountsSchema = z.object({
   mode: z.enum(["only_uncategorized", "overwrite_all"]),
@@ -305,14 +275,9 @@ export const applyRuleToExisting = createServerFn({ method: "POST" })
       const spendingRowsBefore = candidates.filter(
         (t) => matchRule(t.description ?? "", [rule]) != null && t.category_id !== rule.category_id,
       );
-      const spendingRowsAfter = await setTransactionsCategory(
-        tx,
-        userId,
-        spendingRowsBefore.map((t) => t.id),
-        rule.category_id,
-      );
-
-      emit.spending(spendingRowsBefore, spendingRowsAfter);
+      const spendingRowsAfter = await updateSpendingRows(tx, emit, userId, spendingRowsBefore, [
+        { ids: spendingRowsBefore.map((t) => t.id), set: { category_id: rule.category_id } },
+      ]);
 
       return { success: true, updated: spendingRowsAfter.length };
     });
@@ -506,13 +471,16 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
         }
       }
 
-      const spendingRowsAfter: SpendingRow[] = [];
-
-      for (const [categoryId, transactionIds] of transactionIdsByCategory) {
-        spendingRowsAfter.push(
-          ...(await setTransactionsCategory(tx, userId, transactionIds, categoryId)),
-        );
-      }
+      await updateSpendingRows(
+        tx,
+        emit,
+        userId,
+        spendingRowsBefore,
+        [...transactionIdsByCategory].map(([categoryId, ids]) => ({
+          ids,
+          set: { category_id: categoryId },
+        })),
+      );
 
       if (aiRulesToCreate.length > 0) {
         await tx.insert(schema.categorization_rules).values(
@@ -527,8 +495,6 @@ export const reCategorizeTransactions = createServerFn({ method: "POST" })
           })),
         );
       }
-
-      emit.spending(spendingRowsBefore, spendingRowsAfter);
     });
 
     return { updated: categoryChanges.length, aiCategorized, skipped };
