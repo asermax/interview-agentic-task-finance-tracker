@@ -3,7 +3,7 @@ import { budgetQuerySchema, findBudgets } from "#/server/budgets.server";
 import { rejectUnlessInternal } from "#/server/internal-auth.server";
 
 //
-// Internal route for the Python worker: the budgets matching its filters, with
+// API route for the Python worker: the budgets matching its filters, with
 // no paging. Authenticated by the x-internal-api-key header; the CSRF check
 // already lets through requests without browser headers.
 export const Route = createFileRoute("/api/budgets")({

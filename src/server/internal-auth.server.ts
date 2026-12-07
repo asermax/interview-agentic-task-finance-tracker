@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { env } from "#/server/env.server";
 
 /**
- * Guards the internal routes the Python worker calls: a 401 Response when the
+ * Guards the API routes for the Python worker: a 401 Response when the
  * x-internal-api-key header does not match, null when the request may go on.
  */
 export function rejectUnlessInternal(request: Request): Response | null {

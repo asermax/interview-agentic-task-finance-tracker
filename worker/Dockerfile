@@ -1,4 +1,4 @@
-# Python worker for the budgets-affected queue. Runs the same console script
+# Python worker for the budget-events queue. Runs the same console script
 # as local development; the app's database and URL come from the environment
 # (DATABASE_URL, APP_URL, INTERNAL_API_KEY).
 
