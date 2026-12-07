@@ -50,6 +50,8 @@ jobs:
         include:
           - image: ghcr.io/${{ github.repository }}
             context: .
+            build-args: |
+              APP_VERSION=${{ github.sha }}
           - image: ghcr.io/${{ github.repository }}-worker
             context: worker
     permissions:
@@ -75,8 +77,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            APP_VERSION=${{ github.sha }}
+          build-args: ${{ matrix.build-args }}
 
   # Deployment (staging on merge, manual promote to prod) is intentionally
   # not wired yet: no hosting provider is provisioned. When it is, add a
