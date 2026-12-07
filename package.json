@@ -13,7 +13,7 @@
     "start": "node .output/server/index.mjs",
     "preview": "pnpm run build && pnpm run start",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "TZ=UTC playwright test",
     "format": "oxfmt",
     "lint": "oxlint",
     "typecheck": "pnpm run i18n:compile && tsgo --noEmit",
