@@ -108,6 +108,33 @@
       "allowedVersions": {
         "@electric-sql/pglite": "0.6"
       }
+    },
+    "packageExtensions": {
+      "@electric-sql/pglite-socket": {
+        "peerDependenciesMeta": {
+          "@electric-sql/pglite-age": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pg_hashids": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pg_ivm": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pg_textsearch": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pg_uuidv7": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pgtap": {
+            "optional": true
+          },
+          "@electric-sql/pglite-pgvector": {
+            "optional": true
+          }
+        }
+      }
     }
   }
 }

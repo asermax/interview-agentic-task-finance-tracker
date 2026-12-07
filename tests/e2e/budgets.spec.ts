@@ -531,7 +531,7 @@ test.describe("Budgets page: edit", () => {
 
     await budgetCard(page, "Groceries").getByTestId("edit-budget").click();
 
-    const dialog = page.getByRole("dialog", { name: "Edit Budget" });
+    const dialog = page.getByRole("dialog", { name: "Edit", exact: true });
 
     await expect(dialog.getByLabel("Category")).toBeDisabled();
     await expect(dialog.getByLabel("Category").locator("option:checked")).toHaveText("Groceries");
@@ -557,7 +557,7 @@ test.describe("Budgets page: edit", () => {
     await otherTab.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
     await expect(otherTab.getByTestId("budget-card")).toHaveCount(0);
 
-    const dialog = page.getByRole("dialog", { name: "Edit Budget" });
+    const dialog = page.getByRole("dialog", { name: "Edit", exact: true });
 
     await dialog.getByLabel("Monthly limit").fill("150");
     await dialog.getByRole("button", { name: "Save Changes" }).click();

@@ -307,7 +307,7 @@ export const addBudget = async (
 export const editBudgetLimit = async (page: Page, category: string, limit: string) => {
   await budgetCard(page, category).getByTestId("edit-budget").click();
 
-  const dialog = page.getByRole("dialog", { name: "Edit Budget" });
+  const dialog = page.getByRole("dialog", { name: "Edit", exact: true });
 
   await dialog.getByLabel("Monthly limit").fill(limit);
   await dialog.getByRole("button", { name: "Save Changes" }).click();

@@ -30,7 +30,6 @@ import {
 import { currentUtcMonth, formatMonthLabel } from "#/lib/budget-month";
 import { DEFAULT_CURRENCY } from "#/lib/currency";
 import { minorToInputValue, formatMoney, parseAmountToMinor } from "#/lib/money";
-import { cn } from "#/lib/utils";
 import {
   getBudgets,
   createBudget,
@@ -89,8 +88,14 @@ const flattenCategories = (
     ]);
 
 const LEVEL_PILLS = {
-  ok: { label: m.budget_status_ok, className: "bg-emerald-600/10 text-emerald-600" },
-  near: { label: m.budget_status_near, className: "bg-amber-500/15 text-amber-600" },
+  ok: {
+    label: m.budget_status_ok,
+    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  },
+  near: {
+    label: m.budget_status_near,
+    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  },
   over: { label: m.budget_status_over, className: "bg-destructive/10 text-destructive" },
 } as const;
 
@@ -111,23 +116,20 @@ function BudgetBar({
   const isOver = level === "over";
 
   return (
-    <div className="relative mt-3.5 h-[30px]" data-testid="budget-bar">
-      <span className="absolute right-0 -top-3.5 text-xs font-semibold text-muted-foreground">
+    <div className="relative mt-4 h-8" data-testid="budget-bar">
+      <span className="absolute right-0 -top-4 text-xs font-semibold text-muted-foreground">
         {m.budget_percent_used({ percent: Math.round((spentMinor / limitMinor) * 100) })}
       </span>
 
-      <div className="absolute inset-x-0 top-2 h-2.5 overflow-hidden rounded-full bg-muted">
+      <div className="absolute inset-x-0 top-2 h-2 overflow-hidden rounded-full bg-muted">
         <div
-          className={cn(
-            "absolute inset-y-0 left-0",
-            level === "near" ? "bg-amber-500" : "bg-(--lagoon-deep)",
-          )}
+          className={`absolute inset-y-0 left-0 ${level === "near" ? "bg-amber-500" : "bg-primary"}`}
           style={{ width: spentPercent + "%" }}
         />
 
         {isOver ? (
           <div
-            className="absolute inset-y-0 bg-[repeating-linear-gradient(45deg,#dc2626_0_4px,#f87171_4px_8px)]"
+            className="absolute inset-y-0 bg-[repeating-linear-gradient(45deg,var(--destructive)_0_4px,color-mix(in_oklab,var(--destructive)_60%,transparent)_4px_8px)]"
             style={{ left: limitPercent + "%", width: 100 - limitPercent + "%" }}
             data-testid="budget-overrun"
           />
@@ -135,13 +137,13 @@ function BudgetBar({
       </div>
 
       <div
-        className="absolute top-0.5 h-[22px] w-0.5 bg-foreground"
+        className="absolute top-1 h-4 w-0.5 bg-foreground"
         style={{ left: "calc(" + limitPercent + "% - 1px)" }}
       />
 
       {isOver ? (
         <span
-          className="absolute top-[22px] -translate-x-1/2 text-[10.5px] text-muted-foreground"
+          className="absolute top-5 -translate-x-1/2 text-[10px] text-muted-foreground"
           style={{ left: limitPercent + "%" }}
         >
           {m.budget_limit_marker()}
@@ -160,15 +162,15 @@ function BudgetRemaining({
 }: {
   remainingMinor: number;
   currency: string;
-  dimmedClassName: string | null;
+  dimmedClassName: string;
 }) {
   return remainingMinor >= 0 ? (
-    <span className={cn(dimmedClassName)} data-testid="budget-left">
+    <span className={dimmedClassName} data-testid="budget-left">
       {m.budget_left({ amount: formatMoney(remainingMinor, currency) })}
     </span>
   ) : (
     <span
-      className={cn("font-semibold text-destructive", dimmedClassName)}
+      className={`font-semibold text-destructive ${dimmedClassName}`}
       data-testid="budget-over-by"
     >
       {m.budget_over_by({ amount: formatMoney(-remainingMinor, currency) })}
@@ -192,10 +194,10 @@ function BudgetCard({
   const isUpdating = isBudgetUnchecked(budget);
   const figures = budgetFigures(budget, currentMonth);
   const formattedLimit = formatMoney(budget.limit_minor, budget.currency);
-  const dimmedClassName = isUpdating ? "opacity-45" : null;
+  const dimmedClassName = isUpdating ? "opacity-50" : "";
 
   return (
-    <div className="island-shell rounded-xl p-5" data-testid="budget-card">
+    <div className="island-shell rounded-xl p-4" data-testid="budget-card">
       <div className="flex items-start justify-between gap-2">
         <div>
           <CategoryBadge name={budget.category_name} color={budget.category_color} />
@@ -203,12 +205,8 @@ function BudgetCard({
         </div>
 
         {isUpdating ? (
-          <Badge
-            variant="ghost"
-            className="gap-1.5 border-0 bg-muted py-px font-semibold text-muted-foreground"
-            data-testid="budget-updating"
-          >
-            <span className="size-2 animate-spin rounded-full border-[1.5px] border-muted-foreground border-t-transparent" />
+          <Badge variant="secondary" data-testid="budget-updating">
+            <span className="size-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             {m.budget_updating()}
           </Badge>
         ) : null}
@@ -216,7 +214,7 @@ function BudgetCard({
         {!isUpdating && figures.kind === "spending" ? (
           <Badge
             variant="ghost"
-            className={cn("border-0 py-px font-semibold", LEVEL_PILLS[figures.level].className)}
+            className={`font-semibold ${LEVEL_PILLS[figures.level].className}`}
             data-testid="budget-status"
           >
             {LEVEL_PILLS[figures.level].label()}
@@ -224,10 +222,10 @@ function BudgetCard({
         ) : null}
       </div>
 
-      <div className={cn(dimmedClassName)}>
+      <div className={dimmedClassName}>
         {figures.kind === "spending" ? (
           <>
-            <p className="mt-3 text-[22px] font-bold tabular-nums" data-testid="budget-spent">
+            <p className="mt-3 text-2xl font-bold tabular-nums" data-testid="budget-spent">
               {formatMoney(figures.spentMinor, budget.currency)}
             </p>
             <p className="text-sm text-muted-foreground" data-testid="budget-limit">
@@ -242,7 +240,7 @@ function BudgetCard({
         ) : (
           <>
             <p
-              className="mt-3 text-[22px] font-bold tabular-nums text-muted-foreground"
+              className="mt-3 text-2xl font-bold tabular-nums text-muted-foreground"
               data-testid="budget-limit"
             >
               {formattedLimit}
@@ -252,7 +250,7 @@ function BudgetCard({
         )}
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between text-sm">
+      <div className="mt-4 flex items-center justify-between text-sm">
         {figures.kind === "spending" ? (
           <BudgetRemaining
             remainingMinor={figures.remainingMinor}
@@ -342,7 +340,7 @@ function BudgetForm({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editingBudget ? m.edit_budget() : m.add_budget()}</DialogTitle>
+          <DialogTitle>{editingBudget ? m.edit() : m.add_budget()}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -355,6 +353,7 @@ function BudgetForm({
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               disabled={editingBudget != null}
+              autoFocus
             >
               <SelectItem value="">{m.budget_category_placeholder()}</SelectItem>
               {flattenCategories(categories).map(({ category, depth }) => (
