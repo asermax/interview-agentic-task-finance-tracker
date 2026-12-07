@@ -127,7 +127,7 @@ function BudgetBar({
         <div
           className={cn(
             "absolute inset-y-0 left-0",
-            level === "near" ? "bg-amber-500" : "bg-lagoon-deep",
+            level === "near" ? "bg-amber-500" : "bg-(--lagoon-deep)",
           )}
           style={{ width: spentPercent + "%" }}
         />
