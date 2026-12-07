@@ -1,7 +1,8 @@
 import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema, type Tx } from "#/db/client.server";
-import { currentUtcMonth } from "#/lib/budget-month";
+import { currentUtcMonth, monthStartDate } from "#/lib/budget-month";
+import { DEFAULT_CURRENCY, currencySchema } from "#/lib/currency";
 import { spawnTask } from "#/server/queue.server";
 
 //
@@ -14,10 +15,7 @@ export const budgetQuerySchema = z.object({
   userId: z.string().min(1).optional(),
   budgetIds: z.array(z.string().min(1)).default([]),
   categoryIds: z.array(z.string().min(1)).default([]),
-  currency: z
-    .string()
-    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter ISO code (e.g. PLN, USD)")
-    .optional(),
+  currency: currencySchema.optional(),
 });
 
 export type BudgetQuery = z.input<typeof budgetQuerySchema>;
@@ -82,6 +80,10 @@ export async function findBudgets(query: BudgetQuery): Promise<BudgetRow[]> {
     );
 }
 
+const spentRowSchema = z.object({ spent: z.number() });
+
+const clockRowSchema = z.object({ epoch_ms: z.string(), checked_at_text: z.string() });
+
 type BudgetToSum = Pick<typeof schema.budgets.$inferSelect, "user_id" | "category_id" | "currency">;
 
 /**
@@ -94,9 +96,9 @@ export async function sumMonthSpending(
   budget: BudgetToSum,
   month: string,
 ): Promise<number> {
-  const monthStart = sql`(${`${month}-01`}::date)`;
+  const monthStart = sql`(${monthStartDate(month)}::date)`;
 
-  const result = await tx.execute<{ spent: number }>(sql`
+  const result = await tx.execute(sql`
     with recursive subtree as (
       select id from ${schema.categories}
       where id = ${budget.category_id} and user_id = ${budget.user_id}
@@ -110,13 +112,13 @@ export async function sumMonthSpending(
     join ${schema.accounts} a on a.id = t.account_id
     where t.user_id = ${budget.user_id}
       and t.category_id in (select id from subtree)
-      and coalesce(a.currency, 'PLN') = ${budget.currency}
+      and coalesce(a.currency, ${DEFAULT_CURRENCY}) = ${budget.currency}
       and t.amount_minor < 0
       and t.date >= ${monthStart}
       and t.date < ${monthStart} + interval '1 month'
   `);
 
-  return result.rows[0]!.spent;
+  return spentRowSchema.parse(result.rows[0]).spent;
 }
 
 /**
@@ -162,14 +164,14 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
     // month, and the full timestamp for checked_at. A JavaScript Date would
     // round checked_at to milliseconds, below a save's microsecond updated_at
     // taken in the same millisecond, and the budget would stay "updating" for good.
-    const clock = await tx.execute<{ epoch_ms: string; checked_at_text: string }>(sql`
+    const clockResponse = await tx.execute(sql`
       select floor(extract(epoch from t) * 1000)::bigint::text as epoch_ms, t::text as checked_at_text
       from (select clock_timestamp() as t) clock
     `);
-    const { epoch_ms, checked_at_text } = clock.rows[0]!;
+    const { epoch_ms, checked_at_text } = clockRowSchema.parse(clockResponse.rows[0]);
     const currentMonth = currentUtcMonth(new Date(Number(epoch_ms)));
 
-    const state =
+    const monthState =
       budget.month === currentMonth
         ? {
             spentMinor: await sumMonthSpending(tx, budget, currentMonth),
@@ -177,9 +179,9 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
           }
         : await resetBudgetMonth(tx, budget, currentMonth);
 
-    let isNotificationSent: boolean = state.isNotificationSent;
+    let isNotificationSent: boolean = monthState.isNotificationSent;
 
-    if (state.spentMinor > budget.limit_minor && !isNotificationSent) {
+    if (monthState.spentMinor > budget.limit_minor && !isNotificationSent) {
       isNotificationSent = true;
 
       if (budget.user_email != null) {
@@ -194,7 +196,7 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
             month: currentMonth,
             currency: budget.currency,
             limitMinor: budget.limit_minor,
-            spentMinor: state.spentMinor,
+            spentMinor: monthState.spentMinor,
           },
           `budget:${budget.id}:${currentMonth}`,
         );
@@ -205,7 +207,7 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
       .update(schema.budgets)
       .set({
         month: currentMonth,
-        spent_minor: state.spentMinor,
+        spent_minor: monthState.spentMinor,
         over_budget_notification_sent: isNotificationSent,
         checked_at: sql`${checked_at_text}::timestamptz`,
       })
@@ -213,7 +215,7 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
 
     return {
       month: currentMonth,
-      spentMinor: state.spentMinor,
+      spentMinor: monthState.spentMinor,
       overBudgetNotificationSent: isNotificationSent,
     };
   });
@@ -221,11 +223,11 @@ export async function checkBudget(budgetId: string): Promise<BudgetCheckResult |
 
 /** TEST_MODE only: stores a month on a budget, so a spec can start from last month's state. */
 export async function setBudgetMonthForTest(budgetId: string, month: string): Promise<boolean> {
-  const updated = await db
+  const updatedBudgets = await db
     .update(schema.budgets)
     .set({ month })
     .where(eq(schema.budgets.id, budgetId))
     .returning({ id: schema.budgets.id });
 
-  return updated.length > 0;
+  return updatedBudgets.length > 0;
 }

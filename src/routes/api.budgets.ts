@@ -15,19 +15,19 @@ export const Route = createFileRoute("/api/budgets")({
           return rejection;
         }
 
-        const params = new URL(request.url).searchParams;
-        const query = budgetQuerySchema.safeParse({
-          userId: params.get("userId") ?? undefined,
-          budgetIds: params.getAll("budgetIds"),
-          categoryIds: params.getAll("categoryIds"),
-          currency: params.get("currency") ?? undefined,
+        const searchParams = new URL(request.url).searchParams;
+        const parsedQuery = budgetQuerySchema.safeParse({
+          userId: searchParams.get("userId") ?? undefined,
+          budgetIds: searchParams.getAll("budgetIds"),
+          categoryIds: searchParams.getAll("categoryIds"),
+          currency: searchParams.get("currency") ?? undefined,
         });
 
-        if (!query.success) {
+        if (!parsedQuery.success) {
           return new Response("Bad request", { status: 400 });
         }
 
-        const budgets = await findBudgets(query.data);
+        const budgets = await findBudgets(parsedQuery.data);
 
         return Response.json({
           budgets: budgets.map((budget) => ({ id: budget.id, userId: budget.user_id })),

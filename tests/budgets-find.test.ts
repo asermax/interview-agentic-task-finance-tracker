@@ -38,8 +38,8 @@ beforeAll(async () => {
     { id: root, user_id: userA, name: "Home", parent_id: null, sort_order: 2 },
     { id: child, user_id: userA, name: "Utilities", parent_id: root, sort_order: 3 },
     { id: siblingChild, user_id: userA, name: "Repairs", parent_id: root, sort_order: 4 },
-    { id: grandchild, user_id: userA, name: "Electricity", parent_id: child, sort_order: 5 },
-    { id: other, user_id: userA, name: "Dining", parent_id: null, sort_order: 1 },
+    { id: grandchild, user_id: userA, name: "Electricity", parent_id: child, sort_order: 3 },
+    { id: other, user_id: userA, name: "Dining", parent_id: null, sort_order: 1, color: "#3366ff" },
     { id: userBCategory, user_id: userB, name: "Home", parent_id: null, sort_order: 1 },
   ]);
 
@@ -84,11 +84,14 @@ describe("findBudgets", () => {
       ["Dining", "PLN"],
       ["Home", "EUR"],
       ["Home", "PLN"],
-      ["Utilities", "PLN"],
       ["Electricity", "PLN"],
+      ["Utilities", "PLN"],
     ]);
-    expect(budgets[0]).toHaveProperty("category_color");
-    expect(budgets[0]).toHaveProperty("category_sort_order", 1);
+    expect(budgets[0]).toMatchObject({
+      category_name: "Dining",
+      category_color: "#3366ff",
+      category_sort_order: 1,
+    });
   });
 
   it("returns one user's budgets in one currency", async () => {

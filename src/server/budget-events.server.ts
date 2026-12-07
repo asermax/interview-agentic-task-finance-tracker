@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import { db, schema, type Tx } from "#/db/client.server";
 import { currentUtcMonth, monthOfDate, monthStartInstant } from "#/lib/budget-month";
+import { DEFAULT_CURRENCY } from "#/lib/currency";
 import { spawnTask } from "#/server/queue.server";
 
 //
@@ -23,18 +24,13 @@ export type BudgetEntry =
   | { kind: "currency"; oldCurrency: string; newCurrency: string }
   | { kind: "budget"; budgetId: string; change: "created" | "limit_changed" };
 
-export interface BudgetsAffectedParams {
-  userId: string;
-  /** null on a wake-up: every budget of the user. */
-  entries: BudgetEntry[] | null;
-  /** Set only on a wake-up: the first instant of a later UTC month; the worker sleeps until it. */
-  wakeAt?: string;
-}
-
-export type SpendingRow = Pick<
-  typeof schema.transactions.$inferSelect,
-  "account_id" | "category_id" | "date" | "amount_minor"
->;
+/**
+ * A wake-up carries entries null, meaning every budget of the user, and wakeAt,
+ * the first instant of a later UTC month, which the worker sleeps until.
+ */
+export type BudgetsAffectedParams =
+  | { userId: string; entries: BudgetEntry[] }
+  | { userId: string; entries: null; wakeAt: string };
 
 export const SPENDING_COLUMNS = {
   account_id: schema.transactions.account_id,
@@ -42,6 +38,11 @@ export const SPENDING_COLUMNS = {
   date: schema.transactions.date,
   amount_minor: schema.transactions.amount_minor,
 };
+
+export type SpendingRow = Pick<
+  typeof schema.transactions.$inferSelect,
+  keyof typeof SPENDING_COLUMNS
+>;
 
 type NonSpendingEntry = Exclude<BudgetEntry, { kind: "spending" }>;
 
@@ -54,7 +55,7 @@ type ChangeOf<K extends NonSpendingEntry["kind"]> = Omit<
   "kind"
 >;
 
-export interface BudgetChangeEmitter {
+interface BudgetChangeEmitter {
   spending: (before: SpendingRow[], after: SpendingRow[]) => void;
   reparent: (change: ChangeOf<"reparent">) => void;
   categoryDeleted: (change: ChangeOf<"category_deleted">) => void;
@@ -62,13 +63,13 @@ export interface BudgetChangeEmitter {
   budget: (change: ChangeOf<"budget">) => void;
 }
 
-function createEmitter(changes: EmittedChange[]): BudgetChangeEmitter {
+function createEmitter(emittedChanges: EmittedChange[]): BudgetChangeEmitter {
   return {
-    spending: (before, after) => changes.push({ kind: "spending", before, after }),
-    reparent: (change) => changes.push({ kind: "reparent", ...change }),
-    categoryDeleted: (change) => changes.push({ kind: "category_deleted", ...change }),
-    currency: (change) => changes.push({ kind: "currency", ...change }),
-    budget: (change) => changes.push({ kind: "budget", ...change }),
+    spending: (before, after) => emittedChanges.push({ kind: "spending", before, after }),
+    reparent: (change) => emittedChanges.push({ kind: "reparent", ...change }),
+    categoryDeleted: (change) => emittedChanges.push({ kind: "category_deleted", ...change }),
+    currency: (change) => emittedChanges.push({ kind: "currency", ...change }),
+    budget: (change) => emittedChanges.push({ kind: "budget", ...change }),
   };
 }
 
@@ -87,22 +88,25 @@ export async function toBudgetEntries(
 
   const spendingRows = emittedChanges
     .flatMap((change) => (change.kind === "spending" ? [...change.before, ...change.after] : []))
-    .filter((row) => row.amount_minor < 0 && row.category_id != null);
+    .filter((row) => row.amount_minor < 0)
+    .filter((row): row is SpendingRow & { category_id: string } => row.category_id != null);
 
   const accountIds = [...new Set(spendingRows.map((row) => row.account_id))];
-  const accounts =
+  const spendingAccounts =
     accountIds.length > 0
       ? await tx
           .select({ id: schema.accounts.id, currency: schema.accounts.currency })
           .from(schema.accounts)
           .where(inArray(schema.accounts.id, accountIds))
       : [];
-  const currencyByAccountId = new Map(accounts.map((account) => [account.id, account.currency]));
+  const currencyByAccountId = new Map(
+    spendingAccounts.map((account) => [account.id, account.currency]),
+  );
 
-  const entries = new Map<string, BudgetEntry>();
+  const entriesByKey = new Map<string, BudgetEntry>();
   const wakeUpMonths = new Set<string>();
 
-  const addEntry = (entry: BudgetEntry) => entries.set(JSON.stringify(entry), entry);
+  const addEntry = (entry: BudgetEntry) => entriesByKey.set(JSON.stringify(entry), entry);
 
   for (const row of spendingRows) {
     const month = monthOfDate(row.date);
@@ -112,8 +116,8 @@ export async function toBudgetEntries(
     } else if (month === currentMonth) {
       addEntry({
         kind: "spending",
-        categoryId: row.category_id!,
-        currency: currencyByAccountId.get(row.account_id) ?? "PLN",
+        categoryId: row.category_id,
+        currency: currencyByAccountId.get(row.account_id) ?? DEFAULT_CURRENCY,
         month,
       });
     }
@@ -125,7 +129,7 @@ export async function toBudgetEntries(
     }
   }
 
-  return { entries: [...entries.values()], wakeUpMonths: [...wakeUpMonths].sort() };
+  return { entries: [...entriesByKey.values()], wakeUpMonths: [...wakeUpMonths].sort() };
 }
 
 export async function writeWithBudgetEvent<T>(
@@ -133,9 +137,9 @@ export async function writeWithBudgetEvent<T>(
   writeChanges: (tx: Tx, emit: BudgetChangeEmitter) => Promise<T>,
 ): Promise<T> {
   return db.transaction(async (tx) => {
-    const changes: EmittedChange[] = [];
-    const result = await writeChanges(tx, createEmitter(changes));
-    const { entries, wakeUpMonths } = await toBudgetEntries(tx, changes);
+    const emittedChanges: EmittedChange[] = [];
+    const writeResult = await writeChanges(tx, createEmitter(emittedChanges));
+    const { entries, wakeUpMonths } = await toBudgetEntries(tx, emittedChanges);
 
     if (entries.length > 0) {
       await spawnTask(tx, "budgetsAffected", { userId, entries });
@@ -150,6 +154,6 @@ export async function writeWithBudgetEvent<T>(
       );
     }
 
-    return result;
+    return writeResult;
   });
 }

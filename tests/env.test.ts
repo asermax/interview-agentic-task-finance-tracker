@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEV_INTERNAL_API_KEY, DEV_SESSION_SECRET, validateEnv } from "#/server/env.server";
+import { DEV_SESSION_SECRET, validateEnv } from "#/server/env.server";
 
 const STRONG_SECRET = "a".repeat(48);
 
@@ -37,7 +37,7 @@ describe("env validation", () => {
     expect(() =>
       validateEnv({ NODE_ENV: "production", SESSION_SECRET: STRONG_SECRET, ...PROD_EMAIL_ENV }),
     ).toThrow(/INTERNAL_API_KEY must be set/);
-    expect(validateEnv({}).internalApiKey).toBe(DEV_INTERNAL_API_KEY);
+    expect(validateEnv({}).internalApiKey).toBe("dev-internal-api-key");
     expect(validateEnv({ INTERNAL_API_KEY: "internal-key" }).internalApiKey).toBe("internal-key");
   });
 

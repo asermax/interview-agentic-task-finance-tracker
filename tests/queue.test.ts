@@ -10,20 +10,15 @@ import {
   cleanupFinishedTasks,
   deleteUserTasks,
   spawnTask,
-  type OverBudgetEmailTask,
 } from "../src/server/queue.server.ts";
-import { clearQueues, countRows, finishTasks, listTasks } from "./helpers/queue-tasks.ts";
-
-const emailTask = (userId: string): OverBudgetEmailTask => ({
-  userId,
-  budgetId: "budget-1",
-  to: "user@example.com",
-  categoryName: "Groceries",
-  month: "2026-12",
-  currency: "PLN",
-  limitMinor: 10000,
-  spentMinor: 12000,
-});
+import { overBudgetEmailTask } from "./helpers/over-budget-email-task.ts";
+import {
+  clearQueues,
+  countRows,
+  finishTasks,
+  listTasks,
+  seedTaskInState,
+} from "./helpers/queue-tasks.ts";
 
 describe("budget queue module", () => {
   beforeEach(async () => {
@@ -35,14 +30,16 @@ describe("budget queue module", () => {
   });
 
   it("spawns a task on its queue with five attempts and no retry strategy", async () => {
-    await db.transaction((tx) => spawnTask(tx, "overBudgetEmail", emailTask("user-a")));
+    await db.transaction((tx) =>
+      spawnTask(tx, "overBudgetEmail", overBudgetEmailTask({ userId: "user-a" })),
+    );
 
     const [task, ...others] = await listTasks(BUDGET_TASKS.overBudgetEmail.queue);
 
     expect(others).toEqual([]);
     expect(task).toMatchObject({
       task_name: "over-budget-email",
-      params: emailTask("user-a"),
+      params: overBudgetEmailTask({ userId: "user-a" }),
       idempotency_key: null,
       max_attempts: 5,
       retry_strategy: null,
@@ -54,7 +51,7 @@ describe("budget queue module", () => {
   it("leaves no task when the transaction rolls back", async () => {
     await expect(
       db.transaction(async (tx) => {
-        await spawnTask(tx, "overBudgetEmail", emailTask("user-a"));
+        await spawnTask(tx, "overBudgetEmail", overBudgetEmailTask({ userId: "user-a" }));
         throw new Error("write failed");
       }),
     ).rejects.toThrow("write failed");
@@ -64,10 +61,20 @@ describe("budget queue module", () => {
 
   it("spawns one task for two spawns with the same key", async () => {
     await db.transaction(async (tx) => {
-      await spawnTask(tx, "overBudgetEmail", emailTask("user-a"), "budget:budget-1:2026-12");
+      await spawnTask(
+        tx,
+        "overBudgetEmail",
+        overBudgetEmailTask({ userId: "user-a" }),
+        "budget:budget-1:2026-12",
+      );
     });
     await db.transaction(async (tx) => {
-      await spawnTask(tx, "overBudgetEmail", emailTask("user-a"), "budget:budget-1:2026-12");
+      await spawnTask(
+        tx,
+        "overBudgetEmail",
+        overBudgetEmailTask({ userId: "user-a" }),
+        "budget:budget-1:2026-12",
+      );
     });
 
     const tasks = await listTasks(BUDGET_TASKS.overBudgetEmail.queue);
@@ -77,22 +84,9 @@ describe("budget queue module", () => {
   });
 
   it("deletes one user's tasks with their runs, checkpoints and waits on every queue", async () => {
-    await db.transaction(async (tx) => {
-      await spawnTask(tx, "budgetsAffected", { userId: "user-a", entries: null });
-      await spawnTask(tx, "overBudgetEmail", emailTask("user-a"));
-      await spawnTask(tx, "budgetsAffected", { userId: "user-b", entries: null });
-      await spawnTask(tx, "overBudgetEmail", emailTask("user-b"));
-    });
-
-    for (const queue of BUDGET_QUEUES) {
-      await db.execute(sql`
-        insert into absurd.${sql.identifier(`c_${queue}`)} (task_id, checkpoint_name, state)
-        select task_id, 'step', '{}'::jsonb from absurd.${sql.identifier(`t_${queue}`)}
-      `);
-      await db.execute(sql`
-        insert into absurd.${sql.identifier(`w_${queue}`)} (task_id, run_id, step_name, event_name)
-        select task_id, last_attempt_run, 'step', 'event' from absurd.${sql.identifier(`t_${queue}`)}
-      `);
+    for (const userId of ["user-a", "user-b"]) {
+      await seedTaskInState("budgetsAffected", { userId, entries: [] }, "sleeping");
+      await seedTaskInState("overBudgetEmail", overBudgetEmailTask({ userId }), "sleeping");
     }
 
     await db.transaction((tx) => deleteUserTasks(tx, "user-a"));
@@ -101,6 +95,7 @@ describe("budget queue module", () => {
       const tasks = await listTasks(queue);
 
       expect(tasks.map((task) => task.params.userId)).toEqual(["user-b"]);
+
       for (const prefix of ["r_", "c_", "w_"]) {
         expect(await countRows(`${prefix}${queue}`), `${prefix}${queue}`).toBe(1);
       }
@@ -114,11 +109,12 @@ describe("budget queue module", () => {
 
     await db.transaction(async (tx) => {
       for (let i = 0; i < 5; i++) {
-        await spawnTask(tx, "budgetsAffected", { userId: `old-${i}`, entries: null });
+        await spawnTask(tx, "budgetsAffected", { userId: `old-${i}`, entries: [] });
       }
-      await spawnTask(tx, "overBudgetEmail", emailTask("old-mail"));
-      await spawnTask(tx, "budgetsAffected", { userId: "recent", entries: null });
-      await spawnTask(tx, "budgetsAffected", { userId: "pending", entries: null });
+
+      await spawnTask(tx, "overBudgetEmail", overBudgetEmailTask({ userId: "old-mail" }));
+      await spawnTask(tx, "budgetsAffected", { userId: "recent", entries: [] });
+      await spawnTask(tx, "budgetsAffected", { userId: "pending", entries: [] });
     });
 
     await finishTasks("budget-events", ["old-0", "old-1", "old-2", "old-3", "old-4"], 40);

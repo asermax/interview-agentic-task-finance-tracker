@@ -14,13 +14,13 @@ export const Route = createFileRoute("/api/budgets/$budgetId/check")({
           return rejection;
         }
 
-        const result = await checkBudget(params.budgetId);
+        const checkBudgetResult = await checkBudget(params.budgetId);
 
-        if (result == null) {
+        if (checkBudgetResult == null) {
           return new Response("Budget not found", { status: 404 });
         }
 
-        return Response.json(result);
+        return Response.json(checkBudgetResult);
       },
     },
   },

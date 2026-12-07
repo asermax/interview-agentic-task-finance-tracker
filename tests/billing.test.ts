@@ -123,6 +123,7 @@ describe("billing entitlements and webhook processing", () => {
     for (let i = 0; i < env.billing.freeMaxBudgets - 1; i++) {
       await insertBudget(db, i);
     }
+
     expect((await checkBudgetLimit(userId, db)).allowed).toBe(true);
 
     const lastIndex = env.billing.freeMaxBudgets - 1;
@@ -132,6 +133,7 @@ describe("billing entitlements and webhook processing", () => {
 
         const blocked = await checkBudgetLimit(userId, tx);
         expect(blocked.allowed).toBe(false);
+
         if (!blocked.allowed) {
           expect(blocked.code).toBe("budget_limit_reached");
           expect(blocked.limit).toBe(env.billing.freeMaxBudgets);

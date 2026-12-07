@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isMonth } from "#/lib/budget-month";
 import { setBudgetMonthForTest } from "#/server/budgets.server";
 
 // Test-only endpoint: stores a month on a budget so E2E tests can start from
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/test-budget-month")({
         const url = new URL(request.url);
         const budgetId = url.searchParams.get("budgetId");
         const month = url.searchParams.get("month");
-        if (!budgetId || !month || !/^\d{4}-\d{2}$/.test(month)) {
+        if (!budgetId || !month || !isMonth(month)) {
           return new Response("Bad request", { status: 400 });
         }
 

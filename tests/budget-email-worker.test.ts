@@ -6,7 +6,7 @@ import { db, schema } from "../src/db/client.server.ts";
 import { sendOverBudgetEmail } from "../src/server/budget-email-worker.server.ts";
 import * as email from "../src/server/email.server.ts";
 import { env } from "../src/server/env.server.ts";
-import type { OverBudgetEmailTask } from "../src/server/queue.server.ts";
+import { overBudgetEmailTask } from "./helpers/over-budget-email-task.ts";
 
 vi.mock("../src/server/email.server.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/server/email.server.ts")>();
@@ -14,16 +14,13 @@ vi.mock("../src/server/email.server.ts", async (importOriginal) => {
   return { ...actual, sendEmail: vi.fn(actual.sendEmail) };
 });
 
-const baseTask: OverBudgetEmailTask = {
+const baseTask = overBudgetEmailTask({
   userId: "bew-user",
   budgetId: "bew-budget",
   to: "bew-user@example.com",
-  categoryName: "Groceries",
-  month: "2026-12",
-  currency: "PLN",
   limitMinor: 100000,
   spentMinor: 104320,
-};
+});
 
 const capturedFor = (to: string) => email.getCapturedEmails(to);
 

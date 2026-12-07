@@ -51,7 +51,6 @@ export interface ValidatedEnv {
   /** CAPTCHA hook flag for registration — ships disabled. */
   captchaEnabled: boolean;
   sessionSecret: string;
-  /** Shared secret of the internal API routes the Python worker calls. */
   internalApiKey: string;
   email: {
     /** "console" logs emails to stdout (dev); "test" captures them in memory
@@ -95,7 +94,6 @@ export interface ValidatedEnv {
     proScansPerMonth: number;
     /** Accounts a free-plan user may have; Pro is unlimited. */
     freeMaxAccounts: number;
-    /** Budgets a free-plan user may have; Pro is unlimited. */
     freeMaxBudgets: number;
   };
 }

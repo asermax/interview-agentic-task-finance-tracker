@@ -51,11 +51,16 @@ async function createDb(): Promise<DbHandle> {
 
   const dataDir = process.env.TEST_MODE === "1" ? "memory://" : "./data/pg";
 
-  const socketPort = process.env.PGLITE_SOCKET_PORT;
-  if (socketPort) {
+  const rawSocketPort = process.env.PGLITE_SOCKET_PORT;
+  if (rawSocketPort) {
+    const socketPort = Number(rawSocketPort);
+    if (!Number.isInteger(socketPort) || socketPort < 1) {
+      throw new Error(`[DB] PGLITE_SOCKET_PORT must be a positive integer, got: ${rawSocketPort}`);
+    }
+
     logger.info({ dataDir, port: socketPort }, "starting PGlite behind pglite-socket");
     const { servePgliteOverSocket } = await import("./pglite-socket.server.ts");
-    const socket = await servePgliteOverSocket(dataDir, Number(socketPort));
+    const socket = await servePgliteOverSocket(dataDir, socketPort);
     return connectPool(socket.connectionString);
   }
 
@@ -69,11 +74,11 @@ async function createDb(): Promise<DbHandle> {
   return { db: db as unknown as Db, pool: null };
 }
 
-const handle = await createDb();
+const dbHandle = await createDb();
 
-export const db: Db = handle.db;
+export const db: Db = dbHandle.db;
 
 /** The pg.Pool behind `db`; null for in-process PGlite. The Absurd worker runs on it. */
-export const pool: Pool | null = handle.pool;
+export const pool: Pool | null = dbHandle.pool;
 
 export { schema };

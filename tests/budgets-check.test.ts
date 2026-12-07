@@ -8,6 +8,7 @@ import { currentUtcMonth } from "../src/lib/budget-month.ts";
 import { checkBudget, setBudgetMonthForTest } from "../src/server/budgets.server.ts";
 import { BUDGET_QUEUES, BUDGET_TASKS, spawnTask } from "../src/server/queue.server.ts";
 import { clearQueues, listTasks } from "./helpers/queue-tasks.ts";
+import { utcDateInMonth } from "./helpers/utc-dates.ts";
 
 const verifiedUser = "bc-user-verified";
 const unverifiedUser = "bc-user-unverified";
@@ -25,11 +26,7 @@ const legacyAccount = "bc-acc-legacy";
 
 const now = new Date();
 const currentMonth = currentUtcMonth(now);
-const day = (monthOffset: number, dayOfMonth: number) =>
-  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + monthOffset, dayOfMonth))
-    .toISOString()
-    .slice(0, 10);
-const previousMonth = day(-1, 1).slice(0, 7);
+const previousMonth = utcDateInMonth(-1, 1).slice(0, 7);
 
 let counter = 0;
 
@@ -55,7 +52,7 @@ async function insertTransaction(overrides: Partial<typeof schema.transactions.$
     user_id: verifiedUser,
     account_id: plnAccount,
     category_id: root,
-    date: day(0, 1),
+    date: utcDateInMonth(0, 1),
     amount_minor: -1000,
     ...overrides,
   });
@@ -296,8 +293,8 @@ describe("checkBudget", () => {
       over_budget_notification_sent: true,
     });
     await setBudgetMonthForTest(budget.id, previousMonth);
-    await insertTransaction({ amount_minor: -1500, date: day(0, 1) });
-    await insertTransaction({ amount_minor: -9000, date: day(-1, 15) });
+    await insertTransaction({ amount_minor: -1500, date: utcDateInMonth(0, 1) });
+    await insertTransaction({ amount_minor: -9000, date: utcDateInMonth(-1, 15) });
 
     const result = await checkBudget(budget.id);
 
@@ -338,14 +335,22 @@ describe("checkBudget", () => {
   it("sums the category and its descendants for the month, in the budget's currency, expenses only", async () => {
     const budget = await insertBudget({ limit_minor: 1000000, month: currentMonth });
 
-    await insertTransaction({ category_id: root, amount_minor: -100, date: day(0, 1) });
-    await insertTransaction({ category_id: child, amount_minor: -200, date: day(1, 0) });
-    await insertTransaction({ category_id: grandchild, amount_minor: -400, date: day(0, 15) });
+    await insertTransaction({ category_id: root, amount_minor: -100, date: utcDateInMonth(0, 1) });
+    await insertTransaction({ category_id: child, amount_minor: -200, date: utcDateInMonth(1, 0) });
+    await insertTransaction({
+      category_id: grandchild,
+      amount_minor: -400,
+      date: utcDateInMonth(0, 15),
+    });
 
     await insertTransaction({ category_id: root, amount_minor: -1000, account_id: eurAccount });
     await insertTransaction({ category_id: root, amount_minor: 5000 });
-    await insertTransaction({ category_id: root, amount_minor: -2000, date: day(-1, 28) });
-    await insertTransaction({ category_id: root, amount_minor: -3000, date: day(1, 1) });
+    await insertTransaction({
+      category_id: root,
+      amount_minor: -2000,
+      date: utcDateInMonth(-1, 28),
+    });
+    await insertTransaction({ category_id: root, amount_minor: -3000, date: utcDateInMonth(1, 1) });
     await insertTransaction({ category_id: otherCategory, amount_minor: -4000 });
 
     const result = await checkBudget(budget.id);

@@ -17,7 +17,6 @@ export interface Entitlements {
   plan: Plan;
   /** null = unlimited. */
   maxAccounts: number | null;
-  /** null = unlimited. */
   maxBudgets: number | null;
   scansPerMonth: number;
 }
@@ -72,15 +71,41 @@ export async function getEntitlements(userId: string, db: Db = defaultDb): Promi
   return entitlementsForPlan(await getEffectivePlan(userId, db));
 }
 
-export type AccountLimitResult =
+/** On a refusal, limit is echoed to the client so the UI can localize the message. */
+type PlanLimitResult<Code extends string> =
   | { allowed: true }
-  | {
-      allowed: false;
-      code: "account_limit_reached";
-      /** Echoed to the client so the UI can localize the message. */
-      limit: number;
-      error: string;
+  | { allowed: false; code: Code; limit: number; error: string };
+
+export type AccountLimitResult = PlanLimitResult<"account_limit_reached">;
+
+export type BudgetLimitResult = PlanLimitResult<"budget_limit_reached">;
+
+async function checkPlanLimit<Code extends string>(
+  userId: string,
+  db: Db,
+  resource: {
+    table: typeof schema.accounts | typeof schema.budgets;
+    maxOf: (entitlements: Entitlements) => number | null;
+    code: Code;
+    noun: string;
+  },
+): Promise<PlanLimitResult<Code>> {
+  const max = resource.maxOf(await getEntitlements(userId, db));
+  if (max === null) return { allowed: true };
+  const rows = await db
+    .select({ count: count() })
+    .from(resource.table)
+    .where(eq(resource.table.user_id, userId));
+  if ((rows[0]?.count ?? 0) >= max) {
+    return {
+      allowed: false,
+      code: resource.code,
+      limit: max,
+      error: `Free plan is limited to ${max} ${resource.noun}. Upgrade to Pro for unlimited ${resource.noun}.`,
     };
+  }
+  return { allowed: true };
+}
 
 /** Gate for account creation: free plan allows up to freeMaxAccounts.
  * Existing accounts above the limit (e.g. after a downgrade) are never
@@ -89,32 +114,13 @@ export async function checkAccountLimit(
   userId: string,
   db: Db = defaultDb,
 ): Promise<AccountLimitResult> {
-  const entitlements = await getEntitlements(userId, db);
-  if (entitlements.maxAccounts === null) return { allowed: true };
-  const rows = await db
-    .select({ count: count() })
-    .from(schema.accounts)
-    .where(eq(schema.accounts.user_id, userId));
-  if ((rows[0]?.count ?? 0) >= entitlements.maxAccounts) {
-    return {
-      allowed: false,
-      code: "account_limit_reached",
-      limit: entitlements.maxAccounts,
-      error: `Free plan is limited to ${entitlements.maxAccounts} accounts. Upgrade to Pro for unlimited accounts.`,
-    };
-  }
-  return { allowed: true };
+  return checkPlanLimit(userId, db, {
+    table: schema.accounts,
+    maxOf: (entitlements) => entitlements.maxAccounts,
+    code: "account_limit_reached",
+    noun: "accounts",
+  });
 }
-
-export type BudgetLimitResult =
-  | { allowed: true }
-  | {
-      allowed: false;
-      code: "budget_limit_reached";
-      /** Echoed to the client so the UI can localize the message. */
-      limit: number;
-      error: string;
-    };
 
 /** Gate for budget creation: free plan allows up to freeMaxBudgets. Existing
  * budgets above the limit (e.g. after a downgrade) keep working — only
@@ -124,21 +130,12 @@ export async function checkBudgetLimit(
   userId: string,
   db: Db = defaultDb,
 ): Promise<BudgetLimitResult> {
-  const entitlements = await getEntitlements(userId, db);
-  if (entitlements.maxBudgets === null) return { allowed: true };
-  const rows = await db
-    .select({ count: count() })
-    .from(schema.budgets)
-    .where(eq(schema.budgets.user_id, userId));
-  if ((rows[0]?.count ?? 0) >= entitlements.maxBudgets) {
-    return {
-      allowed: false,
-      code: "budget_limit_reached",
-      limit: entitlements.maxBudgets,
-      error: `Free plan is limited to ${entitlements.maxBudgets} budgets. Upgrade to Pro for unlimited budgets.`,
-    };
-  }
-  return { allowed: true };
+  return checkPlanLimit(userId, db, {
+    table: schema.budgets,
+    maxOf: (entitlements) => entitlements.maxBudgets,
+    code: "budget_limit_reached",
+    noun: "budgets",
+  });
 }
 
 // ---------------------------------------------------------------------------

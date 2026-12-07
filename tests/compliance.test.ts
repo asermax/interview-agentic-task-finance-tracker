@@ -15,6 +15,7 @@ import {
 } from "../src/server/compliance.server.ts";
 import { BUDGET_QUEUES, spawnTask } from "../src/server/queue.server.ts";
 import { storage } from "../src/server/storage.server.ts";
+import { overBudgetEmailTask } from "./helpers/over-budget-email-task.ts";
 import {
   clearQueues,
   countRows,
@@ -92,17 +93,19 @@ async function seedFullUser(userId: string) {
     limit_minor: 5000,
   });
   await db.transaction(async (tx) => {
-    await spawnTask(tx, "budgetsAffected", { userId, entries: null });
-    await spawnTask(tx, "overBudgetEmail", {
-      userId,
-      budgetId: `${userId}-budget`,
-      to: `${userId}@example.com`,
-      categoryName: "Groceries",
-      month: "2026-07",
-      currency: "PLN",
-      limitMinor: 5000,
-      spentMinor: 6000,
-    });
+    await spawnTask(tx, "budgetsAffected", { userId, entries: [] });
+    await spawnTask(
+      tx,
+      "overBudgetEmail",
+      overBudgetEmailTask({
+        userId,
+        budgetId: `${userId}-budget`,
+        to: `${userId}@example.com`,
+        month: "2026-07",
+        limitMinor: 5000,
+        spentMinor: 6000,
+      }),
+    );
   });
   const imageKey = `receipts/${userId}/test.jpg`;
   await storage.put(imageKey, new Uint8Array([0xff, 0xd8, 0xff, 0x42]));
@@ -339,15 +342,15 @@ describe("compliance: sweep of budgets and queue tasks", () => {
   });
 
   const rowCounts = async () => {
-    const counts: Record<string, number> = {};
+    const rowCountsByTable: Record<string, number> = {};
 
     for (const queue of BUDGET_QUEUES) {
       for (const prefix of ["t_", "r_", "c_", "w_"]) {
-        counts[`${prefix}${queue}`] = await countRows(`${prefix}${queue}`);
+        rowCountsByTable[`${prefix}${queue}`] = await countRows(`${prefix}${queue}`);
       }
     }
 
-    return counts;
+    return rowCountsByTable;
   };
 
   it("deletes a user past the grace period with their budgets and tasks in every state, and nothing else", async () => {
@@ -361,9 +364,11 @@ describe("compliance: sweep of budgets and queue tasks", () => {
     expect(await runComplianceSweep()).toMatchObject({ deletedUsers: 1 });
 
     const after = await rowCounts();
+
     for (const [table, count] of Object.entries(before)) {
       expect(after[table], table).toBe(count / 2);
     }
+
     expect(await tasksOf(userId)).toEqual([]);
     expect(await tasksOf(otherUserId)).toHaveLength(14);
     expect(await db.select().from(schema.budgets)).toMatchObject([{ user_id: otherUserId }]);
@@ -386,34 +391,26 @@ describe("compliance: sweep of budgets and queue tasks", () => {
       for (const state of ["completed", "failed", "cancelled"] as const) {
         await seedTaskInState(
           "budgetsAffected",
-          { userId: `${age}d-${state}`, entries: null },
+          { userId: `${age}d-${state}`, entries: [] },
           state,
           age,
         );
         await seedTaskInState(
           "overBudgetEmail",
-          {
+          overBudgetEmailTask({
             userId: `${age}d-${state}`,
-            budgetId: "budget-1",
-            to: "user@example.com",
-            categoryName: "Groceries",
             month: "2026-07",
-            currency: "PLN",
             limitMinor: 5000,
             spentMinor: 6000,
-          },
+          }),
           state,
           age,
         );
       }
     }
+
     for (const state of ["pending", "running", "sleeping"] as const) {
-      await seedTaskInState(
-        "budgetsAffected",
-        { userId: `open-${state}`, entries: null },
-        state,
-        40,
-      );
+      await seedTaskInState("budgetsAffected", { userId: `open-${state}`, entries: [] }, state, 40);
     }
 
     expect(await runComplianceSweep()).toMatchObject({ deletedTasks: 6 });
@@ -436,7 +433,7 @@ describe("compliance: sweep of budgets and queue tasks", () => {
   });
 
   it("deletes more finished tasks than the cleanup limit over several batches", async () => {
-    const original = await db.execute<{ queue_name: string; cleanup_limit: number }>(
+    const originalQueueSettings = await db.execute<{ queue_name: string; cleanup_limit: number }>(
       sql`select queue_name, cleanup_limit from absurd.queues where queue_name in ('budget-events', 'budget-emails')`,
     );
     await db.execute(
@@ -447,13 +444,13 @@ describe("compliance: sweep of budgets and queue tasks", () => {
       for (let i = 0; i < 5; i++) {
         await seedTaskInState(
           "budgetsAffected",
-          { userId: `old-${i}`, entries: null },
+          { userId: `old-${i}`, entries: [] },
           "completed",
           40,
         );
         await seedTaskInState(
           "budgetsAffected",
-          { userId: `old-failed-${i}`, entries: null },
+          { userId: `old-failed-${i}`, entries: [] },
           "failed",
           40,
         );
@@ -464,7 +461,7 @@ describe("compliance: sweep of budgets and queue tasks", () => {
       expect(await listTasks("budget-events")).toEqual([]);
       expect(await countRows("r_budget-events")).toBe(0);
     } finally {
-      for (const { queue_name, cleanup_limit } of original.rows) {
+      for (const { queue_name, cleanup_limit } of originalQueueSettings.rows) {
         await db.execute(
           sql`update absurd.queues set cleanup_limit = ${cleanup_limit} where queue_name = ${queue_name}`,
         );

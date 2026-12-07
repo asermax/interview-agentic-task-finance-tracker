@@ -2,29 +2,22 @@ import { createServerFn } from "@tanstack/react-start";
 import { eq, and, asc, count, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "#/db/client.server";
+import { DEFAULT_CURRENCY, currencySchema } from "#/lib/currency";
 import { checkAccountLimit } from "#/server/billing.server";
 import { writeWithBudgetEvent } from "#/server/budget-events.server";
 import { requireUserId } from "#/server/session.server";
 
-const currencyRegex = /^[A-Z]{3}$/;
-
 const createAccountSchema = z.object({
   name: z.string().min(1).max(128),
   bank: z.string().max(128).optional().or(z.literal("")),
-  currency: z
-    .string()
-    .regex(currencyRegex, "Currency must be a 3-letter ISO code (e.g. PLN, USD)")
-    .default("PLN"),
+  currency: currencySchema.default(DEFAULT_CURRENCY),
 });
 
 const updateAccountSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(128),
   bank: z.string().max(128).optional().or(z.literal("")),
-  currency: z
-    .string()
-    .regex(currencyRegex, "Currency must be a 3-letter ISO code (e.g. PLN, USD)")
-    .default("PLN"),
+  currency: currencySchema.default(DEFAULT_CURRENCY),
 });
 
 const deleteAccountSchema = z.object({
@@ -66,14 +59,14 @@ export const createAccount = createServerFn({ method: "POST" })
       user_id: userId,
       name: data.name,
       bank: data.bank || null,
-      currency: data.currency || "PLN",
+      currency: data.currency || DEFAULT_CURRENCY,
     });
 
     return {
       id,
       name: data.name,
       bank: data.bank || null,
-      currency: data.currency || "PLN",
+      currency: data.currency || DEFAULT_CURRENCY,
     };
   });
 
@@ -93,7 +86,7 @@ export const updateAccount = createServerFn({ method: "POST" })
         return { error: "Account not found" };
       }
 
-      const newCurrency = data.currency || "PLN";
+      const newCurrency = data.currency || DEFAULT_CURRENCY;
 
       await tx
         .update(schema.accounts)
@@ -104,7 +97,7 @@ export const updateAccount = createServerFn({ method: "POST" })
         })
         .where(and(eq(schema.accounts.id, data.id), eq(schema.accounts.user_id, userId)));
 
-      const oldCurrency = existing.currency ?? "PLN";
+      const oldCurrency = existing.currency ?? DEFAULT_CURRENCY;
 
       if (oldCurrency !== newCurrency) {
         emit.currency({ oldCurrency, newCurrency });

@@ -41,9 +41,17 @@ describe("startup migrations", () => {
         i.indexdef,
       ]),
     );
-    expect(indexDefs.get("budgets_user_category_currency_idx")).toMatch(
-      /UNIQUE INDEX .*\(user_id, category_id, currency\)/,
-    );
+
+    const insertBudget = (id: string, currency: string) =>
+      db.execute(sql`
+        INSERT INTO budgets (id, user_id, category_id, currency, limit_minor)
+        VALUES (${id}, 'migrate-user', 'migrate-category', ${currency}, 100)
+      `);
+
+    await insertBudget("migrate-budget-pln", "PLN");
+    await insertBudget("migrate-budget-eur", "EUR");
+    await expect(insertBudget("migrate-budget-pln-again", "PLN")).rejects.toThrow();
+
     expect(indexDefs.get("transactions_user_category_date_idx")).toMatch(
       /\(user_id, category_id, date\) INCLUDE \(account_id, amount_minor\)/,
     );

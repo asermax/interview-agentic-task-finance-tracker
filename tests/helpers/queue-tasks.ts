@@ -7,6 +7,14 @@ import {
   type BudgetTask,
   type BudgetTaskParams,
 } from "../../src/server/queue.server.ts";
+import { overBudgetEmailTask } from "./over-budget-email-task.ts";
+
+const QUEUE_TABLE_PREFIXES = ["t_", "r_", "c_", "w_"] as const;
+
+type QueueTablePrefix = (typeof QUEUE_TABLE_PREFIXES)[number];
+
+const queueTable = (prefix: QueueTablePrefix, queue: string) =>
+  sql`absurd.${sql.identifier(`${prefix}${queue}`)}`;
 
 export type TaskRow = {
   task_name: string;
@@ -20,7 +28,7 @@ export type TaskRow = {
 export async function listTasks(queue: string): Promise<TaskRow[]> {
   const result = await db.execute<TaskRow>(sql`
     select task_name, params, idempotency_key, max_attempts, retry_strategy, state
-    from absurd.${sql.identifier(`t_${queue}`)}
+    from ${queueTable("t_", queue)}
     order by task_id
   `);
 
@@ -37,8 +45,8 @@ export async function countRows(table: string): Promise<number> {
 
 export async function clearQueues(queues: readonly string[]): Promise<void> {
   for (const queue of queues) {
-    for (const prefix of ["t_", "r_", "c_", "w_"]) {
-      await db.execute(sql`delete from absurd.${sql.identifier(`${prefix}${queue}`)}`);
+    for (const prefix of QUEUE_TABLE_PREFIXES) {
+      await db.execute(sql`delete from ${queueTable(prefix, queue)}`);
     }
   }
 }
@@ -48,34 +56,27 @@ export async function finishTasks(
   userIds: string[],
   daysAgo: number,
 ): Promise<void> {
-  const ids = sql.join(
+  const userIdList = sql.join(
     userIds.map((id) => sql`${id}`),
     sql`, `,
   );
-  const tasks = sql`absurd.${sql.identifier(`t_${queue}`)}`;
-  const runs = sql`absurd.${sql.identifier(`r_${queue}`)}`;
+  const tasksTable = queueTable("t_", queue);
+  const runsTable = queueTable("r_", queue);
 
   await db.execute(sql`
-    update ${runs} r
+    update ${runsTable} r
        set state = 'completed', completed_at = now() - make_interval(days => ${daysAgo})
-      from ${tasks} t
-     where r.task_id = t.task_id and t.params->>'userId' in (${ids})
+      from ${tasksTable} t
+     where r.task_id = t.task_id and t.params->>'userId' in (${userIdList})
   `);
   await db.execute(
-    sql`update ${tasks} set state = 'completed' where params->>'userId' in (${ids})`,
+    sql`update ${tasksTable} set state = 'completed' where params->>'userId' in (${userIdList})`,
   );
 }
 
-export const TASK_STATES = [
-  "pending",
-  "running",
-  "sleeping",
-  "completed",
-  "failed",
-  "cancelled",
-] as const;
+const TASK_STATES = ["pending", "running", "sleeping", "completed", "failed", "cancelled"] as const;
 
-export type TaskState = (typeof TASK_STATES)[number];
+type TaskState = (typeof TASK_STATES)[number];
 
 /**
  * Spawns a task and moves it to the given state the way Absurd leaves it: a
@@ -89,28 +90,28 @@ export async function seedTaskInState<T extends BudgetTask>(
   daysAgo = 0,
 ): Promise<void> {
   const { queue } = BUDGET_TASKS[task];
-  const key = randomUUID();
-  const tasks = sql`absurd.${sql.identifier(`t_${queue}`)}`;
-  const runs = sql`absurd.${sql.identifier(`r_${queue}`)}`;
-  const checkpoints = sql`absurd.${sql.identifier(`c_${queue}`)}`;
-  const waits = sql`absurd.${sql.identifier(`w_${queue}`)}`;
+  const idempotencyKey = randomUUID();
+  const tasksTable = queueTable("t_", queue);
+  const runsTable = queueTable("r_", queue);
+  const checkpointsTable = queueTable("c_", queue);
+  const waitsTable = queueTable("w_", queue);
   const finishedAt = sql`now() - make_interval(days => ${daysAgo})`;
 
-  await db.transaction((tx) => spawnTask(tx, task, params, key));
+  await db.transaction((tx) => spawnTask(tx, task, params, idempotencyKey));
 
   await db.execute(sql`
-    update ${runs} r
+    update ${runsTable} r
        set state = ${state},
            completed_at = case when ${state} = 'completed' then ${finishedAt} end,
            failed_at = case when ${state} = 'failed' then ${finishedAt} end
-      from ${tasks} t
-     where t.idempotency_key = ${key} and r.run_id = t.last_attempt_run
+      from ${tasksTable} t
+     where t.idempotency_key = ${idempotencyKey} and r.run_id = t.last_attempt_run
   `);
   await db.execute(sql`
-    update ${tasks}
+    update ${tasksTable}
        set state = ${state},
            cancelled_at = case when ${state} = 'cancelled' then ${finishedAt} end
-     where idempotency_key = ${key}
+     where idempotency_key = ${idempotencyKey}
   `);
 
   if (state === "pending") {
@@ -118,33 +119,31 @@ export async function seedTaskInState<T extends BudgetTask>(
   }
 
   await db.execute(sql`
-    insert into ${checkpoints} (task_id, checkpoint_name, state)
-    select task_id, 'step', '{}'::jsonb from ${tasks} where idempotency_key = ${key}
+    insert into ${checkpointsTable} (task_id, checkpoint_name, state)
+    select task_id, 'step', '{}'::jsonb from ${tasksTable} where idempotency_key = ${idempotencyKey}
   `);
 
   if (state === "sleeping") {
     await db.execute(sql`
-      insert into ${waits} (task_id, run_id, step_name, event_name)
-      select task_id, last_attempt_run, 'step', 'event' from ${tasks} where idempotency_key = ${key}
+      insert into ${waitsTable} (task_id, run_id, step_name, event_name)
+      select task_id, last_attempt_run, 'step', 'event' from ${tasksTable} where idempotency_key = ${idempotencyKey}
     `);
   }
 }
 
 export async function seedTasksInEveryState(userId: string): Promise<void> {
   for (const state of TASK_STATES) {
-    await seedTaskInState("budgetsAffected", { userId, entries: null }, state);
+    await seedTaskInState("budgetsAffected", { userId, entries: [] }, state);
     await seedTaskInState(
       "overBudgetEmail",
-      {
+      overBudgetEmailTask({
         userId,
         budgetId: `${userId}-budget`,
         to: `${userId}@example.com`,
-        categoryName: "Groceries",
         month: "2026-07",
-        currency: "PLN",
         limitMinor: 5000,
         spentMinor: 6000,
-      },
+      }),
       state,
     );
   }

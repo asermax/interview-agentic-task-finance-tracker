@@ -6,7 +6,11 @@ import { m } from "#/paraglide/messages";
 import { sendEmail } from "#/server/email.server";
 import { env } from "#/server/env.server";
 import { getLogger } from "#/server/logger.server";
-import { BUDGET_TASKS, type OverBudgetEmailTask } from "#/server/queue.server";
+import {
+  BUDGET_TASKS,
+  overBudgetEmailTaskSchema,
+  type OverBudgetEmailTask,
+} from "#/server/queue.server";
 
 //
 // Sends the over-budget emails. The check spawns one task per budget and
@@ -44,9 +48,8 @@ export function ensureBudgetEmailWorker(): void {
   started = true;
 
   const absurd = new Absurd({ db: pool, queueName: BUDGET_TASKS.overBudgetEmail.queue });
-  absurd.registerTask<OverBudgetEmailTask>(
-    { name: BUDGET_TASKS.overBudgetEmail.name },
-    sendOverBudgetEmail,
+  absurd.registerTask<unknown>({ name: BUDGET_TASKS.overBudgetEmail.name }, (params) =>
+    sendOverBudgetEmail(overBudgetEmailTaskSchema.parse(params)),
   );
 
   absurd

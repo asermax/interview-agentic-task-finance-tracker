@@ -4,19 +4,14 @@ import { z } from "zod";
 import { db, schema } from "#/db/client.server";
 import { writeWithBudgetEvent } from "#/server/budget-events.server";
 import { checkBudgetLimit, getEntitlements } from "#/server/billing.server";
+import { DEFAULT_CURRENCY, currencySchema } from "#/lib/currency";
 import { findBudgets } from "#/server/budgets.server";
 import { ownedEntityExists } from "#/server/ownership.server";
 import { requireUserId } from "#/server/session.server";
 
-const currencyRegex = /^[A-Z]{3}$/;
-
 const createBudgetSchema = z.object({
   categoryId: z.string().min(1, "Category is required"),
-  currency: z
-    .string()
-    .regex(currencyRegex, "Currency must be a 3-letter ISO code (e.g. PLN, USD)")
-    .default("PLN"),
-  // Integer minor units (grosze/cents)
+  currency: currencySchema.default(DEFAULT_CURRENCY),
   limitMinor: z.number().int().positive("Limit must be above zero"),
 });
 
@@ -29,7 +24,7 @@ const deleteBudgetSchema = z.object({
   id: z.string(),
 });
 
-export type CreateBudgetResult =
+type CreateBudgetResult =
   | { id: string }
   | { error: string; code: "budget_limit_reached"; limit: number }
   | { error: string; code: "budget_exists" }

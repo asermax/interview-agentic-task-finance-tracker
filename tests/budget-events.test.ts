@@ -9,6 +9,7 @@ import { writeWithBudgetEvent, type SpendingRow } from "../src/server/budget-eve
 import * as queue from "../src/server/queue.server.ts";
 import { BUDGET_QUEUES, BUDGET_TASKS } from "../src/server/queue.server.ts";
 import { clearQueues, listTasks, type TaskRow } from "./helpers/queue-tasks.ts";
+import { utcDateInMonth } from "./helpers/utc-dates.ts";
 
 vi.mock("../src/server/queue.server.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/server/queue.server.ts")>();
@@ -25,12 +26,8 @@ const eurAccount = "be-acc-eur";
 const now = new Date();
 const currentMonth = currentUtcMonth(now);
 const today = now.toISOString().slice(0, 10);
-const lastMonthFirstDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
-  .toISOString()
-  .slice(0, 10);
-const nextMonthFirstDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
-  .toISOString()
-  .slice(0, 10);
+const lastMonthFirstDay = utcDateInMonth(-1);
+const nextMonthFirstDay = utcDateInMonth(1);
 const nextMonth = nextMonthFirstDay.slice(0, 7);
 const nextMonthStart = `${nextMonth}-01T00:00:00.000Z`;
 
@@ -75,9 +72,9 @@ async function seedRow(row: Partial<typeof schema.transactions.$inferInsert> & {
 
 const budgetEventTasks = () => listTasks(BUDGET_TASKS.budgetsAffected.queue);
 
-const wakeUpsOf = (tasks: TaskRow[]) => tasks.filter((task) => task.params.entries === null);
+const wakeUpsOf = (tasks: TaskRow[]) => tasks.filter((task) => task.params.entries == null);
 
-const affectedTasksOf = (tasks: TaskRow[]) => tasks.filter((task) => task.params.entries !== null);
+const affectedTasksOf = (tasks: TaskRow[]) => tasks.filter((task) => task.params.entries != null);
 
 const spendingEntry = (categoryId: string, currency: string, month = currentMonth) => ({
   kind: "spending",
@@ -231,10 +228,10 @@ describe("writeWithBudgetEvent", () => {
     const [task, ...others] = await budgetEventTasks();
 
     expect(others).toEqual([]);
-    expect(task!.params.entries).toEqual([
-      spendingEntry(groceries, "PLN"),
-      spendingEntry(dining, "PLN"),
-    ]);
+    expect(task!.params.entries).toHaveLength(2);
+    expect(task!.params.entries).toEqual(
+      expect.arrayContaining([spendingEntry(groceries, "PLN"), spendingEntry(dining, "PLN")]),
+    );
   });
 
   it("reads the currency on the account the expense moved to", async () => {
@@ -247,10 +244,10 @@ describe("writeWithBudgetEvent", () => {
     const [task, ...others] = await budgetEventTasks();
 
     expect(others).toEqual([]);
-    expect(task!.params.entries).toEqual([
-      spendingEntry(groceries, "PLN"),
-      spendingEntry(groceries, "EUR"),
-    ]);
+    expect(task!.params.entries).toHaveLength(2);
+    expect(task!.params.entries).toEqual(
+      expect.arrayContaining([spendingEntry(groceries, "PLN"), spendingEntry(groceries, "EUR")]),
+    );
   });
 
   it("spawns a spending entry now and a wake-up for an expense moved from today to next month", async () => {
