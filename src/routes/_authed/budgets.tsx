@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { m } from "#/paraglide/messages";
 import { EditButton, DeleteButton } from "#/components/ui/action-buttons";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { CategoryBadge } from "#/components/ui/category-badge";
 import { Input } from "#/components/ui/input";
@@ -202,25 +203,24 @@ function BudgetCard({
         </div>
 
         {isUpdating ? (
-          <span
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-2 py-px text-xs font-semibold text-muted-foreground"
+          <Badge
+            variant="ghost"
+            className="gap-1.5 border-0 bg-muted py-px font-semibold text-muted-foreground"
             data-testid="budget-updating"
           >
             <span className="size-2 animate-spin rounded-full border-[1.5px] border-muted-foreground border-t-transparent" />
             {m.budget_updating()}
-          </span>
+          </Badge>
         ) : null}
 
         {!isUpdating && figures.kind === "spending" ? (
-          <span
-            className={cn(
-              "inline-block whitespace-nowrap rounded-full px-2 py-px text-xs font-semibold",
-              LEVEL_PILLS[figures.level].className,
-            )}
+          <Badge
+            variant="ghost"
+            className={cn("border-0 py-px font-semibold", LEVEL_PILLS[figures.level].className)}
             data-testid="budget-status"
           >
             {LEVEL_PILLS[figures.level].label()}
-          </span>
+          </Badge>
         ) : null}
       </div>
 
