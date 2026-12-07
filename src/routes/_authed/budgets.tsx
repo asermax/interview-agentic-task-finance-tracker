@@ -123,7 +123,7 @@ function BudgetBar({
 
       <div className="absolute inset-x-0 top-2 h-2 overflow-hidden rounded-full bg-muted">
         <div
-          className={`absolute inset-y-0 left-0 ${level === "near" ? "bg-amber-500" : "bg-primary"}`}
+          className={`absolute inset-y-0 left-0 ${level === "near" ? "bg-amber-500" : "bg-(--lagoon-deep)"}`}
           style={{ width: spentPercent + "%" }}
         />
 
