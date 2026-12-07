@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
 import { currentUtcMonth, formatMonthLabel } from "#/lib/budget-month";
+import { DEFAULT_CURRENCY } from "#/lib/currency";
 import { minorToInputValue, formatMoney, parseAmountToMinor } from "#/lib/money";
 import { cn } from "#/lib/utils";
 import {
@@ -44,7 +45,7 @@ const REFETCH_WHILE_UNCHECKED_MS = 3000;
 type BudgetRow = Awaited<ReturnType<typeof getBudgets>>["budgets"][number];
 type CategoryRow = Awaited<ReturnType<typeof getCategories>>[number];
 
-type BudgetLevel = "ok" | "near" | "over";
+type BudgetLevel = keyof typeof LEVEL_PILLS;
 
 type BudgetFigures =
   | { kind: "limitOnly" }
@@ -59,27 +60,18 @@ interface BudgetFormData {
 const isBudgetUnchecked = (budget: BudgetRow): boolean =>
   budget.checked_at == null || budget.checked_at < budget.updated_at;
 
-const budgetView = (
-  budget: BudgetRow,
-  currentMonth: string,
-): { isUpdating: boolean; figures: BudgetFigures } => {
-  const isUpdating = isBudgetUnchecked(budget);
-
+const budgetFigures = (budget: BudgetRow, currentMonth: string): BudgetFigures => {
   if (budget.month !== currentMonth) {
-    return { isUpdating, figures: { kind: "limitOnly" } };
+    return { kind: "limitOnly" };
   }
 
   const remainingMinor = budget.limit_minor - budget.spent_minor;
 
   return {
-    isUpdating,
-    figures: {
-      kind: "spending",
-      level:
-        remainingMinor < 0 ? "over" : remainingMinor * 10 <= budget.limit_minor ? "near" : "ok",
-      spentMinor: budget.spent_minor,
-      remainingMinor,
-    },
+    kind: "spending",
+    level: remainingMinor < 0 ? "over" : remainingMinor * 10 <= budget.limit_minor ? "near" : "ok",
+    spentMinor: budget.spent_minor,
+    remainingMinor,
   };
 };
 
@@ -96,9 +88,9 @@ const flattenCategories = (
     ]);
 
 const LEVEL_PILLS = {
-  ok: { label: () => m.budget_status_ok(), className: "bg-emerald-600/10 text-emerald-600" },
-  near: { label: () => m.budget_status_near(), className: "bg-amber-500/15 text-amber-600" },
-  over: { label: () => m.budget_status_over(), className: "bg-destructive/10 text-destructive" },
+  ok: { label: m.budget_status_ok, className: "bg-emerald-600/10 text-emerald-600" },
+  near: { label: m.budget_status_near, className: "bg-amber-500/15 text-amber-600" },
+  over: { label: m.budget_status_over, className: "bg-destructive/10 text-destructive" },
 } as const;
 
 // --- Budget Bar ---
@@ -158,6 +150,31 @@ function BudgetBar({
   );
 }
 
+// --- Budget Remaining ---
+
+function BudgetRemaining({
+  remainingMinor,
+  currency,
+  dimmedClassName,
+}: {
+  remainingMinor: number;
+  currency: string;
+  dimmedClassName: string | null;
+}) {
+  return remainingMinor >= 0 ? (
+    <span className={cn(dimmedClassName)} data-testid="budget-left">
+      {m.budget_left({ amount: formatMoney(remainingMinor, currency) })}
+    </span>
+  ) : (
+    <span
+      className={cn("font-semibold text-destructive", dimmedClassName)}
+      data-testid="budget-over-by"
+    >
+      {m.budget_over_by({ amount: formatMoney(-remainingMinor, currency) })}
+    </span>
+  );
+}
+
 // --- Budget Card ---
 
 function BudgetCard({
@@ -171,8 +188,10 @@ function BudgetCard({
   onEdit: (budget: BudgetRow) => void;
   onDelete: (id: string) => void;
 }) {
-  const { isUpdating, figures } = budgetView(budget, currentMonth);
-  const limit = formatMoney(budget.limit_minor, budget.currency);
+  const isUpdating = isBudgetUnchecked(budget);
+  const figures = budgetFigures(budget, currentMonth);
+  const formattedLimit = formatMoney(budget.limit_minor, budget.currency);
+  const dimmedClassName = isUpdating ? "opacity-45" : null;
 
   return (
     <div className="island-shell rounded-xl p-5" data-testid="budget-card">
@@ -190,7 +209,9 @@ function BudgetCard({
             <span className="size-2 animate-spin rounded-full border-[1.5px] border-muted-foreground border-t-transparent" />
             {m.budget_updating()}
           </span>
-        ) : figures.kind === "spending" ? (
+        ) : null}
+
+        {!isUpdating && figures.kind === "spending" ? (
           <span
             className={cn(
               "inline-block whitespace-nowrap rounded-full px-2 py-px text-xs font-semibold",
@@ -203,46 +224,41 @@ function BudgetCard({
         ) : null}
       </div>
 
-      {figures.kind === "spending" ? (
-        <div className={cn(isUpdating ? "opacity-45" : null)}>
-          <p className="mt-3 text-[22px] font-bold tabular-nums" data-testid="budget-spent">
-            {formatMoney(figures.spentMinor, budget.currency)}
-          </p>
-          <p className="text-sm text-muted-foreground" data-testid="budget-limit">
-            {m.budget_of_limit({ limit })}
-          </p>
-          <BudgetBar
-            limitMinor={budget.limit_minor}
-            spentMinor={figures.spentMinor}
-            level={figures.level}
-          />
-        </div>
-      ) : (
-        <div className={cn(isUpdating ? "opacity-45" : null)}>
-          <p
-            className="mt-3 text-[22px] font-bold tabular-nums text-muted-foreground"
-            data-testid="budget-limit"
-          >
-            {limit}
-          </p>
-          <p className="text-sm text-muted-foreground">{m.budget_monthly_limit()}</p>
-        </div>
-      )}
+      <div className={cn(dimmedClassName)}>
+        {figures.kind === "spending" ? (
+          <>
+            <p className="mt-3 text-[22px] font-bold tabular-nums" data-testid="budget-spent">
+              {formatMoney(figures.spentMinor, budget.currency)}
+            </p>
+            <p className="text-sm text-muted-foreground" data-testid="budget-limit">
+              {m.budget_of_limit({ limit: formattedLimit })}
+            </p>
+            <BudgetBar
+              limitMinor={budget.limit_minor}
+              spentMinor={figures.spentMinor}
+              level={figures.level}
+            />
+          </>
+        ) : (
+          <>
+            <p
+              className="mt-3 text-[22px] font-bold tabular-nums text-muted-foreground"
+              data-testid="budget-limit"
+            >
+              {formattedLimit}
+            </p>
+            <p className="text-sm text-muted-foreground">{m.budget_monthly_limit()}</p>
+          </>
+        )}
+      </div>
 
       <div className="mt-3.5 flex items-center justify-between text-sm">
         {figures.kind === "spending" ? (
-          figures.remainingMinor >= 0 ? (
-            <span className={cn(isUpdating ? "opacity-45" : null)} data-testid="budget-left">
-              {m.budget_left({ amount: formatMoney(figures.remainingMinor, budget.currency) })}
-            </span>
-          ) : (
-            <span
-              className={cn("font-semibold text-destructive", isUpdating ? "opacity-45" : null)}
-              data-testid="budget-over-by"
-            >
-              {m.budget_over_by({ amount: formatMoney(-figures.remainingMinor, budget.currency) })}
-            </span>
-          )
+          <BudgetRemaining
+            remainingMinor={figures.remainingMinor}
+            currency={budget.currency}
+            dimmedClassName={dimmedClassName}
+          />
         ) : (
           <span />
         )}
@@ -274,7 +290,7 @@ function BudgetForm({
   error: string | null;
 }) {
   const [categoryId, setCategoryId] = useState("");
-  const [currency, setCurrency] = useState("PLN");
+  const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
   const [limit, setLimit] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -287,7 +303,7 @@ function BudgetForm({
         setLimit(String(minorToInputValue(editingBudget.limit_minor)));
       } else {
         setCategoryId("");
-        setCurrency("PLN");
+        setCurrency(DEFAULT_CURRENCY);
         setLimit("");
       }
       setValidationError(null);
@@ -487,6 +503,7 @@ function BudgetsPage() {
     mutationFn: (data: BudgetFormData) => createBudgetFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: BUDGETS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
     },
   });
 
@@ -501,6 +518,7 @@ function BudgetsPage() {
     mutationFn: (data: { id: string }) => deleteBudgetFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: BUDGETS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
     },
   });
 

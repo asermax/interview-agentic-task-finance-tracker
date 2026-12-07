@@ -75,16 +75,11 @@ function buildCategoryTree(categories: CategoryRow[]): CategoryNode[] {
   return roots;
 }
 
-function findCategoryNode(nodes: CategoryNode[], id: string): CategoryNode | undefined {
-  for (const node of nodes) {
-    const found = node.id === id ? node : findCategoryNode(node.children, id);
-    if (found) return found;
-  }
-  return undefined;
-}
-
-function collectNodeIds(node: CategoryNode): string[] {
-  return [node.id, ...node.children.flatMap(collectNodeIds)];
+function subtreeIds(categories: CategoryRow[], id: string): string[] {
+  return [
+    id,
+    ...categories.filter((c) => c.parent_id === id).flatMap((c) => subtreeIds(categories, c.id)),
+  ];
 }
 
 function getTopLevelCategories(categories: CategoryRow[]): CategoryRow[] {
@@ -451,6 +446,7 @@ function CategoriesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
   });
 
@@ -467,8 +463,9 @@ function CategoriesPage() {
   const tree = buildCategoryTree(categories);
   const topLevelCategories = getTopLevelCategories(categories);
 
-  const deletingNode = deleteConfirmId ? findCategoryNode(tree, deleteConfirmId) : undefined;
-  const deletedCategoryIds = new Set(deletingNode ? collectNodeIds(deletingNode) : []);
+  const deletedCategoryIds = new Set(
+    deleteConfirmId ? subtreeIds(categories, deleteConfirmId) : [],
+  );
   const budgetCount = categories
     .filter((c) => deletedCategoryIds.has(c.id))
     .reduce((sum, c) => sum + c.budget_count, 0);
