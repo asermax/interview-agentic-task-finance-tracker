@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Declared once: the app's webServer and the Python worker's webServer read
-// the same port, URL and key.
+// the same port, URL and key. The app serves its in-memory PGlite on
+// SOCKET_PORT and queries it through it, so the worker connects to the same
+// database. The worker waits for the app's /health/ready before it connects,
+// so Playwright starts both at once while the app builds.
 export const APP_URL = "http://127.0.0.1:3000";
 export const SOCKET_PORT = "5498";
 export const INTERNAL_API_KEY = "e2e-internal-api-key";
@@ -58,8 +61,6 @@ export default defineConfig({
         // Email links inside captured test emails must point at the same
         // origin the browser drives.
         APP_BASE_URL: APP_URL,
-        // The app serves its in-memory PGlite on this port, and queries it
-        // through it, so the Python worker can connect to the same database.
         PGLITE_SOCKET_PORT: SOCKET_PORT,
         INTERNAL_API_KEY,
       },
@@ -69,8 +70,6 @@ export default defineConfig({
       reuseExistingServer: false, // We don't want to reuse existing server to avoid writing to the live database! Agents: ask the user to close the server if it's open.
     },
     {
-      // The worker waits for the app's /health/ready before it connects, so
-      // Playwright can start both at once while the app builds.
       command: "poetry run budget-worker",
       cwd: "worker",
       wait: { stdout: /budget worker ready/ },

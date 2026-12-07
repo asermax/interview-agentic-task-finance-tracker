@@ -184,8 +184,8 @@ test.describe("Budgets: category re-parent", () => {
     await expectSpentEventually(page, "Housing", "20.00 PLN");
 
     await renameCategory(page, "Utilities", "Utilities renamed");
-    await page.waitForTimeout(3000);
+    await addExpense(page, { amount: "1.00", category: "Housing" });
 
-    await expectSpentEventually(page, "Housing", "20.00 PLN");
+    await expectSpentEventually(page, "Housing", "21.00 PLN");
   });
 });

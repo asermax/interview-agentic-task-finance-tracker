@@ -12,9 +12,12 @@ test.describe("Sidebar Navigation", () => {
   });
 
   test("sidebar lists Budgets right after Categories", async ({ page }) => {
-    const labels = await page.getByRole("navigation").getByRole("link").allTextContents();
+    const sidebarLinkLabels = await page
+      .getByRole("navigation")
+      .getByRole("link")
+      .allTextContents();
 
-    expect(labels.indexOf("Budgets")).toBe(labels.indexOf("Categories") + 1);
+    expect(sidebarLinkLabels.indexOf("Budgets")).toBe(sidebarLinkLabels.indexOf("Categories") + 1);
   });
 
   test("sidebar navigation links work correctly", async ({ page }) => {

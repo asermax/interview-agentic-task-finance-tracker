@@ -2,8 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Page } from "../fixtures";
 import { INTERNAL_API_KEY } from "../../../playwright.config";
+import { utcDateInMonth } from "../../helpers/utc-dates";
 
-export const SETTLE_TIMEOUT = 20_000;
+export const BUDGET_CHECK_TIMEOUT = 20_000;
 
 const RECEIPT_IMAGE = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -13,15 +14,9 @@ const RECEIPT_IMAGE = path.join(
   "receipt-test.png",
 );
 
-export const todayUtc = (): string => new Date().toISOString().slice(0, 10);
+const todayUtc = (): string => new Date().toISOString().slice(0, 10);
 
-export const monthOffsetUtc = (offset: number): string => {
-  const now = new Date();
-
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1))
-    .toISOString()
-    .slice(0, 7);
-};
+export const monthOffsetUtc = (offset: number): string => utcDateInMonth(offset).slice(0, 7);
 
 export const budgetCard = (page: Page, category: string, currency?: string) =>
   page
@@ -31,7 +26,13 @@ export const budgetCard = (page: Page, category: string, currency?: string) =>
 
 export const addExpense = async (
   page: Page,
-  options: { amount: string; category?: string; description?: string; date?: string },
+  options: {
+    amount: string;
+    category?: string;
+    description?: string;
+    date?: string;
+    account?: string;
+  },
 ) => {
   await page.goto("/transactions");
   await page.getByRole("banner").getByRole("button", { name: "Add Transaction" }).click();
@@ -41,7 +42,8 @@ export const addExpense = async (
   await dialog.getByLabel("Date").fill((options.date ?? todayUtc()) + "T12:00");
   await dialog.getByLabel("Description").fill(options.description ?? "Budget expense");
   await dialog.getByRole("spinbutton", { name: "Amount", exact: true }).fill(options.amount);
-  await dialog.getByLabel("Account").selectOption({ label: "Main (PLN)" });
+  await dialog.getByLabel("Account").selectOption({ label: options.account ?? "Main (PLN)" });
+
   if (options.category != null) {
     await dialog.getByLabel("Category").selectOption({ label: options.category });
   }
@@ -63,7 +65,7 @@ export const expectSpentEventually = async (
       spent,
       { timeout: 1_000 },
     );
-  }).toPass({ timeout: SETTLE_TIMEOUT, intervals: [500, 1_000] });
+  }).toPass({ timeout: BUDGET_CHECK_TIMEOUT, intervals: [500, 1_000] });
 };
 
 export const editExpenseAmount = async (page: Page, description: string, amount: string) => {
@@ -98,7 +100,7 @@ export const deleteExpense = async (page: Page, description: string) => {
   await expect(page.getByTestId("transaction-row").filter({ hasText: description })).toBeHidden();
 };
 
-export interface CsvRow {
+interface CsvRow {
   date: string;
   amount: string;
   description: string;
@@ -137,14 +139,17 @@ export const undoImport = async (page: Page, filename: string) => {
   await expect(page.getByTestId("undo-confirm")).toBeHidden();
 };
 
-export const scanAndSaveReceipt = async (page: Page, options: { linksToExisting: boolean }) => {
+export const scanAndSaveReceipt = async (
+  page: Page,
+  options: { shouldLinkToExisting: boolean },
+) => {
   await page.goto("/receipts/scan");
   await page.getByTestId("file-input").setInputFiles(RECEIPT_IMAGE);
   await expect(page.getByTestId("store-name-input")).toHaveValue("FAKE_STORE");
 
   await expect(
     page.getByText(
-      options.linksToExisting
+      options.shouldLinkToExisting
         ? "Matching transaction found"
         : "No matching transaction found — will create new transaction with receipt details.",
     ),
@@ -208,7 +213,7 @@ export const createSettledBudget = async (
   await waitUntilChecked(page, category);
 };
 
-export const categoryRow = (page: Page, name: string) =>
+const categoryRow = (page: Page, name: string) =>
   page.getByTestId("category-row").filter({ has: page.getByText(name, { exact: true }) });
 
 export const moveCategory = async (page: Page, name: string, parent: string | null) => {
@@ -312,7 +317,7 @@ export const editBudgetLimit = async (page: Page, category: string, limit: strin
 
 export const waitUntilChecked = async (page: Page, category: string) => {
   await expect(budgetCard(page, category).getByTestId("budget-updating")).toBeHidden({
-    timeout: SETTLE_TIMEOUT,
+    timeout: BUDGET_CHECK_TIMEOUT,
   });
 };
 

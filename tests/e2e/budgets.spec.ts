@@ -1,10 +1,11 @@
 import { test, expect } from "./fixtures";
 import {
-  SETTLE_TIMEOUT,
+  BUDGET_CHECK_TIMEOUT,
   addBudget,
   addExpense,
   budgetCard,
   editBudgetLimit,
+  expectSpentEventually,
   monthOffsetUtc,
   onlyBudgetIdOf,
   openAddBudget,
@@ -16,7 +17,7 @@ import {
 // app: a budget is checked within about a second of a create or a limit
 // change, and the page keeps refetching every 3 seconds until it is.
 
-const CHECKED = { timeout: SETTLE_TIMEOUT };
+const CHECKED = { timeout: BUDGET_CHECK_TIMEOUT };
 
 test.describe("Budgets page: card states", () => {
   test("shows an on-track budget with what is left and no overrun", async ({
@@ -61,7 +62,7 @@ test.describe("Budgets page: card states", () => {
     const card = budgetCard(page, "Groceries");
 
     await expect(card.getByTestId("budget-left")).toHaveText("0.00 PLN left", CHECKED);
-    await expect(card.getByTestId("budget-status")).not.toHaveText("Over budget");
+    await expect(card.getByTestId("budget-status")).toHaveText("Near limit");
     await expect(card.getByTestId("budget-over-by")).toBeHidden();
     await expect(card.getByTestId("budget-overrun")).toBeHidden();
   });
@@ -142,12 +143,12 @@ test.describe("Budgets page: loading and empty states", () => {
   }) => {
     await page.goto("/dashboard");
 
-    let release: () => void = () => {};
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
+    let releaseServerFns: () => void = () => {};
+    const serverFnGate = new Promise<void>((resolve) => {
+      releaseServerFns = resolve;
     });
     await page.route("**/_serverFn/**", async (route) => {
-      await gate;
+      await serverFnGate;
       await route.continue();
     });
 
@@ -155,7 +156,7 @@ test.describe("Budgets page: loading and empty states", () => {
 
     await expect(page.getByText("Loading budgets...")).toBeVisible();
 
-    release();
+    releaseServerFns();
 
     await expect(page.getByRole("heading", { name: "No budgets yet" })).toBeVisible();
   });
@@ -225,9 +226,19 @@ test.describe("Budgets page: create", () => {
 
           return emails.map((email) => email.subject);
         },
-        { timeout: SETTLE_TIMEOUT },
+        { timeout: BUDGET_CHECK_TIMEOUT },
       )
       .toEqual(["You went over your Groceries budget — Finance Tracker"]);
+
+    await addExpense(page, { amount: "1.00", category: "Groceries" });
+    await expectSpentEventually(page, "Groceries", "51.00 PLN");
+
+    const response = await page.request.get(
+      "/test-emails?to=" + signedInUser.username + "@example.com",
+    );
+    const { emails } = (await response.json()) as { emails: unknown[] };
+
+    expect(emails).toHaveLength(1);
   });
 
   test("shows the budget-exists error for a second budget on the same category and currency", async ({
@@ -255,10 +266,10 @@ test.describe("Budgets page: create", () => {
   }) => {
     await page.goto("/budgets");
 
-    const sent: string[] = [];
+    const serverFnRequestUrls: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes("_serverFn")) {
-        sent.push(request.url());
+        serverFnRequestUrls.push(request.url());
       }
     });
 
@@ -273,7 +284,7 @@ test.describe("Budgets page: create", () => {
     await dialog.getByRole("button", { name: "Create Budget" }).click();
 
     await expect(dialog.getByRole("alert")).toHaveText("Limit must be above zero");
-    expect(sent).toHaveLength(0);
+    expect(serverFnRequestUrls).toHaveLength(0);
   });
 
   test("uppercases the currency, stops it at 3 letters and keeps the dialog open on a 2-letter code", async ({
@@ -427,9 +438,19 @@ test.describe("Budgets page: edit", () => {
 
           return emails.length;
         },
-        { timeout: SETTLE_TIMEOUT },
+        { timeout: BUDGET_CHECK_TIMEOUT },
       )
       .toBe(1);
+
+    await addExpense(page, { amount: "1.00", category: "Groceries" });
+    await expectSpentEventually(page, "Groceries", "51.00 PLN");
+
+    const response = await page.request.get(
+      "/test-emails?to=" + signedInUser.username + "@example.com",
+    );
+    const { emails } = (await response.json()) as { emails: unknown[] };
+
+    expect(emails).toHaveLength(1);
   });
 
   test("settles on the figures of the last of two quick limit changes", async ({
@@ -464,7 +485,7 @@ test.describe("Budgets page: edit", () => {
     const dialog = page.getByRole("dialog", { name: "Edit Budget" });
 
     await expect(dialog.getByLabel("Category")).toBeDisabled();
-    await expect(dialog.getByLabel("Category")).toHaveValue(/.+/);
+    await expect(dialog.getByLabel("Category").locator("option:checked")).toHaveText("Groceries");
     await expect(dialog.getByLabel("Currency")).toBeDisabled();
     await expect(dialog.getByLabel("Currency")).toHaveValue("PLN");
     await expect(dialog.getByLabel("Monthly limit")).toHaveValue("300");
@@ -549,7 +570,7 @@ test.describe("Budgets page: second tab", () => {
 
     // The worker can check a budget before the other tab refetches, so the
     // pill is looked for on up to five creates, each on its own category.
-    let sawUpdating = false;
+    let hasSeenUpdating = false;
 
     for (const category of ["Groceries", "Transport", "Health", "Shopping", "Housing"]) {
       await addBudget(page, { category, limit: "100" });
@@ -557,7 +578,7 @@ test.describe("Budgets page: second tab", () => {
 
       const card = budgetCard(otherTab, category);
 
-      sawUpdating = await card
+      hasSeenUpdating = await card
         .getByTestId("budget-updating")
         .waitFor({ state: "visible", timeout: 2_000 })
         .then(
@@ -565,13 +586,13 @@ test.describe("Budgets page: second tab", () => {
           () => false,
         );
 
-      if (sawUpdating) {
+      if (hasSeenUpdating) {
         await expect(card.getByTestId("budget-updating")).toBeHidden(CHECKED);
         await expect(card.getByTestId("budget-spent")).toHaveText("0.00 PLN");
         break;
       }
     }
 
-    expect(sawUpdating).toBe(true);
+    expect(hasSeenUpdating).toBe(true);
   });
 });

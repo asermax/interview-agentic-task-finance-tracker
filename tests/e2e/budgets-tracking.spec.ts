@@ -79,7 +79,7 @@ test.describe("Budgets: transaction writes", () => {
     await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
 
-    await scanAndSaveReceipt(page, { linksToExisting: true });
+    await scanAndSaveReceipt(page, { shouldLinkToExisting: true });
 
     await page.goto("/transactions");
     await expect(
@@ -104,8 +104,9 @@ test.describe("Budgets: transaction writes", () => {
     await addExpense(page, { amount: "12.00", category: "Groceries" });
     await page.getByRole("link", { name: "Budgets" }).click();
 
-    await expectSpentEventually(page, "Groceries", "12.00 PLN");
+    await expect(budgetCard(page, "Groceries")).toBeVisible();
     await expect(page.getByTestId("budget-updating")).toBeHidden();
+    await expectSpentEventually(page, "Groceries", "12.00 PLN");
   });
 });
 
@@ -234,7 +235,7 @@ test.describe("Budgets: receipt save", () => {
   }) => {
     await createSettledBudget(page, "Groceries", "100");
 
-    await scanAndSaveReceipt(page, { linksToExisting: false });
+    await scanAndSaveReceipt(page, { shouldLinkToExisting: false });
 
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
   });
@@ -243,7 +244,7 @@ test.describe("Budgets: receipt save", () => {
     page,
     signedInUser: _signedInUser,
   }) => {
-    await scanAndSaveReceipt(page, { linksToExisting: false });
+    await scanAndSaveReceipt(page, { shouldLinkToExisting: false });
 
     await page.goto("/transactions");
 
@@ -261,10 +262,10 @@ test.describe("Budgets: receipt save", () => {
     await addExpense(page, { amount: "36.99", category: "Groceries", description: "Receipt shop" });
     await expectSpentEventually(page, "Groceries", "36.99 PLN");
 
-    await scanAndSaveReceipt(page, { linksToExisting: true });
-    await page.waitForTimeout(3000);
+    await scanAndSaveReceipt(page, { shouldLinkToExisting: true });
+    await addExpense(page, { amount: "1.00", category: "Groceries", description: "Barrier" });
 
-    await expectSpentEventually(page, "Groceries", "36.99 PLN");
+    await expectSpentEventually(page, "Groceries", "37.99 PLN");
 
     await page.goto("/transactions");
 
@@ -274,7 +275,7 @@ test.describe("Budgets: receipt save", () => {
         .filter({ hasText: "Receipt shop" })
         .getByTestId("view-receipt"),
     ).toBeVisible();
-    await expect(page.getByTestId("transaction-row")).toHaveCount(1);
+    await expect(page.getByTestId("transaction-row")).toHaveCount(2);
   });
 });
 
@@ -321,9 +322,9 @@ test.describe("Budgets: rules and re-categorisation", () => {
     await expectSpentEventually(page, "Transport", "12.00 PLN");
 
     await createRule(page, { pattern: "Zzz gizmo", category: "Transport" });
-    await page.waitForTimeout(3000);
+    await addExpense(page, { amount: "1.00", category: "Transport" });
 
-    await expectSpentEventually(page, "Transport", "12.00 PLN");
+    await expectSpentEventually(page, "Transport", "13.00 PLN");
   });
 
   test("counts expenses the AI categorises into the budget", async ({
@@ -371,10 +372,10 @@ test.describe("Budgets: rules and re-categorisation", () => {
     await addExpense(page, { amount: "40.00", category: "Groceries", description: "Zzz parcel" });
     await expectSpentEventually(page, "Groceries", "40.00 PLN");
 
-    const rule = await page.request.post("/test-add-rule", {
+    const addRuleResponse = await page.request.post("/test-add-rule", {
       data: { pattern: "Zzz parcel", categoryName: "Transport" },
     });
-    expect(rule.ok()).toBe(true);
+    expect(addRuleResponse.ok()).toBe(true);
 
     await reCategorize(page, { mode: "overwrite_all", useAi: false });
 
@@ -411,9 +412,13 @@ test.describe("Budgets: account currency", () => {
     await expectSpentEventually(page, "Groceries", "20.00 PLN", "PLN");
 
     await editAccount(page, { name: "Renamed account" });
-    await page.waitForTimeout(3000);
+    await addExpense(page, {
+      amount: "1.00",
+      category: "Groceries",
+      account: "Renamed account (PLN)",
+    });
 
-    await expectSpentEventually(page, "Groceries", "20.00 PLN", "PLN");
+    await expectSpentEventually(page, "Groceries", "21.00 PLN", "PLN");
     await expectSpentEventually(page, "Groceries", "0.00 EUR", "EUR");
   });
 });
