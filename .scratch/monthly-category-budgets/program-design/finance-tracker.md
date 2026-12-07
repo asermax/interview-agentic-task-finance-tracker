@@ -47,7 +47,7 @@ Program design
 │  │  ✓ deleteBudget is one delete statement with no transaction wrapper and no event (departure: the write-path table says "wrap"; one statement is atomic)
 │  │  ✓ The column keeps the settled name over_budget_notification_sent (design 2; review A3 asked for an is/has prefix)
 │  ├─ A4 Internal routes and the check                                      settled
-│  │  ✓ GET /api/budgets and POST /api/budgets/$budgetId/check as server routes; rejectUnlessInternal answers 401 without the key (design 8; e2e spike; review A4)
+│  │  ✓ GET /api/budgets and POST /api/budgets/$budgetId/check as server routes; internalApiKeyMiddleware on the parent /api/budgets route runs rejectUnlessInternal for both routes and answers 401 without the key (design 8; e2e spike; review A4; moved into route middleware after the human review, user)
 │  │  ✓ GET /api/budgets returns every matching budget, with no cursor and no limit (user, canvas; departure: design 8 settled cursor paging)
 │  │  ✓ INTERNAL_API_KEY joins env.server.ts: required in production, a dev default otherwise, like SESSION_SECRET (follows from env.server.ts)
 │  │  ✓ budgets.server.ts holds budgetQuerySchema, findBudgets, checkBudget and the TEST_MODE month setter, so one module writes the check's columns (design 5.1, 6; review A4)
@@ -806,7 +806,7 @@ flowchart TD
 ```
 +GET /api/budgets
 +given query {userId?, budgetIds[]?, categoryIds[]?, currency?}, header x-internal-api-key
-+├─ rejectUnlessInternal(request)                                        → 401 Response, or null
++├─ internalApiKeyMiddleware → rejectUnlessInternal(request)             → 401 Response, or next()
 +├─ budgetQuerySchema.safeParse(query)                                    → 400 on a bad query
 +└─ findBudgets(budgetQuery)
 +   ├─ categoryIds → recursive CTE: each category and its ancestors
@@ -814,7 +814,7 @@ flowchart TD
 +   └─ returns BudgetRow[]; the route answers with each row's id and userId
 +
 +POST /api/budgets/$budgetId/check
-+├─ rejectUnlessInternal(request)                                        → 401
++├─ internalApiKeyMiddleware (from the parent /api/budgets route)       → 401
 +└─ checkBudget(budgetId)
 +   └─ db.transaction(tx)
 +      ├─ select budget join categories, users where budget id, for update of budget
@@ -970,7 +970,7 @@ src/
 │   └── api.budgets.$budgetId.check.ts   new  server route, POST
 ├── server/
 │   ├── budgets.server.ts                new       budgetQuerySchema, findBudgets (also behind getBudgets, A3), checkBudget, resetBudgetMonth, sumMonthSpending, setBudgetMonthForTest
-│   ├── internal-auth.server.ts          new       rejectUnlessInternal
+│   ├── internal-auth.server.ts          new       rejectUnlessInternal, internalApiKeyMiddleware
 │   ├── env.server.ts                    touched   internalApiKey
 │   └── queue.server.ts                  new       shared, defined in A1; holds OverBudgetEmailTask
 ├── lib/

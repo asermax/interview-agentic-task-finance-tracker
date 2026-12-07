@@ -6,6 +6,7 @@ Implemented, validated, reviewed (agentic and human) and reconciled on main: 48 
 
 ## Links
 
+- Repository: https://github.com/asermax/interview-agentic-task-finance-tracker (public, remote `origin`; the original is remote `upstream`, Railsreactor/interview-agentic-task-finance-tracker)
 - Task: [[TASK.md]] and the Proxet PDF (~/Downloads/Proxet test\_ Finance Tracker — take-home task (1) (1) (1).pdf)
 - Canvas: `canvas/test-design.tldr.json` (test design, stopped; reopen with `canvas.sh start canvas/test-design.tldr.json`); `canvas/program-design.tldr.json` (program design, stopped; reopen with `canvas.sh start canvas/program-design.tldr.json`); `canvas/design.tldr.json` (design, stopped; reopen with `canvas.sh start canvas/design.tldr.json`); `canvas/shape.tldr.json` (shape, stopped; reopen with `canvas.sh start canvas/shape.tldr.json`); `canvas/explore.tldr.json` (explore, stopped; reopen with `canvas.sh start canvas/explore.tldr.json`)
 
