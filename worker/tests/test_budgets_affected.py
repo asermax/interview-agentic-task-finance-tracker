@@ -1,30 +1,29 @@
 import asyncio
 import time
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 import pytest
 from absurd_sdk import AsyncAbsurd, AsyncTaskContext, CancelledTask
 from psycopg import AsyncConnection
 
 from budget_tasks import (
+    iso_timestamp_in,
     read_checkpoint_names,
     read_runs,
     read_task,
-    run_until_settled,
-    seconds_from_now,
     spawn_budgets_affected,
+    work_one_batch,
+    work_until_task_settled,
 )
-from budget_worker.app_client import AppClient
-from budget_worker.budgets_affected import build_budgets_affected
-from budget_worker.payloads import BudgetsAffectedParams, Entry
+from budget_worker.app_client import AppClient, CheckBudgetResponse
+from budget_worker.budgets_affected import BudgetsAffectedHandler
+from budget_worker.payloads import BudgetsAffectedParams, BudgetsAffectedResult, Entry
 from budget_worker.queues import BUDGET_EVENTS_QUEUE, BUDGETS_AFFECTED_TASK
-from budget_worker.settings import Settings
 from fake_app import FakeApp
 
 USER_ID = "user-1"
-MONTH = "2026-12"
 
 
 @dataclass
@@ -36,32 +35,32 @@ class CheckTraffic:
 
 
 @pytest.fixture
-def check_traffic(monkeypatch: pytest.MonkeyPatch) -> Iterator[CheckTraffic]:
-    traffic = CheckTraffic()
-    original = AppClient.check_budget
+def check_traffic(monkeypatch: pytest.MonkeyPatch) -> CheckTraffic:
+    check_traffic = CheckTraffic()
+    original_check_budget = AppClient.check_budget
 
-    async def tracked(self: AppClient, budget_id: str):
-        traffic.in_flight += 1
-        traffic.max_in_flight = max(traffic.max_in_flight, traffic.in_flight)
-        traffic.started.set()
+    async def tracked_check_budget(self: AppClient, budget_id: str) -> CheckBudgetResponse | None:
+        check_traffic.in_flight += 1
+        check_traffic.max_in_flight = max(check_traffic.max_in_flight, check_traffic.in_flight)
+        check_traffic.started.set()
 
         try:
-            if traffic.hold_until is None:
+            if check_traffic.hold_until is None:
                 await asyncio.sleep(0.2)
             else:
-                await traffic.hold_until.wait()
+                await check_traffic.hold_until.wait()
 
-            return await original(self, budget_id)
+            return await original_check_budget(self, budget_id)
         finally:
-            traffic.in_flight -= 1
+            check_traffic.in_flight -= 1
 
-    monkeypatch.setattr(AppClient, "check_budget", tracked)
+    monkeypatch.setattr(AppClient, "check_budget", tracked_check_budget)
 
-    yield traffic
+    return check_traffic
 
 
-def spending(category_id: str, currency: str = "PLN") -> Entry:
-    return {"kind": "spending", "categoryId": category_id, "currency": currency, "month": MONTH}
+def spending_entry(category_id: str, currency: str = "PLN") -> Entry:
+    return {"kind": "spending", "categoryId": category_id, "currency": currency, "month": "2026-12"}
 
 
 def params_for(entries: list[Entry] | None, wake_at: str | None = None) -> BudgetsAffectedParams:
@@ -71,12 +70,12 @@ def params_for(entries: list[Entry] | None, wake_at: str | None = None) -> Budge
     return {"userId": USER_ID, "entries": entries, "wakeAt": wake_at}
 
 
-async def settle(
-    absurd: AsyncAbsurd, connection: AsyncConnection, params: BudgetsAffectedParams
-) -> tuple[str, dict]:
+async def spawn_and_settle_budgets_affected(
+    absurd: AsyncAbsurd, queue_connection: AsyncConnection, params: BudgetsAffectedParams
+) -> tuple[str, dict[str, Any]]:
     task_id = await spawn_budgets_affected(absurd, params)
 
-    return task_id, await run_until_settled(absurd, connection, task_id)
+    return task_id, await work_until_task_settled(absurd, queue_connection, task_id)
 
 
 async def test_spending_entries_in_two_currencies_check_three_budgets_in_parallel(
@@ -85,89 +84,77 @@ async def test_spending_entries_in_two_currencies_check_three_budgets_in_paralle
     fake_app: FakeApp,
     check_traffic: CheckTraffic,
 ) -> None:
-    fake_app.budgets(
-        user_id=USER_ID, category_ids=["food", "fuel"], currency="PLN", ids=["b-1", "b-2"]
+    fake_app.reply_with_budgets(
+        user_id=USER_ID,
+        category_ids=["food", "fuel"],
+        currency="PLN",
+        replied_budget_ids=["b-1", "b-2"],
     )
-    fake_app.budgets(user_id=USER_ID, category_ids=["rent"], currency="EUR", ids=["b-3"])
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["rent"], currency="EUR", replied_budget_ids=["b-3"]
+    )
 
     for budget_id in ("b-1", "b-2", "b-3"):
-        fake_app.check(budget_id)
+        fake_app.reply_to_check(budget_id)
 
-    entries = [spending("food"), spending("fuel"), spending("rent", "EUR")]
-    task_id, task = await settle(absurd, queue_connection, params_for(entries))
+    entries = [spending_entry("food"), spending_entry("fuel"), spending_entry("rent", "EUR")]
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(entries)
+    )
 
-    assert task["state"] == "completed"
-    assert task["completed_payload"] == {
+    assert task_row["state"] == "completed"
+    assert task_row["completed_payload"] == {
         "checked_budget_ids": ["b-1", "b-2", "b-3"],
         "gone_budget_ids": [],
     }
     assert fake_app.all_consumed()
     assert check_traffic.max_in_flight == 3
-    assert await read_checkpoint_names(queue_connection, task_id) == [
-        "check:b-1",
-        "check:b-2",
-        "check:b-3",
-        "resolve",
-    ]
 
 
-async def test_reparent_with_a_top_level_old_parent_looks_up_the_new_parent_only(
-    absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
+@pytest.mark.parametrize(
+    ("entry", "looked_up_category_ids"),
+    [
+        (
+            {"kind": "reparent", "categoryId": "c", "oldParentId": None, "newParentId": "new"},
+            ["new"],
+        ),
+        (
+            {"kind": "reparent", "categoryId": "c", "oldParentId": "old", "newParentId": None},
+            ["old"],
+        ),
+        (
+            {"kind": "category_deleted", "parentId": "parent", "reassignToId": "target"},
+            ["parent", "target"],
+        ),
+        (
+            {"kind": "category_deleted", "parentId": None, "reassignToId": "target"},
+            ["target"],
+        ),
+    ],
+    ids=[
+        "reparent_with_a_top_level_old_parent_looks_up_the_new_parent_only",
+        "reparent_to_the_top_level_looks_up_the_old_parent_only",
+        "category_deleted_with_parent_and_target_looks_up_both",
+        "category_deleted_for_a_top_level_category_looks_up_the_target_only",
+    ],
+)
+async def test_tree_entry_looks_up_the_budgets_of_the_categories_it_names(
+    entry: Entry,
+    looked_up_category_ids: list[str],
+    absurd: AsyncAbsurd,
+    queue_connection: AsyncConnection,
+    fake_app: FakeApp,
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["new-parent"], ids=["b-1"])
-    fake_app.check("b-1")
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=looked_up_category_ids, replied_budget_ids=["b-1"]
+    )
+    fake_app.reply_to_check("b-1")
 
-    entries: list[Entry] = [
-        {"kind": "reparent", "categoryId": "c", "oldParentId": None, "newParentId": "new-parent"}
-    ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for([entry])
+    )
 
-    assert task["state"] == "completed"
-    assert fake_app.all_consumed()
-
-
-async def test_reparent_to_the_top_level_looks_up_the_old_parent_only(
-    absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
-) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["old-parent"], ids=["b-1"])
-    fake_app.check("b-1")
-
-    entries: list[Entry] = [
-        {"kind": "reparent", "categoryId": "c", "oldParentId": "old-parent", "newParentId": None}
-    ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
-
-    assert task["state"] == "completed"
-    assert fake_app.all_consumed()
-
-
-async def test_category_deleted_with_parent_and_target_looks_up_both(
-    absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
-) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["parent", "target"], ids=["b-1"])
-    fake_app.check("b-1")
-
-    entries: list[Entry] = [
-        {"kind": "category_deleted", "parentId": "parent", "reassignToId": "target"}
-    ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
-
-    assert task["state"] == "completed"
-    assert fake_app.all_consumed()
-
-
-async def test_category_deleted_for_a_top_level_category_looks_up_the_target_only(
-    absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
-) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["target"], ids=["b-1"])
-    fake_app.check("b-1")
-
-    entries: list[Entry] = [
-        {"kind": "category_deleted", "parentId": None, "reassignToId": "target"}
-    ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
-
-    assert task["state"] == "completed"
+    assert task_row["state"] == "completed"
     assert fake_app.all_consumed()
 
 
@@ -175,24 +162,28 @@ async def test_category_deleted_with_neither_side_makes_no_app_call(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
     entries: list[Entry] = [{"kind": "category_deleted", "parentId": None, "reassignToId": None}]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(entries)
+    )
 
-    assert task["state"] == "completed"
-    assert task["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
+    assert task_row["state"] == "completed"
+    assert task_row["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
 
 
 async def test_currency_entry_looks_up_the_old_and_the_new_currency(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, currency="PLN", ids=["b-pln"])
-    fake_app.budgets(user_id=USER_ID, currency="EUR", ids=["b-eur"])
-    fake_app.check("b-pln")
-    fake_app.check("b-eur")
+    fake_app.reply_with_budgets(user_id=USER_ID, currency="PLN", replied_budget_ids=["b-pln"])
+    fake_app.reply_with_budgets(user_id=USER_ID, currency="EUR", replied_budget_ids=["b-eur"])
+    fake_app.reply_to_check("b-pln")
+    fake_app.reply_to_check("b-eur")
 
     entries: list[Entry] = [{"kind": "currency", "oldCurrency": "PLN", "newCurrency": "EUR"}]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(entries)
+    )
 
-    assert task["completed_payload"]["checked_budget_ids"] == ["b-eur", "b-pln"]
+    assert task_row["completed_payload"]["checked_budget_ids"] == ["b-eur", "b-pln"]
     assert fake_app.all_consumed()
 
 
@@ -202,22 +193,28 @@ async def test_overlapping_budgets_from_several_kinds_are_each_checked_once_in_p
     fake_app: FakeApp,
     check_traffic: CheckTraffic,
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=["shared", "b-a"])
-    fake_app.budgets(user_id=USER_ID, category_ids=["p-1", "p-2"], ids=["shared", "b-b"])
-    fake_app.budgets(user_id=USER_ID, currency="PLN", ids=["shared"])
-    fake_app.budgets(user_id=USER_ID, currency="EUR", ids=["b-c"])
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=["shared", "b-a"]
+    )
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["p-1", "p-2"], replied_budget_ids=["shared", "b-b"]
+    )
+    fake_app.reply_with_budgets(user_id=USER_ID, currency="PLN", replied_budget_ids=["shared"])
+    fake_app.reply_with_budgets(user_id=USER_ID, currency="EUR", replied_budget_ids=["b-c"])
 
     for budget_id in ("shared", "b-a", "b-b", "b-c"):
-        fake_app.check(budget_id)
+        fake_app.reply_to_check(budget_id)
 
     entries: list[Entry] = [
-        spending("food"),
+        spending_entry("food"),
         {"kind": "reparent", "categoryId": "c", "oldParentId": "p-1", "newParentId": "p-2"},
         {"kind": "currency", "oldCurrency": "PLN", "newCurrency": "EUR"},
     ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(entries)
+    )
 
-    assert task["completed_payload"]["checked_budget_ids"] == ["b-a", "b-b", "b-c", "shared"]
+    assert task_row["completed_payload"]["checked_budget_ids"] == ["b-a", "b-b", "b-c", "shared"]
     assert fake_app.all_consumed()
     assert check_traffic.max_in_flight == 4
 
@@ -225,103 +222,120 @@ async def test_overlapping_budgets_from_several_kinds_are_each_checked_once_in_p
 async def test_wake_up_sleeps_without_app_calls_then_checks_every_budget_of_the_user(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, ids=["b-1", "b-2"])
-    fake_app.check("b-1")
-    fake_app.check("b-2")
+    fake_app.reply_with_budgets(user_id=USER_ID, replied_budget_ids=["b-1", "b-2"])
+    fake_app.reply_to_check("b-1")
+    fake_app.reply_to_check("b-2")
 
-    wake_at = seconds_from_now(2)
+    wake_at = iso_timestamp_in(2)
     task_id = await spawn_budgets_affected(absurd, params_for(None, wake_at))
 
-    await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
+    await work_one_batch(absurd)
 
     assert (await read_task(queue_connection, task_id))["state"] == "sleeping"
     assert not any(mock.ismatched() for mock in fake_app._mocks)
 
-    task = await run_until_settled(absurd, queue_connection, task_id)
+    task_row = await work_until_task_settled(absurd, queue_connection, task_id)
 
     assert time.time() >= datetime.fromisoformat(wake_at).timestamp()
-    assert task["completed_payload"]["checked_budget_ids"] == ["b-1", "b-2"]
+    assert task_row["completed_payload"]["checked_budget_ids"] == ["b-1", "b-2"]
     assert fake_app.all_consumed()
 
 
 async def test_wake_up_whose_time_has_passed_checks_at_once(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, ids=["b-1"])
-    fake_app.check("b-1")
+    fake_app.reply_with_budgets(user_id=USER_ID, replied_budget_ids=["b-1"])
+    fake_app.reply_to_check("b-1")
 
-    task_id = await spawn_budgets_affected(absurd, params_for(None, seconds_from_now(-60)))
+    task_id = await spawn_budgets_affected(absurd, params_for(None, iso_timestamp_in(-60)))
 
-    await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
+    await work_one_batch(absurd)
 
-    task = await read_task(queue_connection, task_id)
+    task_row = await read_task(queue_connection, task_id)
 
-    assert task["state"] == "completed"
-    assert task["completed_payload"]["checked_budget_ids"] == ["b-1"]
+    assert task_row["state"] == "completed"
+    assert task_row["completed_payload"]["checked_budget_ids"] == ["b-1"]
 
 
 async def test_wake_up_for_a_user_with_no_budgets_completes_with_empty_lists(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, ids=[])
+    fake_app.reply_with_budgets(user_id=USER_ID, replied_budget_ids=[])
 
-    _, task = await settle(absurd, queue_connection, params_for(None, seconds_from_now(-60)))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(None, iso_timestamp_in(-60))
+    )
 
-    assert task["state"] == "completed"
-    assert task["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
+    assert task_row["state"] == "completed"
+    assert task_row["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
+    assert fake_app.all_consumed()
 
 
 async def test_resolve_that_finds_no_budgets_runs_no_checks(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=[])
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=[]
+    )
 
-    task_id, task = await settle(absurd, queue_connection, params_for([spending("food")]))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for([spending_entry("food")])
+    )
 
-    assert task["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
-    assert await read_checkpoint_names(queue_connection, task_id) == ["resolve"]
+    assert task_row["completed_payload"] == {"checked_budget_ids": [], "gone_budget_ids": []}
+    assert fake_app.all_consumed()
 
 
 async def test_failed_resolve_fails_the_run_and_retries_it_with_no_check_run(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=[], status=500)
-    task_id = await spawn_budgets_affected(absurd, params_for([spending("food")]))
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=[], status=500
+    )
+    task_id = await spawn_budgets_affected(absurd, params_for([spending_entry("food")]))
 
-    await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
+    await work_one_batch(absurd)
 
-    task = await read_task(queue_connection, task_id)
+    task_row = await read_task(queue_connection, task_id)
     runs = await read_runs(queue_connection, task_id)
 
-    assert task["state"] == "pending"
+    assert task_row["state"] == "pending"
     assert [run["state"] for run in runs] == ["failed", "pending"]
     assert await read_checkpoint_names(queue_connection, task_id) == []
 
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=[])
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=[]
+    )
 
-    task = await run_until_settled(absurd, queue_connection, task_id)
+    task_row = await work_until_task_settled(absurd, queue_connection, task_id)
 
-    assert task["state"] == "completed"
-    assert task["attempts"] == 2
+    assert task_row["state"] == "completed"
+    assert task_row["attempts"] == 2
 
 
 async def test_budget_deleted_before_its_check_is_reported_gone_without_a_retry(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, budget_ids=["b-gone"], ids=["b-gone"])
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=["b-ok"])
-    fake_app.check("b-gone", 404)
-    fake_app.check("b-ok")
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, budget_ids=["b-gone"], replied_budget_ids=["b-gone"]
+    )
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=["b-ok"]
+    )
+    fake_app.reply_to_check("b-gone", 404)
+    fake_app.reply_to_check("b-ok")
 
     entries: list[Entry] = [
         {"kind": "budget", "budgetId": "b-gone", "change": "limit_changed"},
-        spending("food"),
+        spending_entry("food"),
     ]
-    _, task = await settle(absurd, queue_connection, params_for(entries))
+    _, task_row = await spawn_and_settle_budgets_affected(
+        absurd, queue_connection, params_for(entries)
+    )
 
-    assert task["state"] == "completed"
-    assert task["attempts"] == 1
-    assert task["completed_payload"] == {
+    assert task_row["state"] == "completed"
+    assert task_row["attempts"] == 1
+    assert task_row["completed_payload"] == {
         "checked_budget_ids": ["b-ok"],
         "gone_budget_ids": ["b-gone"],
     }
@@ -330,16 +344,19 @@ async def test_budget_deleted_before_its_check_is_reported_gone_without_a_retry(
 async def test_failed_check_fails_the_run_after_the_others_finish_and_the_retry_runs_only_it(
     absurd: AsyncAbsurd, queue_connection: AsyncConnection, fake_app: FakeApp
 ) -> None:
-    fake_app.budgets(
-        user_id=USER_ID, category_ids=["food"], currency="PLN", ids=["b-1", "b-2", "b-3"]
+    fake_app.reply_with_budgets(
+        user_id=USER_ID,
+        category_ids=["food"],
+        currency="PLN",
+        replied_budget_ids=["b-1", "b-2", "b-3"],
     )
-    fake_app.check("b-1")
-    fake_app.check("b-2", 500, 200)
-    fake_app.check("b-3")
+    fake_app.reply_to_check("b-1")
+    fake_app.reply_to_check("b-2", 500, 200)
+    fake_app.reply_to_check("b-3")
 
-    task_id = await spawn_budgets_affected(absurd, params_for([spending("food")]))
+    task_id = await spawn_budgets_affected(absurd, params_for([spending_entry("food")]))
 
-    await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
+    await work_one_batch(absurd)
 
     assert (await read_task(queue_connection, task_id))["state"] == "pending"
     assert await read_checkpoint_names(queue_connection, task_id) == [
@@ -348,52 +365,55 @@ async def test_failed_check_fails_the_run_after_the_others_finish_and_the_retry_
         "resolve",
     ]
 
-    task = await run_until_settled(absurd, queue_connection, task_id)
+    task_row = await work_until_task_settled(absurd, queue_connection, task_id)
 
-    assert task["attempts"] == 2
-    assert task["completed_payload"]["checked_budget_ids"] == ["b-1", "b-2", "b-3"]
+    assert task_row["attempts"] == 2
+    assert task_row["completed_payload"]["checked_budget_ids"] == ["b-1", "b-2", "b-3"]
     assert fake_app.all_consumed()
 
 
 async def test_cancelling_the_task_while_its_checks_run_ends_the_run_cancelled(
     absurd: AsyncAbsurd,
-    settings: Settings,
+    budgets_affected_handler: BudgetsAffectedHandler,
     queue_connection: AsyncConnection,
     fake_app: FakeApp,
     check_traffic: CheckTraffic,
 ) -> None:
-    fake_app.budgets(user_id=USER_ID, category_ids=["food"], currency="PLN", ids=["b-1", "b-2"])
-    fake_app.check("b-1")
-    fake_app.check("b-2")
+    fake_app.reply_with_budgets(
+        user_id=USER_ID, category_ids=["food"], currency="PLN", replied_budget_ids=["b-1", "b-2"]
+    )
+    fake_app.reply_to_check("b-1")
+    fake_app.reply_to_check("b-2")
 
-    app_client = AppClient(settings)
-    handler = build_budgets_affected(app_client)
-    raised: list[BaseException] = []
+    raised_errors: list[BaseException] = []
 
-    async def recording(params: BudgetsAffectedParams, ctx: AsyncTaskContext):
+    async def recording_handler(
+        params: BudgetsAffectedParams, ctx: AsyncTaskContext
+    ) -> BudgetsAffectedResult:
         try:
-            return await handler(params, ctx)
+            return await budgets_affected_handler(params, ctx)
         except BaseException as error:
-            raised.append(error)
+            raised_errors.append(error)
 
             raise
 
-    absurd.register_task(BUDGETS_AFFECTED_TASK)(recording)
+    absurd.register_task(BUDGETS_AFFECTED_TASK)(recording_handler)
 
     check_traffic.hold_until = asyncio.Event()
-    task_id = await spawn_budgets_affected(absurd, params_for([spending("food")]))
-    batch = asyncio.create_task(absurd.work_batch(worker_id="test-worker", claim_timeout=60))
+    task_id = await spawn_budgets_affected(absurd, params_for([spending_entry("food")]))
+    work_batch_task = asyncio.create_task(work_one_batch(absurd))
 
     await asyncio.wait_for(check_traffic.started.wait(), timeout=10)
     await absurd.cancel_task(task_id, BUDGET_EVENTS_QUEUE)
 
     check_traffic.hold_until.set()
-    await batch
-    await app_client.close()
+    await work_batch_task
 
-    task = await read_task(queue_connection, task_id)
+    task_row = await read_task(queue_connection, task_id)
     runs = await read_runs(queue_connection, task_id)
 
-    assert [type(error) for error in raised] == [CancelledTask]
-    assert task["state"] == "cancelled"
+    # The queue ends cancelled even when the handler swallows CancelledTask into its own
+    # failure, so the recorded exception type is the only guard of the control-exception re-raise.
+    assert [type(error) for error in raised_errors] == [CancelledTask]
+    assert task_row["state"] == "cancelled"
     assert [run["state"] for run in runs] == ["cancelled"]

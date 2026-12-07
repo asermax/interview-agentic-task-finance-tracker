@@ -17,10 +17,10 @@ async def serve_budget_worker(settings: Settings) -> None:
 
     try:
         await app_client.wait_until_ready(settings.ready_timeout)
-        connection = await open_queue_connection(settings)
+        queue_connection = await open_queue_connection(settings)
 
         try:
-            absurd = AsyncAbsurd(connection, queue_name=BUDGET_EVENTS_QUEUE)
+            absurd = AsyncAbsurd(queue_connection, queue_name=BUDGET_EVENTS_QUEUE)
             absurd.register_task(BUDGETS_AFFECTED_TASK)(build_budgets_affected(app_client))
 
             loop = asyncio.get_running_loop()
@@ -38,7 +38,7 @@ async def serve_budget_worker(settings: Settings) -> None:
 
             print("budget worker stopped", flush=True)
         finally:
-            await connection.close()
+            await queue_connection.close()
     finally:
         await app_client.close()
 

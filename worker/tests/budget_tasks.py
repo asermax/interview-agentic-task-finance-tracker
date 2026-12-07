@@ -1,47 +1,56 @@
 import asyncio
 import time
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, LiteralString
 
 from absurd_sdk import AsyncAbsurd
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 
 from budget_worker.payloads import BudgetsAffectedParams
-from budget_worker.queues import BUDGET_EVENTS_QUEUE, BUDGETS_AFFECTED_TASK, MAX_ATTEMPTS
+from budget_worker.queues import BUDGET_EVENTS_QUEUE, BUDGETS_AFFECTED_TASK
 
+MAX_ATTEMPTS = 5
 TERMINAL_STATES = ("completed", "failed", "cancelled")
-RUN_TIMEOUT_SECONDS = 30
+TASK_SETTLE_TIMEOUT_SECONDS = 30
+
+
+def queue_table(table_prefix: LiteralString) -> LiteralString:
+    return f'absurd."{table_prefix}{BUDGET_EVENTS_QUEUE}"'
+
+
+async def clear_queue(queue_connection: AsyncConnection) -> None:
+    for table_prefix in ("t_", "r_", "c_", "w_"):
+        await queue_connection.execute(f"delete from {queue_table(table_prefix)}")
 
 
 async def spawn_budgets_affected(absurd: AsyncAbsurd, params: BudgetsAffectedParams) -> str:
-    spawned = await absurd.spawn(
+    spawn_response = await absurd.spawn(
         BUDGETS_AFFECTED_TASK,
         params,
         queue=BUDGET_EVENTS_QUEUE,
         max_attempts=MAX_ATTEMPTS,
     )
 
-    return spawned["task_id"]
+    return spawn_response["task_id"]
 
 
-async def read_task(connection: AsyncConnection, task_id: str) -> dict[str, Any]:
-    cursor = connection.cursor(row_factory=dict_row)
+async def read_task(queue_connection: AsyncConnection, task_id: str) -> dict[str, Any]:
+    cursor = queue_connection.cursor(row_factory=dict_row)
     await cursor.execute(
-        f'select state, attempts, completed_payload from absurd."t_{BUDGET_EVENTS_QUEUE}" '
-        "where task_id = %s",
+        f"select state, attempts, completed_payload from {queue_table('t_')} where task_id = %s",
         (task_id,),
     )
-    row = await cursor.fetchone()
-    assert row is not None
+    task_row = await cursor.fetchone()
+    assert task_row is not None
 
-    return row
+    return task_row
 
 
-async def read_runs(connection: AsyncConnection, task_id: str) -> list[dict[str, Any]]:
-    cursor = connection.cursor(row_factory=dict_row)
+async def read_runs(queue_connection: AsyncConnection, task_id: str) -> list[dict[str, Any]]:
+    cursor = queue_connection.cursor(row_factory=dict_row)
     await cursor.execute(
-        f'select attempt, state, failure_reason from absurd."r_{BUDGET_EVENTS_QUEUE}" '
+        f"select attempt, state, failure_reason from {queue_table('r_')} "
         "where task_id = %s order by attempt",
         (task_id,),
     )
@@ -49,9 +58,9 @@ async def read_runs(connection: AsyncConnection, task_id: str) -> list[dict[str,
     return await cursor.fetchall()
 
 
-async def read_checkpoint_names(connection: AsyncConnection, task_id: str) -> list[str]:
-    cursor = await connection.execute(
-        f'select checkpoint_name from absurd."c_{BUDGET_EVENTS_QUEUE}" '
+async def read_checkpoint_names(queue_connection: AsyncConnection, task_id: str) -> list[str]:
+    cursor = await queue_connection.execute(
+        f"select checkpoint_name from {queue_table('c_')} "
         "where task_id = %s order by checkpoint_name",
         (task_id,),
     )
@@ -59,22 +68,26 @@ async def read_checkpoint_names(connection: AsyncConnection, task_id: str) -> li
     return [row[0] for row in await cursor.fetchall()]
 
 
-async def run_until_settled(
-    absurd: AsyncAbsurd, connection: AsyncConnection, task_id: str
+async def work_one_batch(absurd: AsyncAbsurd) -> None:
+    await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
+
+
+async def work_until_task_settled(
+    absurd: AsyncAbsurd, queue_connection: AsyncConnection, task_id: str
 ) -> dict[str, Any]:
-    deadline = time.monotonic() + RUN_TIMEOUT_SECONDS
+    deadline = time.monotonic() + TASK_SETTLE_TIMEOUT_SECONDS
 
     while time.monotonic() < deadline:
-        await absurd.work_batch(worker_id="test-worker", claim_timeout=60)
-        task = await read_task(connection, task_id)
+        await work_one_batch(absurd)
+        task_row = await read_task(queue_connection, task_id)
 
-        if task["state"] in TERMINAL_STATES:
-            return task
+        if task_row["state"] in TERMINAL_STATES:
+            return task_row
 
         await asyncio.sleep(0.05)
 
     raise TimeoutError(f"task {task_id} did not settle")
 
 
-def seconds_from_now(seconds: float) -> str:
+def iso_timestamp_in(seconds: float) -> str:
     return datetime.fromtimestamp(time.time() + seconds, UTC).isoformat()

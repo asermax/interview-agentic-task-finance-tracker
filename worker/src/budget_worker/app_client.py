@@ -1,6 +1,6 @@
 import asyncio
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import aiohttp
@@ -14,8 +14,8 @@ MAX_REQUEST_TIMEOUT_SECONDS = 30.0
 @dataclass(frozen=True)
 class BudgetFilter:
     user_id: str
-    budget_ids: list[str] = field(default_factory=list)
-    category_ids: list[str] = field(default_factory=list)
+    budget_ids: tuple[str, ...] = ()
+    category_ids: tuple[str, ...] = ()
     currency: str | None = None
 
 
@@ -47,8 +47,8 @@ class AppClient:
 
         while True:
             try:
-                async with self._session.get(f"{self._app_url}/health/ready") as response:
-                    if response.status == 200:
+                async with self._session.get(f"{self._app_url}/health/ready") as ready_response:
+                    if ready_response.status == 200:
                         return
             except aiohttp.ClientError:
                 pass
@@ -59,33 +59,40 @@ class AppClient:
             await asyncio.sleep(READY_POLL_SECONDS)
 
     async def find_budget_refs(self, budget_filter: BudgetFilter) -> list[BudgetRef]:
-        query: list[tuple[str, str]] = [("userId", budget_filter.user_id)]
-        query += [("budgetIds", budget_id) for budget_id in budget_filter.budget_ids]
-        query += [("categoryIds", category_id) for category_id in budget_filter.category_ids]
+        budget_query_params: list[tuple[str, str]] = [("userId", budget_filter.user_id)]
+        budget_query_params += [("budgetIds", budget_id) for budget_id in budget_filter.budget_ids]
+        budget_query_params += [
+            ("categoryIds", category_id) for category_id in budget_filter.category_ids
+        ]
 
         if budget_filter.currency is not None:
-            query.append(("currency", budget_filter.currency))
+            budget_query_params.append(("currency", budget_filter.currency))
 
-        async with self._session.get(f"{self._app_url}/api/budgets", params=query) as response:
-            response.raise_for_status()
-            body: dict[str, Any] = await response.json()
+        async with self._session.get(
+            f"{self._app_url}/api/budgets", params=budget_query_params
+        ) as list_budgets_response:
+            list_budgets_response.raise_for_status()
+            list_budgets_body: dict[str, Any] = await list_budgets_response.json()
 
-        return [BudgetRef(id=item["id"], user_id=item["userId"]) for item in body["budgets"]]
+        return [
+            BudgetRef(id=budget["id"], user_id=budget["userId"])
+            for budget in list_budgets_body["budgets"]
+        ]
 
     async def check_budget(self, budget_id: str) -> CheckBudgetResponse | None:
-        url = f"{self._app_url}/api/budgets/{budget_id}/check"
+        check_budget_url = f"{self._app_url}/api/budgets/{budget_id}/check"
 
-        async with self._session.post(url) as response:
-            if response.status == 404:
+        async with self._session.post(check_budget_url) as check_budget_http_response:
+            if check_budget_http_response.status == 404:
                 return None
 
-            response.raise_for_status()
-            body: dict[str, Any] = await response.json()
+            check_budget_http_response.raise_for_status()
+            check_budget_body: dict[str, Any] = await check_budget_http_response.json()
 
         return CheckBudgetResponse(
-            month=body["month"],
-            spent_minor=body["spentMinor"],
-            over_budget_notification_sent=body["overBudgetNotificationSent"],
+            month=check_budget_body["month"],
+            spent_minor=check_budget_body["spentMinor"],
+            over_budget_notification_sent=check_budget_body["overBudgetNotificationSent"],
         )
 
     async def close(self) -> None:

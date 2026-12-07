@@ -6,10 +6,11 @@ from urllib.parse import parse_qs
 import pook
 from pook import Mock
 
+APP_URL = "http://app.test"
+INTERNAL_API_KEY = "test-internal-api-key"
+
 
 class FakeApp:
-    """The app's internal routes, answered by pook while the context is open."""
-
     def __init__(self, app_url: str, internal_api_key: str) -> None:
         self._app_url = app_url
         self._headers = {"x-internal-api-key": internal_api_key}
@@ -29,78 +30,82 @@ class FakeApp:
     ) -> None:
         self._context.__exit__(exc_type, exc, traceback)
 
-    def ready(self, *statuses: int) -> list[Mock]:
-        return [
-            self._register(pook.get(f"{self._app_url}/health/ready"), status) for status in statuses
-        ]
+    def reply_ready_with(self, *statuses: int) -> None:
+        for status in statuses:
+            self._register(pook.get(f"{self._app_url}/health/ready"), status)
 
-    def ready_forever(self, status: int) -> Mock:
-        mock = pook.get(f"{self._app_url}/health/ready")
-        mock.persist().reply(status)
-        self._mocks.append(mock)
+    def reply_ready_forever(self, status: int) -> None:
+        self._register(pook.get(f"{self._app_url}/health/ready"), status, is_persistent=True)
 
-        return mock
-
-    def budgets(
+    def reply_with_budgets(
         self,
         *,
         user_id: str,
-        ids: list[str],
+        replied_budget_ids: list[str],
         category_ids: list[str] | None = None,
         budget_ids: list[str] | None = None,
         currency: str | None = None,
         status: int = 200,
-    ) -> Mock:
-        expected: dict[str, list[str]] = {"userId": [user_id]}
+    ) -> None:
+        expected_query: dict[str, list[str]] = {"userId": [user_id]}
 
         if category_ids is not None:
-            expected["categoryIds"] = category_ids
+            expected_query["categoryIds"] = category_ids
 
         if budget_ids is not None:
-            expected["budgetIds"] = budget_ids
+            expected_query["budgetIds"] = budget_ids
 
         if currency is not None:
-            expected["currency"] = [currency]
+            expected_query["currency"] = [currency]
 
         mock = pook.get(f"{self._app_url}/api/budgets", headers=self._headers)
-        mock.filter(_has_exact_query(expected))
+        mock.filter(_has_exact_query(expected_query))
 
-        return self._register(
-            mock, status, {"budgets": [{"id": id_, "userId": user_id} for id_ in ids]}
+        self._register(
+            mock,
+            status,
+            {"budgets": [{"id": budget_id, "userId": user_id} for budget_id in replied_budget_ids]},
         )
 
-    def check(self, budget_id: str, *statuses: int) -> list[Mock]:
-        body = {"month": "2026-12", "spentMinor": 1000, "overBudgetNotificationSent": False}
+    def reply_to_check(self, budget_id: str, *statuses: int) -> None:
+        check_response_body = {
+            "month": "2026-12",
+            "spentMinor": 1000,
+            "overBudgetNotificationSent": False,
+        }
 
-        return [
+        for status in statuses or (200,):
             self._register(
                 pook.post(f"{self._app_url}/api/budgets/{budget_id}/check", headers=self._headers),
                 status,
-                body if status == 200 else None,
+                check_response_body if status == 200 else None,
             )
-            for status in statuses or (200,)
-        ]
 
     def all_consumed(self) -> bool:
         return all(mock.isdone() for mock in self._mocks)
 
-    def _register(self, mock: Mock, status: int, body: dict[str, Any] | None = None) -> Mock:
-        response = mock.times(1).reply(status)
+    def _register(
+        self,
+        mock: Mock,
+        status: int,
+        reply_body: dict[str, Any] | None = None,
+        *,
+        is_persistent: bool = False,
+    ) -> None:
+        mock_reply = (mock.persist() if is_persistent else mock.times(1)).reply(status)
 
-        if body is not None:
-            response.json(body)
+        if reply_body is not None:
+            mock_reply.json(reply_body)
 
         self._mocks.append(mock)
 
-        return mock
 
-
-def _has_exact_query(expected: dict[str, list[str]]) -> Callable[[Any, Any], bool]:
+def _has_exact_query(expected_query: dict[str, list[str]]) -> Callable[[Any, Any], bool]:
     def has_exact_query(request: Any, _mock: Any) -> bool:
-        actual = parse_qs(request.url.query, keep_blank_values=True)
+        actual_query = parse_qs(request.url.query, keep_blank_values=True)
 
-        return {key: sorted(values) for key, values in actual.items()} == {
-            key: sorted(values) for key, values in expected.items()
+        return {key: sorted(values) for key, values in actual_query.items()} == {
+            key: sorted(values) for key, values in expected_query.items()
         }
 
     return has_exact_query
